@@ -21,7 +21,7 @@ async function carregarEmpresasUtilizadores() {
   const sel = document.getElementById('ut-empresa');
   sel.innerHTML = '<option value="">A carregar...</option>';
   const { data } = await sb.from('empresas').select('id, nome').order('nome');
-  const opcoesEmpresas = (data || []).map(e => `<option value="${e.id}">${e.nome}</option>`).join('');
+  const opcoesEmpresas = (data || []).map(e => `<option value="${e.id}">${escapeHtml(e.nome)}</option>`).join('');
   sel.innerHTML = `<option value="">Escolhe a empresa...</option>${opcoesEmpresas}<option value="__nova__">+ Nova empresa...</option>`;
 }
 

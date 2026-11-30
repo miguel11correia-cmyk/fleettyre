@@ -9,6 +9,7 @@ import { outlook } from "./outlook.ts";
 import { google } from "./google.ts";
 import { imap } from "./imap.ts";
 import { pareceFatura } from "./filtro-email.ts";
+import { encriptarCredenciais } from "./credenciais-cripto.ts";
 
 export const ADAPTADORES_EMAIL: Record<string, AdaptadorEmail> = {
   outlook,
@@ -53,7 +54,7 @@ export async function sincronizarIntegracao(sb: any, integ: IntegracaoEmail) {
     if (expiraEm - Date.now() < 5 * 60 * 1000) {
       try {
         tokens = await adaptador.atualizarToken(tokens);
-        await sb.from("integracoes_email").update({ tokens }).eq("id", integ.id);
+        await sb.from("integracoes_email").update({ tokens: await encriptarCredenciais(tokens) }).eq("id", integ.id);
       } catch (e) {
         // Token de refresh inválido/revogado — marcar a integração como
         // precisando de reconexão em vez de continuar a falhar em silêncio.

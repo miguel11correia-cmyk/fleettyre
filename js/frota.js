@@ -86,7 +86,7 @@ async function initFrotaSelect() {
   const mats = [...new Set(data.map(r => r.matricula))].sort();
   const sel  = document.getElementById('sel-mat');
   const prev = sel.value;
-  sel.innerHTML = mats.map(m => `<option value="${m}"${m === prev ? ' selected' : ''}>${m}</option>`).join('');
+  sel.innerHTML = mats.map(m => `<option value="${escapeHtml(m)}"${m === prev ? ' selected' : ''}>${escapeHtml(m)}</option>`).join('');
 
   if (mats.length > 0) await loadFrota();
 }
@@ -199,9 +199,9 @@ function linhaLugar(lugar, r, mat, kmAtual, aviso) {
   if (!r) {
     return `<tr style="color:var(--text3)">
       <td></td>
-      <td>${lugar}</td>
+      <td>${escapeHtml(lugar)}</td>
       <td colspan="11">— vazio —</td>
-      <td><button class="btn btn-sm" onclick="montarNoLugar('${mat}','${lugar}')"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Montar</button></td>
+      <td><button class="btn btn-sm" onclick="montarNoLugar('${escapeJsAttr(mat)}','${escapeJsAttr(lugar)}')"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Montar</button></td>
     </tr>`;
   }
   const kmsEfInfo = kmsEfectuados(r, kmAtual);
@@ -215,15 +215,15 @@ function linhaLugar(lugar, r, mat, kmAtual, aviso) {
       <button class="btn btn-s btn-s-brand" onclick="abrirPainel(${r.id})"><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>
       <button class="btn btn-sm btn-icon" onclick="abrirEdicao(${r.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
       ${pdfAnexoBtnHtml('pneus', r.id, r.pdf_path, 'loadFrota')}
-      <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegisto(${r.id},'${r.matricula}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+      <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegisto(${r.id},'${escapeJsAttr(r.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
     </div>`;
   return `<tr>
     <td><input type="checkbox" class="frota-sel-chk" ${frotaSelecionados.has(r.id) ? 'checked' : ''} onchange="toggleFrotaSel(${r.id})"></td>
-    <td>${lugar}${avisoIcon}</td>
-    <td>${r.marca || '—'}</td>
-    <td>${r.subtipo || '—'}</td>
-    <td>${r.medida || '—'}</td>
-    <td>${r.fornecedor || '—'}</td>
+    <td>${escapeHtml(lugar)}${avisoIcon}</td>
+    <td>${escapeHtml(r.marca) || '—'}</td>
+    <td>${escapeHtml(r.subtipo) || '—'}</td>
+    <td>${escapeHtml(r.medida) || '—'}</td>
+    <td>${escapeHtml(r.fornecedor) || '—'}</td>
     <td>${tipoBadge(r.tipo)}</td>
     <td style="text-align:right">${fmt(r.kms_mont)}</td>
     <td>${r.mes_mont || '—'}</td>
@@ -249,23 +249,23 @@ function linhaHistorico(r, kmAtual) {
       ${!r.mes_desmont ? `<button class="btn btn-s btn-s-brand" onclick="abrirPainel(${r.id})"><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>` : '<span style="color:var(--text3)" title="Desmontado"><svg viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#icon-check"/></svg></span>'}
       <button class="btn btn-sm btn-icon" onclick="abrirEdicao(${r.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
       ${pdfAnexoBtnHtml('pneus', r.id, r.pdf_path, 'loadFrota')}
-      <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegisto(${r.id},'${r.matricula}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+      <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegisto(${r.id},'${escapeJsAttr(r.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
     </div>`;
   return `<tr>
     <td>${!r.mes_desmont ? `<input type="checkbox" class="frota-sel-chk" ${frotaSelecionados.has(r.id) ? 'checked' : ''} onchange="toggleFrotaSel(${r.id})">` : ''}</td>
     <td>${r.mes_mont || '—'}</td>
-    <td>${r.posicao  || '—'}</td>
-    <td>${r.marca    || '—'}</td>
-    <td>${r.subtipo  || '—'}</td>
-    <td>${r.medida   || '—'}</td>
-    <td>${r.fornecedor || '—'}</td>
+    <td>${escapeHtml(r.posicao)  || '—'}</td>
+    <td>${escapeHtml(r.marca)    || '—'}</td>
+    <td>${escapeHtml(r.subtipo)  || '—'}</td>
+    <td>${escapeHtml(r.medida)   || '—'}</td>
+    <td>${escapeHtml(r.fornecedor) || '—'}</td>
     <td>${tipoBadge(r.tipo)}</td>
     <td style="text-align:right">${fmt(r.kms_mont)}</td>
     <td>${r.mes_desmont || '—'}</td>
     <td style="text-align:right">${r.kms_desmont ? fmt(r.kms_desmont) : '—'}</td>
     <td style="text-align:right">${kmsEf}</td>
     <td><span class="${escCls}">${esc}</span></td>
-    <td>${r.destino  || '—'}</td>
+    <td>${escapeHtml(r.destino)  || '—'}</td>
     <td style="text-align:right">${r.custo_pneu != null ? fmtEur(r.custo_pneu) : '—'}</td>
     <td style="text-align:right">${r.custo_mo   != null ? fmtEur(r.custo_mo)   : '—'}</td>
     <td style="text-align:right">${custoTot > 0 ? fmtEur(custoTot) : '—'}</td>
@@ -290,22 +290,22 @@ function renderInfoVeiculo(v, mat) {
   if (!el) return;
 
   if (!v) {
-    el.innerHTML = `<div class="ct">${ICON_VEICULO}${mat}</div>
+    el.innerHTML = `<div class="ct">${ICON_VEICULO}${escapeHtml(mat)}</div>
       <p style="font-size:12px;color:var(--text3)">Sem ficha de veículo registada em "Frota".</p>`;
     return;
   }
 
   el.innerHTML = `
-    <div class="ct">${ICON_VEICULO}${v.matricula}</div>
+    <div class="ct">${ICON_VEICULO}${escapeHtml(v.matricula)}</div>
     <div class="g3" style="margin-bottom:0">
       <div><span style="font-size:11px;color:var(--text3)">Marca</span><br>${renderMarcaComLogo(v.marca)}</div>
-      <div><span style="font-size:11px;color:var(--text3)">Modelo</span><br>${v.modelo || '—'}</div>
+      <div><span style="font-size:11px;color:var(--text3)">Modelo</span><br>${escapeHtml(v.modelo) || '—'}</div>
       <div><span style="font-size:11px;color:var(--text3)">Ano</span><br>${v.ano || '—'}</div>
     </div>
     <div class="g3" style="margin-bottom:0">
-      <div><span style="font-size:11px;color:var(--text3)">Tipo</span><br>${v.tipo || '—'}</div>
+      <div><span style="font-size:11px;color:var(--text3)">Tipo</span><br>${escapeHtml(v.tipo) || '—'}</div>
       <div><span style="font-size:11px;color:var(--text3)">Configuração eixos</span><br>${v.num_eixos || '—'}</div>
-      <div><span style="font-size:11px;color:var(--text3)">Reboque habitual</span><br>${v.reboque_hab || '—'}</div>
+      <div><span style="font-size:11px;color:var(--text3)">Reboque habitual</span><br>${escapeHtml(v.reboque_hab) || '—'}</div>
     </div>
     ${v.km_atual != null ? `<div style="margin-top:8px;padding-top:8px;border-top:0.5px solid var(--border);font-size:11px;color:var(--text2)">
       KM atual: <strong>${fmt(v.km_atual)}</strong> km${v.km_atual_em ? ' · atualizado ' + relativo(v.km_atual_em) : ''}
@@ -331,7 +331,7 @@ async function abrirPainel(id) {
   painelIdsBulk = null;
 
   document.getElementById('painel-info').innerHTML =
-    `<strong>${data.matricula}</strong> · ${data.posicao || '—'} · ${data.marca || '—'} ${data.medida || ''}<br>
+    `<strong>${escapeHtml(data.matricula)}</strong> · ${escapeHtml(data.posicao) || '—'} · ${escapeHtml(data.marca) || '—'} ${escapeHtml(data.medida)}<br>
      <span style="color:var(--text2)">Montagem: ${data.mes_mont} · KMs montagem: ${fmt(data.kms_mont)}</span>`;
 
   // Limpar campos
@@ -364,9 +364,9 @@ async function abrirPainelBulk(ids) {
   painelId = null;
   painelIdsBulk = ids;
 
-  const linhas = registos.map(r => `${r.posicao || '—'} · ${r.marca || '—'} ${r.medida || ''}`).join('<br>');
+  const linhas = registos.map(r => `${escapeHtml(r.posicao) || '—'} · ${escapeHtml(r.marca) || '—'} ${escapeHtml(r.medida)}`).join('<br>');
   document.getElementById('painel-info').innerHTML =
-    `<strong>${registos[0].matricula}</strong> · <strong>${registos.length} pneus selecionados</strong><br>
+    `<strong>${escapeHtml(registos[0].matricula)}</strong> · <strong>${registos.length} pneus selecionados</strong><br>
      <span style="color:var(--text2)">${linhas}</span>`;
 
   ['d-mes','d-kms','d-mo'].forEach(id => { document.getElementById(id).value = ''; });

@@ -79,7 +79,7 @@ function renderComparacaoFornecedores() {
   const marcas = [...new Set(dados.filter(r => r.marca).map(r => r.marca))].sort();
   const val = fornCmpMarca;
   sel.innerHTML = '<option value="">— selecionar —</option>' +
-    marcas.map(m => `<option value="${m}"${m === val ? ' selected' : ''}>${m}</option>`).join('');
+    marcas.map(m => `<option value="${escapeHtml(m)}"${m === val ? ' selected' : ''}>${escapeHtml(m)}</option>`).join('');
 
   if (!fornCmpMarca) {
     cont.innerHTML = '<p class="empty-msg">Escolhe uma marca para comparar preços entre fornecedores.</p>';
@@ -120,7 +120,7 @@ function renderComparacaoFornecedores() {
         ? '<span style="color:var(--green);font-size:11px;font-weight:600">mais barato</span>'
         : `<span style="color:var(--red);font-size:11px;font-weight:600">+${pct}%</span>`;
       return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:0.5px solid var(--border)">
-        <span>${l.fornecedor} <span style="color:var(--text3);font-size:11px">(${l.n} ${l.n === 1 ? 'compra' : 'compras'})</span></span>
+        <span>${escapeHtml(l.fornecedor)} <span style="color:var(--text3);font-size:11px">(${l.n} ${l.n === 1 ? 'compra' : 'compras'})</span></span>
         <span style="display:flex;gap:10px;align-items:center">
           <strong>${fmtEur(l.media)}</strong>
           ${pctHtml}
@@ -129,7 +129,7 @@ function renderComparacaoFornecedores() {
     }).join('');
 
     return `<div style="margin-top:14px">
-      <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:2px">${sub}</div>
+      <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:2px">${escapeHtml(sub)}</div>
       ${linhasHtml}
     </div>`;
   }).join('');
@@ -223,9 +223,9 @@ function renderDesempenhoMarcasDetalhe(thead, tbody, dados, modo) {
     ? `<tr><td colspan="${modo ? 6 : 5}" class="empty-msg" style="text-align:center;padding:12px">Sem registos desmontados com toda a informação necessária ainda.</td></tr>`
     : linhas.map((l, i) => `<tr>
         ${modo ? `<td>${l.efM != null ? i + 1 : '—'}</td>` : ''}
-        <td><strong>${l.marca}</strong></td>
-        <td>${l.modelo}</td>
-        <td>${l.tipo}</td>
+        <td><strong>${escapeHtml(l.marca)}</strong></td>
+        <td>${escapeHtml(l.modelo)}</td>
+        <td>${escapeHtml(l.tipo)}</td>
         <td style="text-align:center">${l.n}</td>
         <td style="text-align:right">${fmtEur(l.custoM)}</td>
         ${efLabel ? `<td style="text-align:right">${l.efM != null ? fmtEur(l.efM) : '—'}</td>` : ''}
@@ -333,13 +333,13 @@ function renderAlocResultados() {
   html += '<div class="alo-list">';
   alocResultados.forEach(r => {
     const sel = alocSelecionados.has(r.id);
-    const pos = r.posicao || (r.eixo ? 'Eixo ' + r.eixo : '—');
+    const pos = escapeHtml(r.posicao) || (r.eixo ? 'Eixo ' + escapeHtml(r.eixo) : '—');
     const custoTxt = r.custo_pneu > 0
       ? '<span class="alo-custo alo-custo-atual">' + fmtEur(r.custo_pneu) + '</span>'
       : '<span class="alo-custo alo-custo-vazio">sem custo</span>';
     html += '<div class="alo-row' + (sel ? ' selected' : '') + '" data-id="' + r.id + '" onclick="toggleAlocSel(' + r.id + ')">'
       + '<span class="alo-check"><svg viewBox="0 0 24 24"><use href="#icon-check"/></svg></span>'
-      + '<span class="alo-info"><strong>' + r.matricula + '</strong> · ' + pos + ' · ' + (r.marca || '—') + ' ' + (r.medida || '') + (r.subtipo ? ' ' + r.subtipo : '') + ' · ' + tipoBadge(r.tipo) + ' · ' + (r.mes_mont || '—') + (r.fornecedor ? ' · ' + r.fornecedor : '') + '</span>'
+      + '<span class="alo-info"><strong>' + escapeHtml(r.matricula) + '</strong> · ' + pos + ' · ' + (escapeHtml(r.marca) || '—') + ' ' + escapeHtml(r.medida) + (r.subtipo ? ' ' + escapeHtml(r.subtipo) : '') + ' · ' + tipoBadge(r.tipo) + ' · ' + (r.mes_mont || '—') + (r.fornecedor ? ' · ' + escapeHtml(r.fornecedor) : '') + '</span>'
       + custoTxt
       + '</div>';
   });
@@ -421,7 +421,7 @@ function preencherSelectores() {
     // lista editável de fornecedores nem na análise (ver renderComparacaoFornecedores).
     el.innerHTML = `<option value="">${placeholder}</option>` +
       `<option value="PARQUE" data-muted="true" ${val === 'PARQUE' ? 'selected' : ''}>Parque (já na frota)</option>` +
-      listaFornecedores.map(f => `<option value="${f.nome}" ${f.nome === val ? 'selected' : ''}>${f.codigo} · ${f.nome}</option>`).join('');
+      listaFornecedores.map(f => `<option value="${escapeHtml(f.nome)}" ${f.nome === val ? 'selected' : ''}>${escapeHtml(f.codigo)} · ${escapeHtml(f.nome)}</option>`).join('');
   });
 
   ['g-marca', 'e-marca', 're-marca', 'alo-marca', 'be-marca'].forEach(id => {
@@ -430,7 +430,7 @@ function preencherSelectores() {
     const val = el.value;
     const placeholder = id === 'alo-marca' ? 'Marca' : id === 'be-marca' ? '— manter —' : '— selecionar —';
     el.innerHTML = `<option value="">${placeholder}</option>` +
-      listaMarcas.map(m => `<option value="${m.nome}" ${m.nome === val ? 'selected' : ''}>${m.codigo} · ${m.nome}</option>`).join('');
+      listaMarcas.map(m => `<option value="${escapeHtml(m.nome)}" ${m.nome === val ? 'selected' : ''}>${escapeHtml(m.codigo)} · ${escapeHtml(m.nome)}</option>`).join('');
   });
 }
 
@@ -468,15 +468,15 @@ async function renderGestaoFornecedores() {
         <thead><tr><th>Código</th><th>Nome</th><th>Domínios/emails <span style="font-weight:400;color:var(--text3)">(usa o email completo para gmail.com, outlook.pt, etc.)</span></th><th>Ação</th></tr></thead>
         <tbody>
           ${(data || []).map(f => `<tr>
-            <td><strong>${f.codigo}</strong></td>
-            <td>${f.nome}</td>
+            <td><strong>${escapeHtml(f.codigo)}</strong></td>
+            <td>${escapeHtml(f.nome)}</td>
             <td>
               <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px">
-                ${(f.dominios_email || []).map(d => `<span class="chip">${d}<button onclick="removerDominioFornecedor(${f.id}, '${d}')" title="Remover">×</button></span>`).join('')}
+                ${(f.dominios_email || []).map(d => `<span class="chip">${escapeHtml(d)}<button onclick="removerDominioFornecedor(${f.id}, '${escapeJsAttr(d)}')" title="Remover">×</button></span>`).join('')}
               </div>
               <input type="text" id="dom-input-${f.id}" placeholder="+ domínio ou email" style="height:24px;font-size:11px;padding:0 6px;border:0.5px solid var(--border2);border-radius:4px;width:170px" onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarDominioFornecedor(${f.id})}">
             </td>
-            <td><button class="btn btn-sm btn-icon btn-danger" onclick="apagarFornecedor(${f.id},'${f.nome}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button></td>
+            <td><button class="btn btn-sm btn-icon btn-danger" onclick="apagarFornecedor(${f.id},'${escapeJsAttr(f.nome)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button></td>
           </tr>`).join('')}
         </tbody>
       </table>

@@ -115,7 +115,7 @@
         item.className = 'fsel-opt' + (o.dataset.muted ? ' fsel-opt-muted' : '');
         item.setAttribute('role', 'option');
         item.dataset.value = o.value;
-        item.innerHTML = '<span>' + (o.textContent || ' ') + '</span>'
+        item.innerHTML = '<span>' + (escapeHtml(o.textContent) || ' ') + '</span>'
           + '<svg viewBox="0 0 24 24"><use href="#icon-check"/></svg>';
         item.addEventListener('mouseenter', () => setHl(i));
         item.addEventListener('click', () => {

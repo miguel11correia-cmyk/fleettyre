@@ -162,13 +162,13 @@ function renderTabelaComparacaoCombinada(dir, tra) {
 
   function linhaHtml(mat, l, categoria, media) {
     if (!l) {
-      return '<tr style="color:var(--text3)"><td><strong>' + mat + '</strong></td><td>' + categoria + '</td><td colspan="5" class="empty-msg">Sem dados suficientes</td></tr>';
+      return '<tr style="color:var(--text3)"><td><strong>' + escapeHtml(mat) + '</strong></td><td>' + categoria + '</td><td colspan="5" class="empty-msg">Sem dados suficientes</td></tr>';
     }
     const acima    = media != null && l.eurKm > media;
     const badgeCls = acima ? 'b-alert' : 'b-ok';
     const badgeTxt = acima ? 'Acima da média' : 'Abaixo da média';
     return '<tr>'
-      + '<td><strong>' + mat + '</strong></td>'
+      + '<td><strong>' + escapeHtml(mat) + '</strong></td>'
       + '<td>' + categoria + '</td>'
       + '<td style="text-align:center">' + l.nPneus + '</td>'
       + '<td style="text-align:right">' + fmt(Math.round(l.kmsMed)) + '</td>'

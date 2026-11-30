@@ -95,7 +95,7 @@ function renderInicioAtencao(criticosVeic, criticosReb) {
     });
     const piores = Object.keys(piorPorMat).sort((a, b) => piorPorMat[a] - piorPorMat[b]).slice(0, 3);
     const resto  = matsVeic.size - piores.length;
-    linhas.push('Camiões: ' + piores.map(m => `${m} (${piorPorMat[m]}mm)`).join(' · ') + (resto > 0 ? ` · +${resto}` : ''));
+    linhas.push('Camiões: ' + piores.map(m => `${escapeHtml(m)} (${piorPorMat[m]}mm)`).join(' · ') + (resto > 0 ? ` · +${resto}` : ''));
   }
   if (matsReb.size > 0) {
     const piorPorMat = {};
@@ -104,7 +104,7 @@ function renderInicioAtencao(criticosVeic, criticosReb) {
     });
     const piores = Object.keys(piorPorMat).sort((a, b) => piorPorMat[b] - piorPorMat[a]).slice(0, 3);
     const resto  = matsReb.size - piores.length;
-    linhas.push('Reboques: ' + piores.map(m => `${m} (${piorPorMat[m]} meses)`).join(' · ') + (resto > 0 ? ` · +${resto}` : ''));
+    linhas.push('Reboques: ' + piores.map(m => `${escapeHtml(m)} (${piorPorMat[m]} meses)`).join(' · ') + (resto > 0 ? ` · +${resto}` : ''));
   }
   sub.innerHTML = linhas.join('<br>');
 
@@ -267,7 +267,7 @@ function renderInicioAnalisePosicao(pneusData) {
       const taxaM = a.taxaArr.reduce((s, v) => s + v, 0) / a.taxaArr.length;
       const kmsM  = a.kmsArr.reduce((s, v) => s + v, 0) / a.kmsArr.length;
       return `<tr>
-        <td>${k}</td>
+        <td>${escapeHtml(k)}</td>
         <td style="text-align:right">${taxaM.toFixed(3)}</td>
         <td style="text-align:right">${fmt(Math.round(kmsM))}</td>
         <td style="text-align:center">${a.taxaArr.length}</td>
@@ -309,7 +309,7 @@ function renderInicioAnaliseEixo(reboquesData) {
     tbody.innerHTML = keys.map(k => {
       const arr   = agg[k];
       const media = Math.round(arr.reduce((s, v) => s + v, 0) / arr.length);
-      return `<tr><td>${k}</td><td style="text-align:right">${media}</td><td style="text-align:center">${arr.length}</td></tr>`;
+      return `<tr><td>${escapeHtml(k)}</td><td style="text-align:right">${media}</td><td style="text-align:center">${arr.length}</td></tr>`;
     }).join('');
   }
 
@@ -386,9 +386,9 @@ async function popularSelectorMatriculaGeral() {
   sel.innerHTML = '<option value="">— selecionar —</option>' +
     mats.map(v => {
       const label = (v.marca || v.modelo)
-        ? `${v.matricula} · ${[v.marca, v.modelo].filter(Boolean).join(' ')}`
-        : v.matricula;
-      return `<option value="${v.matricula}"${v.matricula === val ? ' selected' : ''}>${label}</option>`;
+        ? `${escapeHtml(v.matricula)} · ${escapeHtml([v.marca, v.modelo].filter(Boolean).join(' '))}`
+        : escapeHtml(v.matricula);
+      return `<option value="${escapeHtml(v.matricula)}"${v.matricula === val ? ' selected' : ''}>${label}</option>`;
     }).join('');
 }
 

@@ -111,9 +111,9 @@ function renderStockVista() {
       const pct = Math.round((l.quantidade_disp / l.quantidade_ini) * 100);
       const cor = pct <= 25 ? '#c93030' : pct <= 50 ? '#c47b0a' : '#15803d';
       linhasHTML += '<tr>'
-        + '<td>' + (l.marca || '—') + '</td>'
-        + '<td>' + (l.subtipo || '—') + '</td>'
-        + '<td>' + (l.medida || '—') + '</td>'
+        + '<td>' + (escapeHtml(l.marca) || '—') + '</td>'
+        + '<td>' + (escapeHtml(l.subtipo) || '—') + '</td>'
+        + '<td>' + (escapeHtml(l.medida) || '—') + '</td>'
         + '<td>' + tipoBadge(l.tipo) + '</td>'
         + '<td style="text-align:center"><span style="color:' + cor + ';font-weight:500">' + l.quantidade_disp + '</span><span style="color:var(--text3)"> / ' + l.quantidade_ini + '</span></td>'
         + '<td style="text-align:right">' + (l.preco_unitario ? fmtEur(l.preco_unitario) : '—') + '</td>'
@@ -124,9 +124,9 @@ function renderStockVista() {
     html += '<div class="card" style="margin-bottom:14px">';
     html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">';
     html += '<div>';
-    html += '<span style="font-size:14px;font-weight:500">📄 ' + f.num_fatura + '</span>';
-    html += '<span style="color:var(--text2);font-size:12px;margin-left:10px">' + f.fornecedor + '</span>';
-    if (f.data_fatura) html += '<span style="color:var(--text3);font-size:11px;margin-left:8px">' + f.data_fatura + '</span>';
+    html += '<span style="font-size:14px;font-weight:500">📄 ' + escapeHtml(f.num_fatura) + '</span>';
+    html += '<span style="color:var(--text2);font-size:12px;margin-left:10px">' + escapeHtml(f.fornecedor) + '</span>';
+    if (f.data_fatura) html += '<span style="color:var(--text3);font-size:11px;margin-left:8px">' + escapeHtml(f.data_fatura) + '</span>';
     html += ctxBadge;
     html += '</div>';
     html += '<div style="display:flex;align-items:center;gap:10px">';
@@ -134,7 +134,7 @@ function renderStockVista() {
     html += pdfAnexoBtnHtml('stock_faturas', fId, f.pdf_path, 'loadStock');
     html += '<button class="btn btn-sm btn-danger" onclick="apagarFatura(' + fId + ')"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg> Apagar</button>';
     html += '</div></div>';
-    if (f.notas) html += '<p style="font-size:11px;color:var(--text3);margin-bottom:10px;font-style:italic">' + f.notas + '</p>';
+    if (f.notas) html += '<p style="font-size:11px;color:var(--text3);margin-bottom:10px;font-style:italic">' + escapeHtml(f.notas) + '</p>';
     html += '<div class="table-wrap"><table>';
     html += '<thead><tr><th>Marca</th><th>Modelo</th><th>Medida</th><th>Tipo</th><th style="text-align:center">Disponível / Total</th><th style="text-align:right">Preço unit. (€)</th><th style="text-align:right">Valor disp. (€)</th></tr></thead>';
     html += '<tbody>' + linhasHTML + '</tbody></table></div></div>';
@@ -162,7 +162,7 @@ function renderStockDesmontados(pneus) {
 
   const pendentes = pneus.filter(r => !r.pronto);
   const prontos   = pneus.filter(r => r.pronto);
-  const optsForn = '<option value="">Fornecedor</option>' + (listaFornecedores || []).map(f => '<option value="' + f.nome + '">' + f.nome + '</option>').join('');
+  const optsForn = '<option value="">Fornecedor</option>' + (listaFornecedores || []).map(f => '<option value="' + escapeHtml(f.nome) + '">' + escapeHtml(f.nome) + '</option>').join('');
 
   destinos.innerHTML = DESTINOS_CARTAO.map(d => {
     const doDestino = pendentes.filter(r => r.destino === d.destino);
@@ -187,16 +187,16 @@ function renderStockDesmontados(pneus) {
       ? (r.kms_desmont && r.kms_mont ? fmt(r.kms_desmont - r.kms_mont) + ' km' : '—')
       : (r.mes_desmont && r.mes_mont ? mesesEntre(r.mes_mont, r.mes_desmont) + ' meses' : '—');
     const destCls = (DESTINOS_CARTAO.find(d => d.destino === r.destino) || {}).cls || 'b-remix';
-    const fornCusto = (r.fornecedor_pronto ? r.fornecedor_pronto : '—') + (r.custo_pronto > 0 ? ' · ' + fmtEur(r.custo_pronto) : '');
+    const fornCusto = escapeHtml(r.fornecedor_pronto || '—') + (r.custo_pronto > 0 ? ' · ' + fmtEur(r.custo_pronto) : '');
 
     html += '<tr>'
-      + '<td><strong>' + r.matricula + '</strong></td>'
+      + '<td><strong>' + escapeHtml(r.matricula) + '</strong></td>'
       + '<td>' + (r.mes_desmont || '—') + '</td>'
-      + '<td>' + (r.posicao || '—') + '</td>'
-      + '<td>' + (r.marca || '—') + '</td>'
-      + '<td>' + (r.medida || '—') + '</td>'
+      + '<td>' + (escapeHtml(r.posicao) || '—') + '</td>'
+      + '<td>' + (escapeHtml(r.marca) || '—') + '</td>'
+      + '<td>' + (escapeHtml(r.medida) || '—') + '</td>'
       + '<td>' + tipoBadge(r.tipo) + '</td>'
-      + '<td><span class="badge ' + destCls + '">' + r.destino + '</span></td>'
+      + '<td><span class="badge ' + destCls + '">' + escapeHtml(r.destino) + '</span></td>'
       + '<td style="font-size:11px;color:var(--text2)">' + fornCusto + '</td>'
       + '<td>' + duracao + '</td>'
       + '<td style="white-space:nowrap">'
@@ -213,8 +213,8 @@ function linhaPendenteStock(r, optsForn) {
   const escStr = r.rasto_final != null ? r.rasto_final + ' mm' : '—';
   return '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 10px;margin-bottom:6px">'
     + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px">'
-    + '<div style="font-size:12px;white-space:nowrap"><strong>' + r.matricula + '</strong> <span style="color:var(--text3)">· ' + (r.posicao || '—') + '</span></div>'
-    + '<div style="font-size:11px;color:var(--text2);text-align:right">' + (r.marca || '—') + ' ' + (r.medida || '') + (r.rasto_final != null ? ' · ' + escStr : '') + (r.mes_desmont ? ' · ' + r.mes_desmont : '') + '</div>'
+    + '<div style="font-size:12px;white-space:nowrap"><strong>' + escapeHtml(r.matricula) + '</strong> <span style="color:var(--text3)">· ' + (escapeHtml(r.posicao) || '—') + '</span></div>'
+    + '<div style="font-size:11px;color:var(--text2);text-align:right">' + (escapeHtml(r.marca) || '—') + ' ' + escapeHtml(r.medida) + (r.rasto_final != null ? ' · ' + escStr : '') + (r.mes_desmont ? ' · ' + r.mes_desmont : '') + '</div>'
     + '</div>'
     + '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">'
     + '<select id="forn-pronto-' + r.id + '" style="height:24px;font-size:10px;padding:0 2px;border:0.5px solid var(--border2);border-radius:4px;flex:1;min-width:90px">' + optsForn + '</select>'
@@ -296,7 +296,7 @@ function renderLinhasFatura() {
     return;
   }
   const optsMarca = val => '<option value="">— selecionar —</option>' +
-    (listaMarcas || []).map(m => '<option value="' + m.nome + '"' + (m.nome === val ? ' selected' : '') + '>' + m.codigo + ' · ' + m.nome + '</option>').join('');
+    (listaMarcas || []).map(m => '<option value="' + escapeHtml(m.nome) + '"' + (m.nome === val ? ' selected' : '') + '>' + escapeHtml(m.codigo) + ' · ' + escapeHtml(m.nome) + '</option>').join('');
 
   let html = '';
   linhasFatura.forEach((l, i) => {
@@ -308,7 +308,7 @@ function renderLinhasFatura() {
       + '<div class="g3" style="gap:8px;margin-bottom:8px">'
       + '<div class="frow" style="margin:0"><label>Marca</label><select id="f-linha-marca-' + i + '" data-fancy onchange="mudarMarcaLinhaFatura(' + i + ',this.value)">' + optsMarca(l.marca) + '</select></div>'
       + '<div class="frow" style="margin:0"><label>Modelo</label><select id="f-linha-subtipo-' + i + '" data-fancy onchange="linhasFatura[' + i + '].subtipo=this.value"><option value="">— nenhum —</option></select></div>'
-      + '<div class="frow" style="margin:0"><label>Medida</label><input type="text" value="' + l.medida + '" oninput="linhasFatura[' + i + '].medida=this.value" placeholder="315/80"></div>'
+      + '<div class="frow" style="margin:0"><label>Medida</label><input type="text" value="' + escapeHtml(l.medida) + '" oninput="linhasFatura[' + i + '].medida=this.value" placeholder="315/80"></div>'
       + '</div>'
       + '<div class="g3" style="gap:8px">'
       + '<div class="frow" style="margin:0"><label>Tipo</label><select data-fancy onchange="linhasFatura[' + i + '].tipo=this.value"><option ' + (l.tipo==='Novo'?'selected':'') + '>Novo</option><option ' + (l.tipo==='Remix'?'selected':'') + '>Remix</option><option ' + (l.tipo==='Rechapado'?'selected':'') + '>Rechapado</option><option ' + (l.tipo==='Piso Aberto'?'selected':'') + '>Piso Aberto</option></select></div>'
@@ -426,18 +426,18 @@ async function abrirSelStock() {
       linhasDisp.forEach(l => {
         const ctx = l.contexto === 'reboques' ? ' · Reboque' : ' · Veículo';
         const lId = l.id;
-        const lMarca = (l.marca || '').replace(/'/g, "\\'");
-        const lMedida = (l.medida || '').replace(/'/g, "\\'");
-        const lTipo = l.tipo || '';
-        const lSubtipo = (l.subtipo || '').replace(/'/g, "\\'");
-        const lForn = (l.fornecedor || '').replace(/'/g, "\\'");
+        const lMarca = escapeJsAttr(l.marca);
+        const lMedida = escapeJsAttr(l.medida);
+        const lTipo = escapeJsAttr(l.tipo);
+        const lSubtipo = escapeJsAttr(l.subtipo);
+        const lForn = escapeJsAttr(l.fornecedor);
         const lPreco = l.preco_unitario || 0;
         html += '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;cursor:pointer" onclick="selecionarDeStock(' + lId + ',\'' + lMarca + '\',\'' + lMedida + '\',\'' + lTipo + '\',\'' + lForn + '\',' + lPreco + ',\'' + lSubtipo + '\')">';
         html += '<div style="display:flex;justify-content:space-between;align-items:center">';
-        html += '<div><span style="font-weight:500;font-size:13px">' + (l.marca||'—') + ' ' + (l.medida||'') + '</span><span style="margin-left:8px">' + tipoBadge(l.tipo) + '</span></div>';
+        html += '<div><span style="font-weight:500;font-size:13px">' + (escapeHtml(l.marca)||'—') + ' ' + escapeHtml(l.medida) + '</span><span style="margin-left:8px">' + tipoBadge(l.tipo) + '</span></div>';
         html += '<span style="color:var(--amber);font-weight:500">' + (l.preco_unitario ? fmtEur(l.preco_unitario) : '—') + '</span>';
         html += '</div>';
-        html += '<div style="font-size:11px;color:var(--text2);margin-top:4px">📄 ' + l.num_fatura + ' · ' + l.fornecedor + ctx + ' · <span style="color:var(--green);font-weight:500">' + l.quantidade_disp + ' disponíveis</span></div>';
+        html += '<div style="font-size:11px;color:var(--text2);margin-top:4px">📄 ' + escapeHtml(l.num_fatura) + ' · ' + escapeHtml(l.fornecedor) + ctx + ' · <span style="color:var(--green);font-weight:500">' + l.quantidade_disp + ' disponíveis</span></div>';
         html += '</div>';
       });
     }
@@ -447,30 +447,30 @@ async function abrirSelStock() {
       todosDesmont.forEach(r => {
         const origem = r._tabela === 'reboques' ? '🔗 Reboque' : '🚛 Veículo';
         const rId = r.id;
-        const rMarca = (r.marca || '').replace(/'/g, "\\'");
-        const rMedida = (r.medida || '').replace(/'/g, "\\'");
+        const rMarca = escapeJsAttr(r.marca);
+        const rMedida = escapeJsAttr(r.medida);
         // O tipo original fica intacto no registo (ver nota em
         // DESTINO_PARA_TIPO) — aqui, só para esta escolha, mostra-se e
         // usa-se o tipo "depois" do processo de oficina, já que é isso
         // que o pneu passa a ser ao ser montado de novo.
         const rTipoNovo = DESTINO_PARA_TIPO[r.destino] || r.tipo || '';
-        const rMat = r.matricula.replace(/'/g, "\\'");
+        const rMat = escapeJsAttr(r.matricula);
         const rTab = r._tabela;
         const rCustoPronto = r.custo_pronto || 0;
-        const rFornPronto = (r.fornecedor_pronto || 'PARQUE').replace(/'/g, "\\'");
-        html += '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;cursor:pointer" onclick="selecionarDesmontadoDeStock(' + rId + ',\'' + rMarca + '\',\'' + rMedida + '\',\'' + rTipoNovo + '\',\'' + rMat + '\',\'' + rTab + '\',' + rCustoPronto + ',\'' + rFornPronto + '\')">';
+        const rFornPronto = escapeJsAttr(r.fornecedor_pronto || 'PARQUE');
+        html += '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;cursor:pointer" onclick="selecionarDesmontadoDeStock(' + rId + ',\'' + rMarca + '\',\'' + rMedida + '\',\'' + escapeJsAttr(rTipoNovo) + '\',\'' + rMat + '\',\'' + rTab + '\',' + rCustoPronto + ',\'' + rFornPronto + '\')">';
         html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">';
         const rTipoHtml = rTipoNovo !== r.tipo
           ? '<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap">' + tipoBadge(r.tipo) + '<span style="color:var(--text3)">»</span>' + tipoBadge(rTipoNovo) + '</span>'
           : tipoBadge(r.tipo);
         html += '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">'
-          + '<span style="font-weight:500;font-size:13px;white-space:nowrap">' + (r.marca||'—') + ' ' + (r.medida||'') + '</span>'
+          + '<span style="font-weight:500;font-size:13px;white-space:nowrap">' + (escapeHtml(r.marca)||'—') + ' ' + escapeHtml(r.medida) + '</span>'
           + rTipoHtml
           + '</div>';
         const rDestCls = (DESTINOS_CARTAO.find(d => d.destino === r.destino) || {}).cls || 'b-remix';
-        html += '<span class="badge ' + rDestCls + '" style="flex-shrink:0">' + r.destino + '</span>';
+        html += '<span class="badge ' + rDestCls + '" style="flex-shrink:0">' + escapeHtml(r.destino) + '</span>';
         html += '</div>';
-        html += '<div style="font-size:11px;color:var(--text2);margin-top:4px">' + origem + ' ' + r.matricula + ' · ' + (r.posicao||'—') + ' · Desmont.: ' + (r.mes_desmont||'—') + (r.rasto_final!=null?' · '+r.rasto_final+'mm':'') + (r.fornecedor_pronto ? ' · ' + r.fornecedor_pronto : '') + (rCustoPronto>0?' · <span style="color:var(--amber);font-weight:500">'+fmtEur(rCustoPronto)+'</span>':'') + '</div>';
+        html += '<div style="font-size:11px;color:var(--text2);margin-top:4px">' + origem + ' ' + escapeHtml(r.matricula) + ' · ' + (escapeHtml(r.posicao)||'—') + ' · Desmont.: ' + (r.mes_desmont||'—') + (r.rasto_final!=null?' · '+r.rasto_final+'mm':'') + (r.fornecedor_pronto ? ' · ' + escapeHtml(r.fornecedor_pronto) : '') + (rCustoPronto>0?' · <span style="color:var(--amber);font-weight:500">'+fmtEur(rCustoPronto)+'</span>':'') + '</div>';
         html += '</div>';
       });
     }

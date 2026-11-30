@@ -37,7 +37,7 @@ async function carregarStatusTelemetria() {
   const status = await chamarFuncaoTelemetria('telemetria-status');
 
   if (status.erro) {
-    el.innerHTML = `<p style="color:var(--red)">${status.erro}</p><button class="btn btn-sm" onclick="carregarStatusTelemetria()">Tentar novamente</button>`;
+    el.innerHTML = `<p style="color:var(--red)">${escapeHtml(status.erro)}</p><button class="btn btn-sm" onclick="carregarStatusTelemetria()">Tentar novamente</button>`;
     return;
   }
 
@@ -51,7 +51,7 @@ async function carregarStatusTelemetria() {
     return;
   }
 
-  const nomeFornecedor = NOME_FORNECEDOR_TELEMETRIA[status.fornecedor] || status.fornecedor;
+  const nomeFornecedor = NOME_FORNECEDOR_TELEMETRIA[status.fornecedor] || escapeHtml(status.fornecedor);
   const ultima = status.ultima_sincronizacao
     ? new Date(status.ultima_sincronizacao).toLocaleString('pt-PT')
     : 'ainda não sincronizado';

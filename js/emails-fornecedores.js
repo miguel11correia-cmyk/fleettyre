@@ -63,7 +63,7 @@ async function carregarStatusEmail() {
   const resposta = await chamarFuncaoEmail('email-status');
 
   if (resposta.erro) {
-    el.innerHTML = `<p style="color:var(--red)">${resposta.erro}</p><button class="btn btn-sm" onclick="carregarStatusEmail()">Tentar novamente</button>`;
+    el.innerHTML = `<p style="color:var(--red)">${escapeHtml(resposta.erro)}</p><button class="btn btn-sm" onclick="carregarStatusEmail()">Tentar novamente</button>`;
     return;
   }
 
@@ -79,9 +79,9 @@ function linhaIntegracaoEmail(integ) {
   const ultima = integ.ultima_sincronizacao
     ? new Date(integ.ultima_sincronizacao).toLocaleString('pt-PT')
     : 'ainda não sincronizado';
-  const conta = (integ.conta_email || '').replace(/'/g, "\\'");
+  const conta = escapeJsAttr(integ.conta_email);
   return `<div class="card" style="margin-bottom:10px">
-    <p style="margin-bottom:10px">Ligado a <strong>${integ.conta_email || '—'}</strong> · última sincronização: ${ultima}</p>
+    <p style="margin-bottom:10px">Ligado a <strong>${escapeHtml(integ.conta_email) || '—'}</strong> · última sincronização: ${ultima}</p>
     <div style="display:flex;gap:8px">
       <button class="btn btn-p" onclick="sincronizarEmailAgora(${integ.id}, this)">↻ Sincronizar agora</button>
       <button class="btn" onclick="desligarEmail(${integ.id}, '${conta}')">Desligar</button>
@@ -201,15 +201,6 @@ async function sincronizarEmailAgora(id, btn) {
   await carregarEmailsPendentes();
 }
 
-// Remetente/assunto vêm de emails de fora, não são dados de confiança
-// (ao contrário do resto da app, onde quem escreve é sempre um
-// utilizador autenticado) — por isso nunca vão directos para innerHTML.
-function escaparHtml(texto) {
-  const div = document.createElement('div');
-  div.textContent = texto ?? '';
-  return div.innerHTML;
-}
-
 async function carregarEmailsPendentes() {
   const tbody = document.getElementById('email-forn-tbody');
 
@@ -228,8 +219,8 @@ async function carregarEmailsPendentes() {
   tbody.innerHTML = data.map(e => `
     <tr>
       <td>${e.data_recebido ? new Date(e.data_recebido).toLocaleDateString('pt-PT') : '—'}</td>
-      <td>${escaparHtml(e.remetente) || '—'}</td>
-      <td>${escaparHtml(e.assunto) || '—'}</td>
+      <td>${escapeHtml(e.remetente) || '—'}</td>
+      <td>${escapeHtml(e.assunto) || '—'}</td>
       <td><button class="btn btn-sm" onclick="verMensagemEmailFornecedor(${e.id})">Ver mensagem</button></td>
       <td>${e.pdf_path ? `<button class="btn btn-sm" onclick="abrirPdfEmailFornecedor(${e.id})">Ver PDF</button>` : '—'}</td>
       <td><button class="btn btn-sm" onclick="arquivarEmailFornecedor(${e.id})">Arquivar</button></td>

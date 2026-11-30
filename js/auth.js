@@ -96,7 +96,7 @@ async function carregarEmpresasDisponiveis() {
 
 function mostrarSeletorEmpresa(lista, seleccionada) {
   const sel = document.getElementById('l-empresa');
-  sel.innerHTML = lista.map(e => `<option value="${e.id}"${e.id === seleccionada ? ' selected' : ''}>${e.nome}</option>`).join('');
+  sel.innerHTML = lista.map(e => `<option value="${e.id}"${e.id === seleccionada ? ' selected' : ''}>${escapeHtml(e.nome)}</option>`).join('');
   document.getElementById('l-err').textContent = '';
   document.getElementById('login-step-cred').classList.add('hidden');
   document.getElementById('login-step-empresa').classList.remove('hidden');

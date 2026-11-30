@@ -11,6 +11,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { validarState } from "../_shared/oauth-state.ts";
 import { ADAPTADORES_EMAIL } from "../_shared/email-sync-logica.ts";
+import { encriptarCredenciais } from "../_shared/credenciais-cripto.ts";
 
 const SUPABASE_URL         = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -40,6 +41,7 @@ Deno.serve(async (req) => {
     const tokens = await adaptador.trocarCodigoPorTokens(code, REDIRECT_URI);
 
     const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
+    const tokensCifrados = await encriptarCredenciais({ access_token: tokens.access_token, refresh_token: tokens.refresh_token, expires_at: tokens.expires_at });
     // onConflict por (empresa_id, fornecedor, conta_email) — reautenticar
     // a MESMA conta actualiza os tokens em vez de duplicar, mas ligar
     // uma conta DIFERENTE do mesmo fornecedor cria uma integração nova
@@ -49,7 +51,7 @@ Deno.serve(async (req) => {
         empresa_id: payload.empresa_id,
         fornecedor: payload.fornecedor,
         conta_email: tokens.conta_email ?? null,
-        tokens: { access_token: tokens.access_token, refresh_token: tokens.refresh_token, expires_at: tokens.expires_at },
+        tokens: tokensCifrados,
         ativo: true,
       },
       { onConflict: "empresa_id,fornecedor,conta_email" }

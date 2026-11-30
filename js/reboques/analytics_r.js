@@ -140,13 +140,13 @@ function renderTabelaComparacaoReboquesCombinada(resultados) {
 
   function linhaHtml(mat, l, eixo, media) {
     if (!l) {
-      return '<tr style="color:var(--text3)"><td><strong>' + mat + '</strong></td><td>Eixo ' + eixo + '</td><td colspan="5" class="empty-msg">Sem dados suficientes</td></tr>';
+      return '<tr style="color:var(--text3)"><td><strong>' + escapeHtml(mat) + '</strong></td><td>Eixo ' + eixo + '</td><td colspan="5" class="empty-msg">Sem dados suficientes</td></tr>';
     }
     const acima    = media != null && l.eurMes > media;
     const badgeCls = acima ? 'b-alert' : 'b-ok';
     const badgeTxt = acima ? 'Acima da média' : 'Abaixo da média';
     return '<tr>'
-      + '<td><strong>' + mat + '</strong></td>'
+      + '<td><strong>' + escapeHtml(mat) + '</strong></td>'
       + '<td>Eixo ' + eixo + '</td>'
       + '<td style="text-align:center">' + l.nPneus + '</td>'
       + '<td style="text-align:right">' + Math.round(l.mesesMed) + ' meses</td>'

@@ -101,9 +101,9 @@ async function loadAlertasReboques() {
         const cls   = meses >= lim.critico ? 'badge b-alert' :
                       meses >= lim.aviso   ? 'badge b-warn'  : 'badge b-ok';
         return `<tr>
-          <td>${r.matricula}</td>
+          <td>${escapeHtml(r.matricula)}</td>
           <td>${r.eixo ? 'Eixo ' + r.eixo : '—'}</td>
-          <td>${r.marca || '—'}</td>
+          <td>${escapeHtml(r.marca) || '—'}</td>
           <td>${tipoBadge(r.tipo)}</td>
           <td><span class="${cls}">${meses} meses</span></td>
           <td>${r.rasto_final != null ? r.rasto_final + '\u202fmm' : '—'}</td>
@@ -140,9 +140,9 @@ function renderAlertasRVeiculos() {
   }
 
   cont.innerHTML = visiveis.map(v => `
-    <div class="alerta-veic ${v.pior}" onclick="irParaReboque('${v.matricula}')">
+    <div class="alerta-veic ${v.pior}" onclick="irParaReboque('${escapeJsAttr(v.matricula)}')">
       <div>
-        <div class="alerta-veic-mat">${v.matricula}</div>
+        <div class="alerta-veic-mat">${escapeHtml(v.matricula)}</div>
         <span class="badge ${ALERTASR_NIVEL_INFO[v.pior].badgeCls}">${ALERTASR_NIVEL_INFO[v.pior].label}</span>
       </div>
       <div class="alerta-veic-pneus">
