@@ -174,6 +174,18 @@ function limiteExcedido(ip) {
 }
 
 const server = http.createServer((req, res) => {
+  // O Railway termina o TLS antes de chegar aqui e informa o protocolo
+  // original neste cabeçalho — sem isto, um pedido http:// chega
+  // normalmente ao processo (só não chega ao browser em texto
+  // limpo, porque o Railway já o encaminhou por https por fora, mas
+  // nada força o browser a usar https da próxima vez). Ausente em
+  // desenvolvimento local, por isso não afecta correr sem Railway.
+  if (req.headers['x-forwarded-proto'] === 'http') {
+    res.writeHead(301, { Location: 'https://' + req.headers.host + req.url });
+    res.end();
+    return;
+  }
+
   if (req.method === 'POST' && req.url === '/api/contacto') {
     const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     if (limiteExcedido(ip)) {

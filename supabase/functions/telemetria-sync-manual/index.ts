@@ -8,6 +8,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { obterEmpresaId } from "../_shared/auth.ts";
 import { sincronizarIntegracaoTelemetria } from "../_shared/telemetria-sync-logica.ts";
+import { desencriptarCredenciais } from "../_shared/credenciais-cripto.ts";
 import { corsHeaders, tratarPreflight } from "../_shared/cors.ts";
 
 const SUPABASE_URL         = Deno.env.get("SUPABASE_URL")!;
@@ -37,6 +38,12 @@ Deno.serve(async (req) => {
   }
   if (!integ) {
     return new Response(JSON.stringify({ ok: false, erro: "Sem integração de telemetria activa." }), { status: 400, headers: corsHeaders(req) });
+  }
+
+  try {
+    integ.credenciais = await desencriptarCredenciais(integ.credenciais);
+  } catch {
+    return new Response(JSON.stringify({ ok: false, erro: "Credenciais ilegíveis — desliga e reconecta a integração." }), { status: 400, headers: corsHeaders(req) });
   }
 
   const resultado = await sincronizarIntegracaoTelemetria(sb, integ);

@@ -8,6 +8,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { obterEmpresaId } from "../_shared/auth.ts";
 import { ClienteIMAP } from "../_shared/imap-cliente.ts";
 import { corsHeaders, tratarPreflight } from "../_shared/cors.ts";
+import { enderecoInterno } from "../_shared/rede.ts";
+import { encriptarCredenciais } from "../_shared/credenciais-cripto.ts";
 
 const SUPABASE_URL         = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -32,6 +34,15 @@ Deno.serve(async (req) => {
   if (!host || !usuario || !password) {
     return new Response(JSON.stringify({ ok: false, erro: "Preenche o servidor, o utilizador e a password." }), { status: 400, headers: corsHeaders(req) });
   }
+  if (port < 1 || port > 65535) {
+    return new Response(JSON.stringify({ ok: false, erro: "Porta inválida." }), { status: 400, headers: corsHeaders(req) });
+  }
+  // Isto liga directamente ao "host" que o cliente mandar — sem isto, um
+  // utilizador autenticado podia apontar para um endereço interno (ex:
+  // a infraestrutura da própria Supabase) em vez de um servidor IMAP real.
+  if (enderecoInterno(host)) {
+    return new Response(JSON.stringify({ ok: false, erro: "Servidor inválido." }), { status: 400, headers: corsHeaders(req) });
+  }
 
   // Testar a ligação antes de gravar qualquer coisa.
   try {
@@ -52,12 +63,13 @@ Deno.serve(async (req) => {
   // actualizar as credenciais em vez de duplicar, mas ligar uma caixa
   // IMAP DIFERENTE da empresa criar uma integração nova, não substituir
   // a existente (uma empresa pode ter várias caixas IMAP em simultâneo).
+  const tokensCifrados = await encriptarCredenciais({ host, port, usuario, password });
   const { error } = await sb.from("integracoes_email").upsert(
     {
       empresa_id: empresaId,
       fornecedor: "imap",
       conta_email: usuario,
-      tokens: { host, port, usuario, password },
+      tokens: tokensCifrados,
       ativo: true,
     },
     { onConflict: "empresa_id,fornecedor,conta_email" }

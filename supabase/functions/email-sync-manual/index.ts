@@ -14,6 +14,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { obterEmpresaId } from "../_shared/auth.ts";
 import { sincronizarIntegracao } from "../_shared/email-sync-logica.ts";
+import { desencriptarCredenciais } from "../_shared/credenciais-cripto.ts";
 import { corsHeaders, tratarPreflight } from "../_shared/cors.ts";
 
 const SUPABASE_URL         = Deno.env.get("SUPABASE_URL")!;
@@ -48,6 +49,12 @@ Deno.serve(async (req) => {
   }
   if (!integ) {
     return new Response(JSON.stringify({ ok: false, erro: "Integração não encontrada." }), { status: 400, headers: corsHeaders(req) });
+  }
+
+  try {
+    integ.tokens = await desencriptarCredenciais(integ.tokens);
+  } catch {
+    return new Response(JSON.stringify({ ok: false, erro: "Credenciais ilegíveis — desliga e reconecta a integração." }), { status: 400, headers: corsHeaders(req) });
   }
 
   const resultado = await sincronizarIntegracao(sb, integ);

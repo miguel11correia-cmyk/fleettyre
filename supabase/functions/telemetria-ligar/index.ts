@@ -7,6 +7,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { obterEmpresaId } from "../_shared/auth.ts";
 import { ADAPTADORES_TELEMETRIA } from "../_shared/telemetria-sync-logica.ts";
 import { corsHeaders, tratarPreflight } from "../_shared/cors.ts";
+import { encriptarCredenciais } from "../_shared/credenciais-cripto.ts";
 
 const SUPABASE_URL         = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -37,8 +38,9 @@ Deno.serve(async (req) => {
   }
 
   const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
+  const credenciaisCifradas = await encriptarCredenciais(credenciais);
   const { error } = await sb.from("integracoes_telemetria").upsert(
-    { empresa_id: empresaId, fornecedor, credenciais, ativo: true },
+    { empresa_id: empresaId, fornecedor, credenciais: credenciaisCifradas, ativo: true },
     { onConflict: "empresa_id,fornecedor" }
   );
 
