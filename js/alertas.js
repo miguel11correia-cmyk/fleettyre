@@ -231,9 +231,9 @@ async function loadAlertas() {
     tbody.innerHTML = estimativas.map(r => {
       const escCls = 'badge ' + ALERTAS_NIVEL_INFO[r.nivel].badgeCls;
       return `<tr>
-        <td>${r.matricula}</td>
-        <td>${r.posicao || '—'}</td>
-        <td>${r.marca   || '—'}</td>
+        <td>${escapeHtml(r.matricula)}</td>
+        <td>${escapeHtml(r.posicao) || '—'}</td>
+        <td>${escapeHtml(r.marca)   || '—'}</td>
         <td>${tipoBadge(r.tipo)}</td>
         <td style="text-align:right">${fmt(r.kmsFeitos)}${r.kmReal ? ICON_TELEMETRIA : ''}</td>
         <td><span class="${escCls}">${r.escEstimada} mm</span></td>
@@ -253,9 +253,9 @@ async function loadAlertas() {
         const taxa = taxaDesgaste(r).toFixed(3);
         const kmsEf = r.kms_desmont - r.kms_mont;
         return `<tr>
-          <td>${r.matricula}</td>
-          <td>${r.posicao || '—'}</td>
-          <td>${r.marca   || '—'}</td>
+          <td>${escapeHtml(r.matricula)}</td>
+          <td>${escapeHtml(r.posicao) || '—'}</td>
+          <td>${escapeHtml(r.marca)   || '—'}</td>
           <td>${tipoBadge(r.tipo)}</td>
           <td style="text-align:right">${fmt(kmsEf)}</td>
           <td style="text-align:right">${r.rasto_final} mm</td>
@@ -295,13 +295,13 @@ function renderAlertasVeiculos() {
   cont.innerHTML = visiveis.map(v => {
     const temLeituraReal = v.pneus.some(p => p.kmReal);
     return `
-    <div class="alerta-veic ${v.pior}" onclick="irParaVeiculo('${v.matricula}')">
+    <div class="alerta-veic ${v.pior}" onclick="irParaVeiculo('${escapeJsAttr(v.matricula)}')">
       <div>
-        <div class="alerta-veic-mat">${v.matricula}${temLeituraReal ? ICON_TELEMETRIA : ''}</div>
+        <div class="alerta-veic-mat">${escapeHtml(v.matricula)}${temLeituraReal ? ICON_TELEMETRIA : ''}</div>
         <span class="badge ${ALERTAS_NIVEL_INFO[v.pior].badgeCls}">${ALERTAS_NIVEL_INFO[v.pior].label}</span>
       </div>
       <div class="alerta-veic-pneus">
-        ${v.pneus.map(p => `<span class="badge ${ALERTAS_NIVEL_INFO[p.nivel].badgeCls}">${p.posicao || '—'} · ${p.escEstimada}mm</span>`).join('')}
+        ${v.pneus.map(p => `<span class="badge ${ALERTAS_NIVEL_INFO[p.nivel].badgeCls}">${escapeHtml(p.posicao) || '—'} · ${p.escEstimada}mm</span>`).join('')}
       </div>
     </div>
   `;

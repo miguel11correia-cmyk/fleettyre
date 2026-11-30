@@ -38,12 +38,12 @@ async function renderGestaoMarcas() {
         <thead><tr><th>Código</th><th>Nome</th><th>Ação</th></tr></thead>
         <tbody>
           ${(data || []).map(m => `<tr>
-            <td><strong>${m.codigo}</strong></td>
-            <td>${m.nome}</td>
+            <td><strong>${escapeHtml(m.codigo)}</strong></td>
+            <td>${escapeHtml(m.nome)}</td>
             <td>
               <div style="display:flex;gap:4px">
-                <button class="btn btn-sm" onclick="abrirSubtipos(${m.id},'${m.nome}')"><svg viewBox="0 0 24 24"><use href="#icon-tag"/></svg> Modelos</button>
-                <button class="btn btn-sm btn-icon btn-danger" onclick="apagarMarca(${m.id},'${m.nome}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+                <button class="btn btn-sm" onclick="abrirSubtipos(${m.id},'${escapeJsAttr(m.nome)}')"><svg viewBox="0 0 24 24"><use href="#icon-tag"/></svg> Modelos</button>
+                <button class="btn btn-sm btn-icon btn-danger" onclick="apagarMarca(${m.id},'${escapeJsAttr(m.nome)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
               </div>
             </td>
           </tr>`).join('')}
@@ -104,7 +104,7 @@ function popularSelectorSubtipo(selMarcaId, selSubtipoId) {
 
   const val = selSubtipo.value;
   selSubtipo.innerHTML = '<option value="">— nenhum —</option>' +
-    opcoes.map(s => `<option value="${s.nome}"${s.nome === val ? ' selected' : ''}>${s.nome}</option>`).join('');
+    opcoes.map(s => `<option value="${escapeHtml(s.nome)}"${s.nome === val ? ' selected' : ''}>${escapeHtml(s.nome)}</option>`).join('');
 }
 
 async function abrirSubtipos(marcaId, marcaNome) {
@@ -133,9 +133,9 @@ async function renderListaSubtipos() {
   if (!tbody) return;
   tbody.innerHTML = (data && data.length > 0)
     ? data.map(s => `<tr>
-        <td>${s.nome}</td>
-        <td>${s.posicao || '—'}</td>
-        <td>${s.descricao || '—'}</td>
+        <td>${escapeHtml(s.nome)}</td>
+        <td>${escapeHtml(s.posicao) || '—'}</td>
+        <td>${escapeHtml(s.descricao) || '—'}</td>
         <td><button class="btn btn-sm btn-icon btn-danger" onclick="apagarSubtipo(${s.id})" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button></td>
       </tr>`).join('')
     : '<tr><td colspan="4" class="empty-msg" style="text-align:center;padding:10px">Ainda sem modelos.</td></tr>';

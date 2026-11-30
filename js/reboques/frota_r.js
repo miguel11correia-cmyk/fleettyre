@@ -75,7 +75,7 @@ async function initFrotaSelectReboques() {
   const sel  = document.getElementById('sel-mat-r');
   if (!sel) return;
   const prev = sel.value;
-  sel.innerHTML = mats.map(m => `<option value="${m}"${m === prev ? ' selected' : ''}>${m}</option>`).join('');
+  sel.innerHTML = mats.map(m => `<option value="${escapeHtml(m)}"${m === prev ? ' selected' : ''}>${escapeHtml(m)}</option>`).join('');
   if (mats.length > 0) await loadFrotaReboques();
 }
 
@@ -179,9 +179,9 @@ function linhaLugarReboque(lugar, r, mat, hoje, aviso) {
   if (!r) {
     return `<tr style="color:var(--text3)">
       <td></td>
-      <td>${lugar}</td>
+      <td>${escapeHtml(lugar)}</td>
       <td colspan="10">— vazio —</td>
-      <td><button class="btn btn-sm" onclick="montarNoLugarReboque('${mat}','${lugar}')"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Montar</button></td>
+      <td><button class="btn btn-sm" onclick="montarNoLugarReboque('${escapeJsAttr(mat)}','${escapeJsAttr(lugar)}')"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Montar</button></td>
     </tr>`;
   }
   const mesesActivo = mesesEntre(r.mes_mont, hoje);
@@ -195,15 +195,15 @@ function linhaLugarReboque(lugar, r, mat, hoje, aviso) {
       <button class="btn btn-s btn-s-brand" onclick="abrirPainelReboque(${r.id})"><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>
       <button class="btn btn-sm btn-icon" onclick="abrirEdicaoReboque(${r.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
       ${pdfAnexoBtnHtml('reboques', r.id, r.pdf_path, 'loadFrotaReboques')}
-      <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegistoReboque(${r.id},'${r.matricula}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+      <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegistoReboque(${r.id},'${escapeJsAttr(r.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
     </div>`;
   return `<tr>
     <td><input type="checkbox" class="rfrota-sel-chk" ${rfrotaSelecionados.has(r.id) ? 'checked' : ''} onchange="toggleRfrotaSel(${r.id})"></td>
-    <td>${lugar}${avisoIcon}</td>
-    <td>${r.marca    || '—'}</td>
-    <td>${r.subtipo  || '—'}</td>
-    <td>${r.medida   || '—'}</td>
-    <td>${r.fornecedor || '—'}</td>
+    <td>${escapeHtml(lugar)}${avisoIcon}</td>
+    <td>${escapeHtml(r.marca)    || '—'}</td>
+    <td>${escapeHtml(r.subtipo)  || '—'}</td>
+    <td>${escapeHtml(r.medida)   || '—'}</td>
+    <td>${escapeHtml(r.fornecedor) || '—'}</td>
     <td>${tipoBadge(r.tipo)}</td>
     <td>${r.mes_mont || '—'}</td>
     <td>${mesesStr}</td>
@@ -228,27 +228,27 @@ function linhaHistoricoReboque(r, hoje) {
          <button class="btn btn-s btn-s-brand" onclick="abrirPainelReboque(${r.id})"><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>
          <button class="btn btn-sm btn-icon" onclick="abrirEdicaoReboque(${r.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
          ${pdfAnexoBtnHtml('reboques', r.id, r.pdf_path, 'loadFrotaReboques')}
-         <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegistoReboque(${r.id},'${r.matricula}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+         <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegistoReboque(${r.id},'${escapeJsAttr(r.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
        </div>`
     : `<div style="display:flex;gap:4px;flex-wrap:nowrap">
          <span style="color:var(--text3)" title="Desmontado"><svg viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#icon-check"/></svg></span>
          <button class="btn btn-sm btn-icon" onclick="abrirEdicaoReboque(${r.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
          ${pdfAnexoBtnHtml('reboques', r.id, r.pdf_path, 'loadFrotaReboques')}
-         <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegistoReboque(${r.id},'${r.matricula}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+         <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegistoReboque(${r.id},'${escapeJsAttr(r.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
        </div>`;
   return `<tr>
     <td>${!r.mes_desmont ? `<input type="checkbox" class="rfrota-sel-chk" ${rfrotaSelecionados.has(r.id) ? 'checked' : ''} onchange="toggleRfrotaSel(${r.id})">` : ''}</td>
     <td>${r.mes_mont || '—'}</td>
     <td>${r.eixo ? 'Eixo ' + r.eixo : '—'}</td>
-    <td>${r.marca    || '—'}</td>
-    <td>${r.subtipo  || '—'}</td>
-    <td>${r.medida   || '—'}</td>
-    <td>${r.fornecedor || '—'}</td>
+    <td>${escapeHtml(r.marca)    || '—'}</td>
+    <td>${escapeHtml(r.subtipo)  || '—'}</td>
+    <td>${escapeHtml(r.medida)   || '—'}</td>
+    <td>${escapeHtml(r.fornecedor) || '—'}</td>
     <td>${tipoBadge(r.tipo)}</td>
     <td>${mesesStr}</td>
     <td>${r.mes_desmont || '—'}</td>
     <td>${escStr}</td>
-    <td>${r.destino  || '—'}</td>
+    <td>${escapeHtml(r.destino)  || '—'}</td>
     <td style="text-align:right">${r.custo_pneu > 0 ? fmtEur(r.custo_pneu) : '—'}</td>
     <td style="text-align:right">${r.custo_mo > 0 ? fmtEur(r.custo_mo) : '—'}</td>
     <td style="text-align:right">${r.custo_total > 0 ? fmtEur(r.custo_total) : '—'}</td>
@@ -273,20 +273,20 @@ function renderInfoReboque(v, mat) {
   if (!el) return;
 
   if (!v) {
-    el.innerHTML = `<div class="ct">${ICON_REBOQUE}${mat}</div>
+    el.innerHTML = `<div class="ct">${ICON_REBOQUE}${escapeHtml(mat)}</div>
       <p style="font-size:12px;color:var(--text3)">Sem ficha de reboque registada em "Frota".</p>`;
     return;
   }
 
   el.innerHTML = `
-    <div class="ct">${ICON_REBOQUE}${v.matricula}</div>
+    <div class="ct">${ICON_REBOQUE}${escapeHtml(v.matricula)}</div>
     <div class="g3" style="margin-bottom:0">
       <div><span style="font-size:11px;color:var(--text3)">Marca</span><br>${renderMarcaComLogoReboque(v.marca)}</div>
-      <div><span style="font-size:11px;color:var(--text3)">Modelo</span><br>${v.modelo || '—'}</div>
+      <div><span style="font-size:11px;color:var(--text3)">Modelo</span><br>${escapeHtml(v.modelo) || '—'}</div>
       <div><span style="font-size:11px;color:var(--text3)">Ano</span><br>${v.ano || '—'}</div>
     </div>
     <div class="g2" style="margin-bottom:0">
-      <div><span style="font-size:11px;color:var(--text3)">Tipo</span><br>${v.tipo || '—'}</div>
+      <div><span style="font-size:11px;color:var(--text3)">Tipo</span><br>${escapeHtml(v.tipo) || '—'}</div>
       <div><span style="font-size:11px;color:var(--text3)">Configuração eixos</span><br>${v.num_eixos || '—'}</div>
     </div>`;
 }
@@ -303,8 +303,8 @@ async function abrirPainelReboque(id) {
   const lim = LIMITES_EIXO[data.eixo] || LIMITES_EIXO[null];
 
   document.getElementById('rpainel-info').innerHTML =
-    `<strong>${data.matricula}</strong> · Eixo ${data.eixo || '—'}<br>
-     <span style="color:var(--text2)">${data.marca || '—'} ${data.medida || ''} · Montado: ${data.mes_mont} · <strong>${mesesActivo} meses ativo</strong></span><br>
+    `<strong>${escapeHtml(data.matricula)}</strong> · Eixo ${data.eixo || '—'}<br>
+     <span style="color:var(--text2)">${escapeHtml(data.marca) || '—'} ${escapeHtml(data.medida)} · Montado: ${data.mes_mont} · <strong>${mesesActivo} meses ativo</strong></span><br>
      <span style="color:${mesesActivo >= lim.critico ? 'var(--red)' : mesesActivo >= lim.aviso ? 'var(--amber)' : 'var(--green)'}">
        Limite eixo ${data.eixo || '?'}: aviso ${lim.aviso}m · crítico ${lim.critico}m
      </span>`;
@@ -331,9 +331,9 @@ async function abrirPainelReboqueBulk(ids) {
   painelRId = null;
   painelRIdsBulk = ids;
 
-  const linhas = registos.map(r => `Eixo ${r.eixo || '—'} · ${r.marca || '—'} ${r.medida || ''}`).join('<br>');
+  const linhas = registos.map(r => `Eixo ${r.eixo || '—'} · ${escapeHtml(r.marca) || '—'} ${escapeHtml(r.medida)}`).join('<br>');
   document.getElementById('rpainel-info').innerHTML =
-    `<strong>${registos[0].matricula}</strong> · <strong>${registos.length} pneus selecionados</strong><br>
+    `<strong>${escapeHtml(registos[0].matricula)}</strong> · <strong>${registos.length} pneus selecionados</strong><br>
      <span style="color:var(--text2)">${linhas}</span>`;
 
   ['rd-mes','rd-mo'].forEach(id => { document.getElementById(id).value = ''; });

@@ -25,6 +25,30 @@ async function fetchAllRows(construirQuery) {
   return { data: todas, error: null };
 }
 
+// ── SEGURANÇA ─────────────────────────────────────────────────────
+
+// Escapa texto antes de o meter em innerHTML — sem isto, um nome de
+// empresa/fornecedor, observação, matrícula, etc. com "<script>" ou
+// algo tipo onerror= ficava a correr no ecrã de quem vir esse registo
+// (outro utilizador da mesma empresa, ou o admin a ver dados de
+// qualquer empresa). Usar sempre que se interpola texto vindo da BD ou
+// de um input nalgum template literal de innerHTML.
+function escapeHtml(valor) {
+  return String(valor ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+// Para texto interpolado dentro do argumento de um onclick="func('...')"
+// — duas camadas de escape independentes: primeiro para a string JS
+// (aspa simples/barra invertida, para não terminar o argumento mais
+// cedo), depois para o próprio atributo HTML. Sem isto, uma matrícula
+// ou nome com aspas corre JS arbitrário assim que o botão é desenhado.
+function escapeJsAttr(valor) {
+  const paraJs = String(valor ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  return escapeHtml(paraJs);
+}
+
 // ── FORMATAÇÃO ────────────────────────────────────────────────────
 
 // Separador de milhares forçado a espaço — toLocaleString('pt-PT')

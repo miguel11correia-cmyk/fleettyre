@@ -70,11 +70,11 @@ function logoMaxHReboque(nome, base) {
 function renderMarcaComLogoReboque(nome) {
   if (!nome) return '—';
   const src = logoMarcaReboque(nome);
-  if (!src) return nome;
+  if (!src) return escapeHtml(nome);
   const escala = logoScaleReboque(nome);
   const h = Math.min(Math.round(24 * escala), logoMaxHReboque(nome, 30));
   const mw = Math.min(Math.round(48 * escala), logoMaxWReboque(nome, 70));
-  return `<img src="${src}" alt="${nome}" title="${nome}" style="height:${h}px;width:auto;max-width:${mw}px;object-fit:contain">`;
+  return `<img src="${src}" alt="${escapeHtml(nome)}" title="${escapeHtml(nome)}" style="height:${h}px;width:auto;max-width:${mw}px;object-fit:contain">`;
 }
 
 // Atualiza o mini-logo e mostra/esconde o campo "Outra" consoante a
@@ -166,16 +166,16 @@ async function loadFrotaCadastroReboques() {
     const activos   = activosPorMat[v.matricula] || 0;
     const aviso     = esperados != null && activos < esperados;
     return `<tr>
-    <td><strong>${v.matricula}</strong>${aviso ? ` <span title="Só ${activos} de ${esperados} pneus ativos" style="color:var(--red)">●</span>` : ''}</td>
-    <td>${v.marca || '—'}</td>
-    <td>${v.modelo || '—'}</td>
+    <td><strong>${escapeHtml(v.matricula)}</strong>${aviso ? ` <span title="Só ${activos} de ${esperados} pneus ativos" style="color:var(--red)">●</span>` : ''}</td>
+    <td>${escapeHtml(v.marca) || '—'}</td>
+    <td>${escapeHtml(v.modelo) || '—'}</td>
     <td>${v.ano || '—'}</td>
-    <td>${v.tipo || '—'}</td>
+    <td>${escapeHtml(v.tipo) || '—'}</td>
     <td style="text-align:center">${v.num_eixos || '—'}</td>
     <td>
       <div style="display:flex;gap:4px">
         <button class="btn btn-sm btn-icon" onclick="abrirEdicaoReboqueFrota(${v.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
-        <button class="btn btn-sm btn-icon btn-danger" onclick="apagarReboqueFrota(${v.id},'${v.matricula}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+        <button class="btn btn-sm btn-icon btn-danger" onclick="apagarReboqueFrota(${v.id},'${escapeJsAttr(v.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
       </div>
     </td>
   </tr>`;
