@@ -1516,3 +1516,22 @@ tbody tr:hover td { background: var(--bg); }
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
   .sidebar, .sidebar-scrim { transition: none; }
 }
+
+/* ── IMPRIMIR / GUARDAR COMO PDF ──────────────────────────────────
+   imprimirSecao(id) (utils.js) marca o bloco com .print-alvo e o body
+   com .imprimindo: só esse bloco sai no papel/PDF. Sem isso (Ctrl+P
+   normal), sai a página actual sem barra lateral nem botões. */
+.print-cabecalho { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff !important; }
+  .sidebar, .sidebar-scrim, .mobile-topbar, .no-print, .page-header .btn, #loading { display: none !important; }
+  .main { margin: 0 !important; padding: 0 !important; }
+  .card { box-shadow: none !important; break-inside: avoid; }
+  body.imprimindo * { visibility: hidden; }
+  body.imprimindo .print-alvo, body.imprimindo .print-alvo * { visibility: visible; }
+  body.imprimindo .print-alvo { position: absolute; left: 0; top: 0; width: 100%; border: none; }
+  body.imprimindo .print-alvo .no-print { display: none !important; }
+  .print-cabecalho { display: block; font-size: 10px; color: #666; margin-bottom: 8px; }
+  .table-wrap { overflow: visible !important; }
+}

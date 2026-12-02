@@ -497,6 +497,57 @@ function showFeedback(id, msg, isError = false, duracaoMs = 3500) {
   if (duracaoMs > 0) el._feedbackTimer = setTimeout(() => el.classList.add('hidden'), duracaoMs);
 }
 
+// ── EXPORTAR (Excel/PDF) ──────────────────────────────────────────
+
+// Descarrega uma tabela como CSV pronto a abrir no Excel em português:
+// separador ';', vírgula decimal e BOM UTF-8 (sem o BOM, o Excel lê os
+// acentos mal). `linhas` = array de arrays (números ficam números).
+function valorCSV(v) {
+  if (v == null) return '';
+  if (typeof v === 'number') return Number.isFinite(v) ? String(v).replace('.', ',') : '';
+  const s = String(v);
+  return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function gerarCSV(cabecalhos, linhas) {
+  return [cabecalhos, ...linhas].map(l => l.map(valorCSV).join(';')).join('\r\n');
+}
+
+function exportarCSV(nomeFicheiro, cabecalhos, linhas) {
+  const blob = new Blob(['\ufeff' + gerarCSV(cabecalhos, linhas)], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nomeFicheiro;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Imprime (ou "Guardar como PDF", no diálogo do browser) só um bloco
+// da página — ver @media print em style.css. Junta um cabeçalho com o
+// nome da empresa/app e a data, retirado depois de imprimir.
+function imprimirSecao(id) {
+  const alvo = document.getElementById(id);
+  if (!alvo) return;
+  const titulo = alvo.querySelector('.page-header h2') || alvo.querySelector('.ct span, .ct');
+  const cab = document.createElement('div');
+  cab.className = 'print-cabecalho';
+  cab.textContent = 'FleetTyre · ' + (titulo ? titulo.textContent.trim() : '') + ' · ' + new Date().toLocaleDateString('pt-PT');
+  alvo.prepend(cab);
+  alvo.classList.add('print-alvo');
+  document.body.classList.add('imprimindo');
+  const limpar = () => {
+    cab.remove();
+    alvo.classList.remove('print-alvo');
+    document.body.classList.remove('imprimindo');
+    window.removeEventListener('afterprint', limpar);
+  };
+  window.addEventListener('afterprint', limpar);
+  window.print();
+}
+
 // ── GRÁFICOS ──────────────────────────────────────────────────────
 
 function truncarRotuloGrafico(s, max = 14) {

@@ -291,7 +291,7 @@
       </div>
     </div>
     <div class="sidebar-footer" style="display:flex;flex-direction:column;gap:6px">
-      <button class="btn-logout" data-onclick="abrirPainelPassword">Mudar password</button>
+      <button class="btn-logout" data-onclick="abrirPainelPassword">A minha conta</button>
       <button class="btn-logout" data-onclick="confirmarSair">Sair</button>
     </div>
   </nav>
@@ -300,11 +300,21 @@
 
   <!-- PAINEL MUDAR PASSWORD -->
   <div class="panel" id="painel-password">
-    <div class="panel-head"><span>Mudar password</span><button class="btn-close" data-onclick="fecharPainelPassword">✕</button></div>
+    <div class="panel-head"><span>A minha conta</span><button class="btn-close" data-onclick="fecharPainelPassword">✕</button></div>
     <div class="panel-body">
+      <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px">Password</div>
       <p>Vamos enviar um email para <strong id="pw-email-alvo"></strong> com um link para definires uma nova password.</p>
       <button class="btn btn-p w100" data-onclick="enviarEmailMudarPassword" style="margin-top:12px">Enviar email</button>
       <div id="pw-feedback" class="feedback hidden"></div>
+
+      <div id="conta-resumo-bloco" class="hidden" style="margin-top:22px;padding-top:14px;border-top:0.5px solid var(--border)">
+        <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px">Notificações</div>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer">
+          <input type="checkbox" id="conta-resumo-semanal" data-onchange="alterarResumoSemanal" data-args='["$this"]' style="margin-top:2px">
+          <span>Receber o resumo semanal por email (segunda-feira de manhã): pneus críticos e previsão de trocas.</span>
+        </label>
+        <div id="conta-feedback" class="feedback hidden"></div>
+      </div>
     </div>
   </div>
 
@@ -781,7 +791,10 @@
     <div class="page hidden" id="page-alertas">
       <div class="page-header">
         <h2>Alertas</h2>
-        <button class="btn btn-sm" data-onclick="loadAlertas"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Atualizar</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm" data-onclick="exportarAlertas"><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> Excel</button>
+          <button class="btn btn-sm" data-onclick="loadAlertas"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Atualizar</button>
+        </div>
       </div>
       <div class="alertas-stats">
         <div class="alertas-stat" data-nivel="critico" data-onclick="filtrarAlertas" data-args='["critico"]'>
@@ -872,6 +885,35 @@
       <div id="alo-feedback" class="feedback hidden"></div>
       <div id="alo-resultados" style="margin-bottom:14px"></div>
 
+      <!-- PREVISÃO DE ORÇAMENTO — trocas previstas nos próximos 12 meses
+           (ver js/orcamento.js). -->
+      <div class="card" id="card-orcamento">
+        <div class="ct" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <span>Previsão de orçamento · próximos 12 meses</span>
+          <span class="no-print" style="display:flex;gap:6px">
+            <button class="btn btn-sm" data-onclick="exportarPrevisaoOrcamento"><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> Excel</button>
+            <button class="btn btn-sm" data-onclick="imprimirSecao" data-args='["card-orcamento"]'><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> PDF</button>
+          </span>
+        </div>
+        <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Pneus que vão chegar ao limite (rasto crítico nos camiões, limite de meses do eixo nos reboques) e o custo estimado da troca.</p>
+        <div class="krow">
+          <div class="kpi kpi-highlight"><div class="kpi-l">Em atraso</div><div class="kpi-v" id="orc-atraso-v">—</div><div class="kpi-s" id="orc-atraso-s">—</div></div>
+          <div class="kpi"><div class="kpi-l">Próximos 3 meses</div><div class="kpi-v" id="orc-3-v">—</div><div class="kpi-s" id="orc-3-s">—</div></div>
+          <div class="kpi"><div class="kpi-l">Próximos 6 meses</div><div class="kpi-v" id="orc-6-v">—</div><div class="kpi-s" id="orc-6-s">—</div></div>
+          <div class="kpi"><div class="kpi-l">Próximos 12 meses</div><div class="kpi-v" id="orc-12-v">—</div><div class="kpi-s" id="orc-12-s">—</div></div>
+        </div>
+        <div class="cw-t" style="margin-bottom:10px"><canvas id="c-orcamento" aria-label="Custo previsto de trocas por mês"></canvas></div>
+        <p id="orc-nota" style="font-size:11px;color:var(--text3);margin-bottom:12px"></p>
+        <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px">Trocas previstas nos próximos 3 meses</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Quando</th><th>Matrícula</th><th>Posição</th><th>Marca</th><th>Medida</th><th>Tipo</th><th>Estado</th><th style="text-align:right">Preço est.</th></tr></thead>
+            <tbody id="orc-tbody"></tbody>
+          </table>
+        </div>
+        <p style="font-size:10px;color:var(--text3);margin-top:6px">* preço por média geral (sem compras registadas desta medida).</p>
+      </div>
+
       <div class="card">
         <div class="ct">Comparação de Preços</div>
         <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Por marca e modelo, fornecedores ordenados do mais barato ao mais caro.</p>
@@ -899,12 +941,16 @@
       <div class="card">
         <div class="ct" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
           <span>Desempenho por marca</span>
+          <span style="display:flex;gap:6px;align-items:center">
+          <button class="btn btn-sm no-print" data-onclick="exportarDesempenhoMarcas" style="height:26px"><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> Excel</button>
           <select id="compras-vista" data-fancy data-onchange="escolherVistaCompras" data-args='["$value"]' style="height:26px;font-size:11px;padding:0 24px 0 8px;max-width:130px">
             <option value="unificada">Unificada</option>
             <option value="veiculos">Camiões</option>
             <option value="reboques">Reboques</option>
           </select>
+          </span>
         </div>
+        <div id="marc-resumo"></div>
         <div class="table-wrap">
           <table>
             <thead id="marc-thead"></thead>
@@ -971,7 +1017,10 @@
     <div class="page hidden" id="page-analytics">
       <div class="page-header">
         <h2>Análise</h2>
-        <button class="btn btn-sm" data-onclick="loadAnalytics"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Atualizar</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm" data-onclick="imprimirSecao" data-args='["page-analytics"]'><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> PDF</button>
+          <button class="btn btn-sm" data-onclick="loadAnalytics"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Atualizar</button>
+        </div>
       </div>
 
       <div class="card">
@@ -1433,7 +1482,7 @@
 
     <!-- REBOQUES — ALERTAS -->
     <div class="page hidden" id="page-alertas-r">
-      <div class="page-header"><h2>Alertas (Reboques)</h2><button class="btn btn-sm" data-onclick="loadAlertasReboques"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Atualizar</button></div>
+      <div class="page-header"><h2>Alertas (Reboques)</h2><div style="display:flex;gap:8px"><button class="btn btn-sm" data-onclick="exportarAlertasReboques"><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> Excel</button><button class="btn btn-sm" data-onclick="loadAlertasReboques"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Atualizar</button></div></div>
       <div class="card">
         <div class="ct">📐 Limites por eixo (Semirreboque 3 eixos c/ suspensão pneumática)</div>
         <div class="info-box">
@@ -1478,7 +1527,10 @@
     <div class="page hidden" id="page-analytics-r">
       <div class="page-header">
         <h2>Análise (Reboques)</h2>
-        <button class="btn btn-sm" data-onclick="loadAnalyticsReboques"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Atualizar</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm" data-onclick="imprimirSecao" data-args='["page-analytics-r"]'><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> PDF</button>
+          <button class="btn btn-sm" data-onclick="loadAnalyticsReboques"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Atualizar</button>
+        </div>
       </div>
 
       <div class="card">
@@ -1589,7 +1641,9 @@
 <!-- Módulos reboques -->
 <script src="js/reboques/frota_r.js"></script>
 <script src="js/reboques/frota_cadastro_r.js"></script>
-<script src="js/reboques/alertas_r.js"></script><script src="js/reboques/analytics_r.js"></script>
+<script src="js/reboques/alertas_r.js"></script>
+<script src="js/orcamento.js"></script>
+<script src="js/reboques/analytics_r.js"></script>
 <!-- Navegação -->
 <script src="js/nav.js"></script>
 <!-- Autenticação (último — depende de tudo o resto) -->

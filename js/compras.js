@@ -29,6 +29,7 @@ async function loadCompras(vistaInicial) {
   fornDadosReb  = reboques || [];
 
   renderComprasVista();
+  loadPrevisaoOrcamento(fornDadosVeic, fornDadosReb);
 }
 
 function escolherVistaCompras(v) {
@@ -170,33 +171,47 @@ function renderDesempenhoMarcas() {
   } else {
     renderDesempenhoMarcasDetalhe(thead, tbody, [...registosCompletosVeiculos(), ...registosCompletosReboques()], null);
   }
+  renderResumoMarcas();
 }
 
-// Detalhe por Marca → Modelo (subtipo) → Tipo, com custo médio e,
-// nas vistas individuais, a eficiência (€/1000km nos camiões, via
-// odómetro; €/mês nos reboques, via duração — não combinável entre
-// si, por isso ausente na vista unificada).
-function renderDesempenhoMarcasDetalhe(thead, tbody, dados, modo) {
+// Eficiência de um registo completo: €/1000km (camiões) ou €/mês (reboques).
+function eficienciaRegisto(r, modo) {
+  if (modo === 'km') {
+    const km = r.kms_desmont - r.kms_mont;
+    return km > 0 ? Number(r.custo_pneu) / (km / 1000) : null;
+  }
+  if (modo === 'mes') {
+    const meses = mesesEntre(r.mes_mont, r.mes_desmont);
+    return meses > 0 ? Number(r.custo_pneu) / meses : null;
+  }
+  return null;
+}
+
+// Agrega por Marca → Modelo → Tipo. `vsMedia` = diferença (%) entre a
+// eficiência da combinação e a média de TODOS os registos da vista
+// (negativo = mais barato por km/mês do que a média da frota).
+function agregarDesempenhoMarcas(dados, modo) {
   const agg = {};
+  const todasEf = [];
   dados.forEach(r => {
     const chave = r.marca + '|||' + (r.subtipo || '(sem modelo)') + '|||' + (r.tipo || '(sem tipo)');
     if (!agg[chave]) agg[chave] = { marca: r.marca, modelo: r.subtipo || '(sem modelo)', tipo: r.tipo || '—', custos: [], efArr: [] };
     agg[chave].custos.push(Number(r.custo_pneu));
-    if (modo === 'km') {
-      const km = r.kms_desmont - r.kms_mont;
-      if (km > 0) agg[chave].efArr.push(Number(r.custo_pneu) / (km / 1000));
-    } else if (modo === 'mes') {
-      const meses = mesesEntre(r.mes_mont, r.mes_desmont);
-      if (meses > 0) agg[chave].efArr.push(Number(r.custo_pneu) / meses);
-    }
+    const ef = eficienciaRegisto(r, modo);
+    if (ef != null) { agg[chave].efArr.push(ef); todasEf.push(ef); }
   });
+  const mediaFrota = todasEf.length ? todasEf.reduce((s, v) => s + v, 0) / todasEf.length : null;
 
-  const linhas = Object.values(agg).map(g => ({
-    ...g,
-    n: g.custos.length,
-    custoM: g.custos.reduce((s, v) => s + v, 0) / g.custos.length,
-    efM: g.efArr.length > 0 ? g.efArr.reduce((s, v) => s + v, 0) / g.efArr.length : null,
-  }));
+  const linhas = Object.values(agg).map(g => {
+    const efM = g.efArr.length > 0 ? g.efArr.reduce((s, v) => s + v, 0) / g.efArr.length : null;
+    return {
+      ...g,
+      n: g.custos.length,
+      custoM: g.custos.reduce((s, v) => s + v, 0) / g.custos.length,
+      efM,
+      vsMedia: efM != null && mediaFrota ? Math.round((efM / mediaFrota - 1) * 100) : null,
+    };
+  });
 
   if (modo) {
     // Ranking: combinações com eficiência calculável primeiro (mais
@@ -210,17 +225,50 @@ function renderDesempenhoMarcasDetalhe(thead, tbody, dados, modo) {
   } else {
     linhas.sort((a, b) => b.n - a.n);
   }
+  return { linhas, mediaFrota };
+}
+
+// Novo vs Remix vs Rechapado...: eficiência média por tipo de pneu —
+// responde a "compensa recauchutar?" com os dados da própria frota.
+function eficienciaPorTipo(dados, modo) {
+  const porTipo = {};
+  dados.forEach(r => {
+    const ef = eficienciaRegisto(r, modo);
+    if (ef == null) return;
+    const t = r.tipo || 'Novo';
+    (porTipo[t] = porTipo[t] || []).push(ef);
+  });
+  return Object.entries(porTipo)
+    .map(([tipo, arr]) => ({ tipo, n: arr.length, media: arr.reduce((s, v) => s + v, 0) / arr.length }))
+    .sort((a, b) => a.media - b.media);
+}
+
+let desempenhoMarcasLinhas = [];
+let desempenhoMarcasModo = null;
+
+// Detalhe por Marca → Modelo (subtipo) → Tipo, com custo médio e,
+// nas vistas individuais, a eficiência (€/1000km nos camiões, via
+// odómetro; €/mês nos reboques, via duração — não combinável entre
+// si, por isso ausente na vista unificada).
+function renderDesempenhoMarcasDetalhe(thead, tbody, dados, modo) {
+  const { linhas } = agregarDesempenhoMarcas(dados, modo);
+  desempenhoMarcasLinhas = linhas;
+  desempenhoMarcasModo = modo;
 
   const efLabel = modo === 'km' ? '€/1000km' : modo === 'mes' ? '€/mês' : null;
   thead.innerHTML = `<tr>
     ${modo ? '<th>#</th>' : ''}
     <th>Marca</th><th>Modelo</th><th>Tipo</th>
     <th style="text-align:center">Nº registos</th><th style="text-align:right">Custo médio (€)</th>
-    ${efLabel ? `<th style="text-align:right">${efLabel}</th>` : ''}
+    ${efLabel ? `<th style="text-align:right">${efLabel}</th><th style="text-align:right">vs média</th>` : ''}
   </tr>`;
 
+  const vsHtml = v => v == null ? '—'
+    : v === 0 ? '<span style="color:var(--text3)">= média</span>'
+    : `<span style="color:var(${v < 0 ? '--green' : '--red'});font-weight:600">${v > 0 ? '+' : '−'}${Math.abs(v)}%</span>`;
+
   tbody.innerHTML = linhas.length === 0
-    ? `<tr><td colspan="${modo ? 6 : 5}" class="empty-msg" style="text-align:center;padding:12px">Sem registos desmontados com toda a informação necessária ainda.</td></tr>`
+    ? `<tr><td colspan="${modo ? 8 : 5}" class="empty-msg" style="text-align:center;padding:12px">Sem registos desmontados com toda a informação necessária ainda.</td></tr>`
     : linhas.map((l, i) => `<tr>
         ${modo ? `<td>${l.efM != null ? i + 1 : '—'}</td>` : ''}
         <td><strong>${escapeHtml(l.marca)}</strong></td>
@@ -228,8 +276,66 @@ function renderDesempenhoMarcasDetalhe(thead, tbody, dados, modo) {
         <td>${escapeHtml(l.tipo)}</td>
         <td style="text-align:center">${l.n}</td>
         <td style="text-align:right">${fmtEur(l.custoM)}</td>
-        ${efLabel ? `<td style="text-align:right">${l.efM != null ? fmtEur(l.efM) : '—'}</td>` : ''}
+        ${efLabel ? `<td style="text-align:right">${l.efM != null ? fmtEur(l.efM) : '—'}</td><td style="text-align:right">${vsHtml(l.vsMedia)}</td>` : ''}
       </tr>`).join('');
+}
+
+// Qualidade dos dados — quanto da frota alimenta estas análises.
+// Com poucos registos completos, o ranking não é fiável; dizê-lo
+// explicitamente é melhor do que mostrar uma tabela que parece certa.
+function qualidadeDadosCompras(dadosVeic, dadosReb) {
+  const todos = [...dadosVeic, ...dadosReb];
+  const comCusto = todos.filter(r => Number(r.custo_pneu) > 0).length;
+  const desmontVeic = dadosVeic.filter(r => r.mes_desmont);
+  const completosVeic = desmontVeic.filter(r => r.custo_pneu > 0 && r.kms_desmont > r.kms_mont).length;
+  const comRasto = desmontVeic.filter(r => r.rasto_final != null).length;
+  return {
+    total: todos.length,
+    pctCusto: todos.length ? Math.round(comCusto / todos.length * 100) : 0,
+    completosVeic,
+    completosReb: dadosReb.filter(r => r.mes_desmont && r.mes_mont && r.custo_pneu > 0).length,
+    pctRastoDesmont: desmontVeic.length ? Math.round(comRasto / desmontVeic.length * 100) : null,
+  };
+}
+
+function renderResumoMarcas() {
+  const el = document.getElementById('marc-resumo');
+  if (!el) return;
+  const q = qualidadeDadosCompras(fornDadosVeic, fornDadosReb);
+  const modo = desempenhoMarcasModo;
+
+  let tiposHtml = '';
+  if (modo) {
+    const dados = modo === 'km' ? registosCompletosVeiculos() : registosCompletosReboques();
+    const porTipo = eficienciaPorTipo(dados, modo);
+    const un = modo === 'km' ? '/1000km' : '/mês';
+    if (porTipo.length) {
+      tiposHtml = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        ${porTipo.map((t, i) => `<div class="chip" style="height:auto;padding:6px 10px;${i === 0 ? 'border-color:var(--green)' : ''}">
+          ${tipoBadge(t.tipo)} <strong style="margin-left:6px">${fmtEur(t.media)}${un}</strong>
+          <span style="color:var(--text3);font-size:10px;margin-left:4px">${t.n} reg.</span></div>`).join('')}
+      </div>`;
+    }
+  }
+
+  const poucos = (modo === 'km' ? q.completosVeic : modo === 'mes' ? q.completosReb : q.completosVeic + q.completosReb) < 20;
+  el.innerHTML = tiposHtml + `<p style="font-size:11px;color:var(--text3);margin-bottom:10px">
+    Base de dados: ${q.completosVeic} pneus de camião e ${q.completosReb} de reboque desmontados com custo e duração registados ·
+    ${q.pctCusto}% de todos os pneus têm custo registado${q.pctRastoDesmont != null ? ` · ${q.pctRastoDesmont}% das desmontagens de camião têm rasto final` : ''}.
+    ${poucos ? '<br><strong style="color:var(--amber)">Ainda são poucos registos para um ranking fiável</strong> — registar o custo na montagem e os KMs/rasto na desmontagem melhora esta análise, a previsão de orçamento e os alertas.' : ''}
+  </p>`;
+}
+
+function exportarDesempenhoMarcas() {
+  const modo = desempenhoMarcasModo;
+  const efLabel = modo === 'km' ? '€/1000km' : modo === 'mes' ? '€/mês' : null;
+  const vista = { veiculos: 'camioes', reboques: 'reboques', unificada: 'todos' }[comprasVista] || comprasVista;
+  exportarCSV('desempenho-marcas-' + vista + '-' + mesAtual() + '.csv',
+    ['Marca', 'Modelo', 'Tipo', 'Nº registos', 'Custo médio (€)', ...(efLabel ? [efLabel, 'vs média (%)'] : [])],
+    desempenhoMarcasLinhas.map(l => [
+      l.marca, l.modelo, l.tipo, l.n, Math.round(l.custoM * 100) / 100,
+      ...(efLabel ? [l.efM != null ? Math.round(l.efM * 100) / 100 : '', l.vsMedia != null ? l.vsMedia : ''] : []),
+    ]));
 }
 
 // ── APLICAR PREÇO DE FATURA ANTIGA A PNEUS JÁ MONTADOS ──────────────
