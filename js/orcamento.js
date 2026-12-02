@@ -155,9 +155,48 @@ function calcularPrevisaoOrcamento(pneus, reboques, kmAtualPorMat, hoje) {
   };
 }
 
+// Vista da previsão só com camiões ou só com reboques ('unificada' devolve
+// tudo). Recalcula os totais a partir dos itens da previsão completa — os
+// preços continuam a vir das compras das duas frotas (a mesma medida
+// custa o mesmo seja qual for o destino).
+function previsaoParaVista(p, vista) {
+  if (!p || vista === 'unificada' || !vista) return p;
+  const origem = vista === 'reboques' ? 'reboque' : 'camiao';
+  const itens = p.itens.filter(i => i.origem === origem);
+  const noHorizonte = itens.filter(i => i.meses < HORIZONTE_ORCAMENTO_MESES);
+  const meses = p.meses.map(m => ({ mes: m.mes, n: 0, valor: 0, nCamiao: 0, nReboque: 0 }));
+  noHorizonte.forEach(i => {
+    const m = meses[i.meses];
+    m.n++;
+    m.valor += i.preco;
+    if (i.origem === 'camiao') m.nCamiao++; else m.nReboque++;
+  });
+  const somar = lista => ({ n: lista.length, valor: lista.reduce((s, i) => s + i.preco, 0) });
+  const valorPorFonte = { exato: 0, medida: 0, geral: 0, sem: 0 };
+  noHorizonte.forEach(i => { valorPorFonte[i.fonte] += i.preco; });
+  return {
+    itens, meses,
+    atraso: somar(itens.filter(i => i.atraso)),
+    ate3: somar(noHorizonte.filter(i => i.meses < 3)),
+    ate6: somar(noHorizonte.filter(i => i.meses < 6)),
+    ate12: somar(noHorizonte),
+    depois: itens.length - noHorizonte.length,
+    valorPorFonte,
+    semPrecoNenhum: p.semPrecoNenhum,
+  };
+}
+
 // ── RENDER ──────────────────────────────────────────────────────────
 
 let previsaoOrcamento = null;
+let orcamentoVista = 'unificada'; // 'unificada' | 'camioes' | 'reboques'
+
+const ORCAMENTO_VISTA_LABEL = { unificada: 'Camiões e reboques', camioes: 'Camiões', reboques: 'Reboques' };
+
+function escolherVistaOrcamento(v) {
+  orcamentoVista = v;
+  renderPrevisaoOrcamento();
+}
 
 const FONTE_PRECO_LABEL = { exato: 'mesma medida, marca e tipo', medida: 'mesma medida', geral: 'média geral', sem: 'sem preço' };
 
@@ -182,8 +221,10 @@ async function loadPrevisaoOrcamento(pneus, reboques) {
 }
 
 function renderPrevisaoOrcamento() {
-  const p = previsaoOrcamento;
+  const p = previsaoParaVista(previsaoOrcamento, orcamentoVista);
   if (!p) return;
+  const cab = document.getElementById('orc-print-vista');
+  if (cab) cab.textContent = ' · ' + (ORCAMENTO_VISTA_LABEL[orcamentoVista] || '');
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const plural = n => n + (n === 1 ? ' pneu' : ' pneus');
 
@@ -230,9 +271,10 @@ function renderPrevisaoOrcamento() {
 }
 
 function exportarPrevisaoOrcamento() {
-  const p = previsaoOrcamento;
+  const p = previsaoParaVista(previsaoOrcamento, orcamentoVista);
   if (!p) return;
-  exportarCSV('previsao-orcamento-' + mesAtual() + '.csv',
+  const sufixo = orcamentoVista === 'unificada' ? '' : '-' + orcamentoVista;
+  exportarCSV('previsao-orcamento' + sufixo + '-' + mesAtual() + '.csv',
     ['Mês previsto', 'Em atraso', 'Matrícula', 'Camião/Reboque', 'Posição', 'Marca', 'Medida', 'Tipo', 'Estado actual', 'Preço estimado (€)', 'Base do preço'],
     p.itens.filter(i => i.meses < HORIZONTE_ORCAMENTO_MESES).map(i => [
       i.mes, i.atraso ? 'sim' : 'não', i.matricula, i.origem === 'camiao' ? 'Camião' : 'Reboque', i.posicao || '',
