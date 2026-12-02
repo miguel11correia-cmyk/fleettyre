@@ -1144,8 +1144,12 @@
     <div class="page hidden" id="page-emails-fornecedores">
       <div class="page-header">
         <h2>Faturas por email</h2>
-        <button class="btn btn-sm" onclick="fecharPainelEmailsFornecedores()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5 5 12l7 7"/><path d="M5 12h14"/></svg> Voltar</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm" onclick="fecharPainelEmailsFornecedores()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5 5 12l7 7"/><path d="M5 12h14"/></svg> Voltar</button>
+          <button class="btn btn-p btn-sm" id="btn-sync-emails-pendentes" onclick="sincronizarTodasCaixasEmail(this)"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Sincronizar</button>
+        </div>
       </div>
+      <div id="email-pend-feedback" class="feedback hidden" style="margin:0 0 14px"></div>
       <div class="card">
         <div class="ct">Emails por processar</div>
         <div class="table-wrap">

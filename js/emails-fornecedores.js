@@ -173,18 +173,31 @@ async function desligarEmail(id, contaEmail) {
   await carregarStatusEmail();
 }
 
-async function sincronizarEmailAgora(id, btn) {
-  const textoOriginal = btn?.innerHTML;
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-sm"></span>A sincronizar...';
-  }
-  showFeedback('email-forn-feedback', '', false);
-  const resultado = await chamarFuncaoEmail('email-sync-manual?id=' + encodeURIComponent(id), { method: 'POST' });
-  if (btn) {
+// Spinner a rodar no próprio botão durante todo o pedido; devolve uma
+// função que repõe o botão como estava.
+function botaoEmCurso(btn, texto) {
+  if (!btn) return () => {};
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.classList.add('is-loading');
+  btn.innerHTML = `<span class="spinner-sm"></span>${texto}`;
+  return () => {
     btn.disabled = false;
-    btn.innerHTML = textoOriginal;
-  }
+    btn.classList.remove('is-loading');
+    btn.innerHTML = original;
+  };
+}
+
+// Mensagens de resultado ficam 12 s (a de "a carregar" de 3,5 s mal
+// dava para ler o nº de emails apanhados).
+const DURACAO_RESULTADO_SYNC_MS = 12000;
+
+// Botão "Sincronizar agora" de uma integração (Configuração > Integrações).
+async function sincronizarEmailAgora(id, btn) {
+  const repor = botaoEmCurso(btn, 'A sincronizar...');
+  showFeedback('email-forn-feedback', '');
+  const resultado = await chamarFuncaoEmail('email-sync-manual?id=' + encodeURIComponent(id), { method: 'POST' });
+  repor();
 
   if (resultado.ok) {
     const exame = resultado.totalNaJanela != null
@@ -193,12 +206,48 @@ async function sincronizarEmailAgora(id, btn) {
     const aviso = resultado.completo === false
       ? '; ainda há mensagens por analisar; carrega em "Sincronizar agora" outra vez para continuar (nada fica por trás, só demora mais do que uma vez).'
       : '';
-    showFeedback('email-forn-feedback', `Sincronizado: ${resultado.novos ?? 0} novo(s) email(s)${exame}${aviso}`, false);
+    showFeedback('email-forn-feedback', `Sincronizado: ${resultado.novos ?? 0} novo(s) email(s)${exame}${aviso}`, false, DURACAO_RESULTADO_SYNC_MS);
   } else {
-    showFeedback('email-forn-feedback', resultado.erro || 'Erro ao sincronizar.', true);
+    showFeedback('email-forn-feedback', resultado.erro || 'Erro ao sincronizar.', true, DURACAO_RESULTADO_SYNC_MS);
   }
   await carregarStatusEmail();
   await carregarEmailsPendentes();
+}
+
+// Botão "Sincronizar" da página Faturas por email: sincroniza todas as
+// caixas activas da empresa, uma de cada vez, e mostra o total.
+async function sincronizarTodasCaixasEmail(btn) {
+  const repor = botaoEmCurso(btn, 'A sincronizar...');
+  showFeedback('email-pend-feedback', '');
+
+  const status = await chamarFuncaoEmail('email-status');
+  const integracoes = status.integracoes || [];
+  if (status.erro || integracoes.length === 0) {
+    repor();
+    showFeedback('email-pend-feedback', status.erro || 'Nenhuma caixa de email ligada (liga uma em Configuração > Integrações).', true, DURACAO_RESULTADO_SYNC_MS);
+    return;
+  }
+
+  let novos = 0, incompletas = 0;
+  const erros = [];
+  for (const integ of integracoes) {
+    const r = await chamarFuncaoEmail('email-sync-manual?id=' + encodeURIComponent(integ.id), { method: 'POST' });
+    if (r.ok) {
+      novos += r.novos ?? 0;
+      if (r.completo === false) incompletas++;
+    } else {
+      erros.push(`${integ.conta_email || NOME_FORNECEDOR[integ.fornecedor] || 'caixa'}: ${r.erro || 'erro ao sincronizar'}`);
+    }
+  }
+
+  await carregarEmailsPendentes();
+  repor();
+
+  const caixas = integracoes.length === 1 ? '1 caixa' : `${integracoes.length} caixas`;
+  let msg = `Sincronizado (${caixas}): ${novos} novo(s) email(s).`;
+  if (incompletas) msg += ' Ainda há mensagens por analisar — carrega em "Sincronizar" outra vez para continuar.';
+  if (erros.length) msg += ' Erros: ' + erros.join('; ');
+  showFeedback('email-pend-feedback', msg, erros.length === integracoes.length, DURACAO_RESULTADO_SYNC_MS);
 }
 
 async function carregarEmailsPendentes() {

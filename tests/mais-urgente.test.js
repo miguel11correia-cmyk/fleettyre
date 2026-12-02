@@ -34,7 +34,9 @@ test('calcularEstimativasDesgaste — usa a taxa observada na frota, não o fall
 
 test('calcularAlertasReboques (reboques/alertas_r.js) — nível depende do limite do próprio eixo', () => {
   const ctx = loadAppScripts(['js/utils.js', 'js/reboques/alertas_r.js']);
-  const hoje = '2026-11';
+  // Tem de ser o mês REAL: calcularAlertasReboques usa mesAtual() por
+  // dentro (com uma data fixa, o teste partia ao mudar de mês).
+  const hoje = ctx.mesAtual();
   const mesesAtras = (n) => {
     const [a, m] = hoje.split('-').map(Number);
     let mm = m - n, aa = a;
