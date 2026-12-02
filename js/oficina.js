@@ -274,18 +274,19 @@ function renderEnviosOficina() {
   if (kpi) kpi.textContent = resumos.filter(x => x.r.porFaturar).length;
 
   if (resumos.length === 0) {
-    el.innerHTML = '<p class="empty-msg">Ainda não há envios. Seleciona pneus em Remix, Rechapar ou Abrir Piso e carrega em "Enviar ao fornecedor".</p>';
+    el.innerHTML = '<p class="empty-msg">Ainda não há envios.</p>';
     return;
   }
   el.innerHTML = '<div class="table-wrap"><table>'
-    + '<thead><tr><th>Envio</th><th>Fornecedor</th><th>Guia</th><th>Pneus</th><th>Fatura</th><th></th></tr></thead><tbody>'
+    + '<thead><tr><th>Envio</th><th>Fornecedor</th><th>Guia</th><th style="text-align:center">Pneus</th><th>Estado</th><th>Fatura</th><th></th></tr></thead><tbody>'
     + resumos.map(({ envio: e, r }) => {
+        const pl = (n, s) => n + ' ' + s + (n === 1 ? '' : 's');
         const estados = [
-          r.fornecedor ? r.fornecedor + ' no fornecedor' : '',
-          r.pronto ? r.pronto + ' pronto' + (r.pronto === 1 ? '' : 's') : '',
-          r.montado ? r.montado + ' montado' + (r.montado === 1 ? '' : 's') : '',
-          r.recusado ? r.recusado + ' recusado' + (r.recusado === 1 ? '' : 's') : '',
-        ].filter(Boolean).join(' · ');
+          r.fornecedor ? '<span class="badge b-warn">' + r.fornecedor + ' no fornecedor</span>' : '',
+          r.pronto ? '<span class="badge b-ok">' + pl(r.pronto, 'pronto') + '</span>' : '',
+          r.montado ? '<span class="badge" style="background:var(--bg);color:var(--text2)">' + pl(r.montado, 'montado') + '</span>' : '',
+          r.recusado ? '<span class="badge b-alert">' + pl(r.recusado, 'recusado') + '</span>' : '',
+        ].filter(Boolean).join('');
         const fatura = e.fatura_num
           ? '<span style="font-size:11px">' + escapeHtml(e.fatura_num) + (e.fatura_total != null ? ' · <strong>' + fmtEur(e.fatura_total) + '</strong>' : '') + '</span>'
             + (e.fatura_pdf_path ? ' <button class="btn btn-sm" data-onclick="verPdf" ' + argsAttr(e.fatura_pdf_path) + ' style="height:22px;padding:0 6px;font-size:10px">PDF</button>' : '')
@@ -294,7 +295,8 @@ function renderEnviosOficina() {
           + '<td>' + fmtDataCurta(e.data_envio) + '</td>'
           + '<td><strong>' + escapeHtml(e.fornecedor) + '</strong></td>'
           + '<td>' + (escapeHtml(e.guia) || '—') + '</td>'
-          + '<td><strong>' + r.total + '</strong> <span style="color:var(--text3);font-size:11px">' + estados + '</span></td>'
+          + '<td style="text-align:center"><strong>' + r.total + '</strong></td>'
+          + '<td><div style="display:flex;gap:4px;flex-wrap:wrap">' + estados + '</div></td>'
           + '<td>' + fatura + '</td>'
           + '<td style="text-align:right"><button class="btn btn-sm" data-onclick="abrirFaturaEnvio" ' + argsAttr(e.id) + '>' + (e.fatura_num ? 'Editar fatura' : 'Associar fatura') + '</button></td>'
           + '</tr>';

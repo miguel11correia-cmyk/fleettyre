@@ -364,12 +364,12 @@
       </div>
 
       <div class="krow" id="dash-kpis">
-        <div class="kpi blue"><div class="kpi-l">Pneus ativos</div><div class="kpi-v blue" id="k-activos">—</div><div class="kpi-s">sem desmontagem</div></div>
-        <div class="kpi"><div class="kpi-l">Total registados</div><div class="kpi-v" id="k-total">—</div><div class="kpi-s">histórico completo</div></div>
+        <div class="kpi blue"><div class="kpi-l">Pneus ativos</div><div class="kpi-v blue" id="k-activos">—</div></div>
+        <div class="kpi"><div class="kpi-l">Total registados</div><div class="kpi-v" id="k-total">—</div></div>
         <div class="kpi green"><div class="kpi-l" id="k-mats-label">Matrículas</div><div class="kpi-v green" id="k-mats">—</div><div class="kpi-s" id="k-mats-sub">veículos + reboques</div></div>
         <div class="kpi red"><div class="kpi-l">Alertas ativos</div><div class="kpi-v red" id="k-alerts">—</div><div class="kpi-s" id="k-alerts-sub">críticos</div></div>
-        <div class="kpi amber"><div class="kpi-l">Custo total (€)</div><div class="kpi-v amber" id="k-custo">—</div><div class="kpi-s">com valor registado</div></div>
-        <div class="kpi"><div class="kpi-l">Custo médio/pneu</div><div class="kpi-v" id="k-med">—</div><div class="kpi-s">só com custo preenchido</div></div>
+        <div class="kpi amber"><div class="kpi-l">Custo total (€)</div><div class="kpi-v amber" id="k-custo">—</div></div>
+        <div class="kpi"><div class="kpi-l">Custo médio/pneu</div><div class="kpi-v" id="k-med">—</div></div>
       </div>
       <div class="g2">
         <div class="card">
@@ -403,7 +403,6 @@
       <div class="g2 hidden" id="inicio-analise-pos">
         <div class="card">
           <div class="ct" id="inicio-pos-titulo">Taxa de desgaste por posição (mm/1000km)</div>
-          <p style="font-size:11px;color:var(--text3);margin-bottom:8px" id="inicio-pos-sub">Direção vs. Tração: só com registos históricos completos (montagem, desmontagem e rasto final).</p>
           <div class="cw-t"><canvas id="c-posicao-eixo" aria-label="Análise por posição ou eixo"></canvas></div>
         </div>
         <div class="card">
@@ -646,7 +645,7 @@
         </div>
         <div class="card" id="frota-info-veiculo"></div>
         <div class="krow">
-          <div class="kpi green"><div class="kpi-l">Pneus activos</div><div class="kpi-v green" id="fk1">—</div><div class="kpi-s">montados agora</div></div>
+          <div class="kpi green"><div class="kpi-l">Pneus activos</div><div class="kpi-v green" id="fk1">—</div></div>
           <div class="kpi kpi-highlight">
             <div class="kpi-l">€ por km</div>
             <div style="display:flex;flex-direction:column;gap:3px;margin-top:2px">
@@ -660,8 +659,8 @@
               </div>
             </div>
           </div>
-          <div class="kpi amber"><div class="kpi-l">Custo activo (€)</div><div class="kpi-v amber" id="fk3">—</div><div class="kpi-s">pneus montados agora</div></div>
-          <div class="kpi"><div class="kpi-l">Custo histórico (€)</div><div class="kpi-v" id="fk4">—</div><div class="kpi-s">activos + substituídos</div></div>
+          <div class="kpi amber"><div class="kpi-l">Custo activo (€)</div><div class="kpi-v amber" id="fk3">—</div></div>
+          <div class="kpi"><div class="kpi-l">Custo histórico (€)</div><div class="kpi-v" id="fk4">—</div></div>
           <div class="kpi" id="fk5-card" data-onclick="irParaMaisUrgenteVeiculo"><div class="kpi-l"><span class="live-dot" id="fk5-dot"></span>Mais urgente</div><div class="kpi-v" id="fk5">—</div><div class="kpi-s" id="fk5-sub">rasto estimado mais baixo</div></div>
         </div>
         <div class="card hidden" id="frota-lugares-card">
@@ -735,7 +734,6 @@
         <button class="btn-close" data-onclick="fecharEdicao"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button>
       </div>
       <div class="panel-body">
-        <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Os custos são os mais comuns de atualizar depois.</p>
         <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:8px;padding-bottom:6px;border-bottom:0.5px solid var(--border)">Montagem</div>
         <div class="frow"><label>Matrícula *</label><input type="text" id="e-mat" data-maiusculas></div>
         <div class="frow"><label>Mês montagem * (AAAA-MM)</label><input type="text" id="e-mes" maxlength="7" data-oninput="maskMesInput" data-args='["$this"]'></div>
@@ -757,7 +755,6 @@
         <div style="font-size:12px;font-weight:500;color:var(--text2);margin:12px 0 8px;padding-bottom:6px;border-bottom:0.5px solid var(--border)">Custos</div>
         <div class="frow"><label>Custo pneu (€)</label><input type="number" id="e-custo" min="0" step="0.01"></div>
         <div class="frow"><label>Custo mão de obra (€)</label><input type="number" id="e-mo" min="0" step="0.01"></div>
-        <p style="font-size:11px;color:var(--text3);margin:4px 0 0">Para registar a saída do pneu, usa o botão "Desmontar" — este formulário já não altera esses campos.</p>
         <button class="btn btn-p w100" data-onclick="guardarEdicao" style="margin-top:12px"><svg viewBox="0 0 24 24"><use href="#icon-save"/></svg>Guardar alterações</button>
         <div id="e-feedback" class="feedback hidden"></div>
       </div>
@@ -773,7 +770,7 @@
       </div>
       <div class="panel-body">
         <div class="panel-info" id="be-info"></div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Só os campos preenchidos são aplicados a todos os registos selecionados — os que deixares em branco mantêm o valor que cada um já tinha.</p>
+        <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Campos em branco mantêm o valor que cada registo já tinha.</p>
         <div class="frow"><label>Marca</label><select id="be-marca" data-fancy data-onchange="popularSelectorSubtipo" data-args='["be-marca", "be-subtipo"]'><option value="">— manter —</option></select></div>
         <div class="frow"><label>Modelo</label><select id="be-subtipo" data-fancy><option value="">— nenhum —</option></select></div>
         <div class="frow"><label>Medida</label><input type="text" id="be-medida" placeholder="— manter —"></div>
@@ -896,7 +893,6 @@
             <button class="btn btn-sm" data-onclick="imprimirSecao" data-args='["card-orcamento"]'><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> PDF</button>
           </span>
         </div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Pneus que vão chegar ao limite (rasto crítico nos camiões, limite de meses do eixo nos reboques) e o custo estimado da troca.</p>
         <div class="krow">
           <div class="kpi kpi-highlight"><div class="kpi-l">Em atraso</div><div class="kpi-v" id="orc-atraso-v">—</div><div class="kpi-s" id="orc-atraso-s">—</div></div>
           <div class="kpi"><div class="kpi-l">Próximos 3 meses</div><div class="kpi-v" id="orc-3-v">—</div><div class="kpi-s" id="orc-3-s">—</div></div>
@@ -917,7 +913,6 @@
 
       <div class="card">
         <div class="ct">Comparação de Preços</div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Por marca e modelo, fornecedores ordenados do mais barato ao mais caro.</p>
         <div style="display:flex;gap:14px;flex-wrap:wrap">
           <div class="frow" style="max-width:260px;flex:1">
             <label>Marca</label>
@@ -990,7 +985,6 @@
           <button class="btn-close" data-onclick="fecharPainelSubtipos"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button>
         </div>
         <div class="panel-body">
-          <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Ex: XTRA LIFE, ENERGY, MULTIWAY, para detalhar o tipo de pneu no registo de montagem.</p>
           <div class="g3" style="gap:8px;margin-bottom:14px">
             <input type="text" id="novo-subtipo-nome" placeholder="ex: XTRA LIFE" data-maiusculas>
             <select id="novo-subtipo-posicao" data-fancy>
@@ -1026,7 +1020,6 @@
 
       <div class="card">
         <div class="ct">ROI por tipo de pneu</div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Histórico completo: só regista tipos com KMs de montagem, desmontagem e custo do pneu preenchidos.</p>
         <div class="table-wrap">
           <table>
             <thead><tr>
@@ -1040,18 +1033,18 @@
 
       <div class="ct">Comparação entre veículos — Direção</div>
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="an-dir-media-frota">—</div><div class="kpi-s">custo por km</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="an-dir-mais-eficiente">—</div><div class="kpi-s">menor custo/km</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="an-dir-menos-eficiente">—</div><div class="kpi-s">maior custo/km</div></div>
-        <div class="kpi"><div class="kpi-l">Veículos comparados</div><div class="kpi-v" id="an-dir-n-veiculos">—</div><div class="kpi-s">com dados suficientes</div></div>
+        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="an-dir-media-frota">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="an-dir-mais-eficiente">—</div></div>
+        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="an-dir-menos-eficiente">—</div></div>
+        <div class="kpi"><div class="kpi-l">Veículos comparados</div><div class="kpi-v" id="an-dir-n-veiculos">—</div></div>
       </div>
 
       <div class="ct">Comparação entre veículos — Tração</div>
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="an-tra-media-frota">—</div><div class="kpi-s">custo por km</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="an-tra-mais-eficiente">—</div><div class="kpi-s">menor custo/km</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="an-tra-menos-eficiente">—</div><div class="kpi-s">maior custo/km</div></div>
-        <div class="kpi"><div class="kpi-l">Veículos comparados</div><div class="kpi-v" id="an-tra-n-veiculos">—</div><div class="kpi-s">com dados suficientes</div></div>
+        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="an-tra-media-frota">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="an-tra-mais-eficiente">—</div></div>
+        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="an-tra-menos-eficiente">—</div></div>
+        <div class="kpi"><div class="kpi-l">Veículos comparados</div><div class="kpi-v" id="an-tra-n-veiculos">—</div></div>
       </div>
 
       <div class="card">
@@ -1087,11 +1080,11 @@
       </div>
 
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Faturas em aberto</div><div class="kpi-v blue" id="sk-faturas">—</div><div class="kpi-s">com stock disponível</div></div>
-        <div class="kpi green"><div class="kpi-l">Pneus em armazém</div><div class="kpi-v green" id="sk-pneus">—</div><div class="kpi-s">faturas + desmontados</div></div>
-        <div class="kpi amber"><div class="kpi-l">Valor em stock (€)</div><div class="kpi-v amber" id="sk-valor">—</div><div class="kpi-s">só faturas com preço</div></div>
-        <div class="kpi"><div class="kpi-l">Aguardam oficina</div><div class="kpi-v" id="sk-desmont">—</div><div class="kpi-s">Remix / Rechapar / Abrir Piso / Stock</div></div>
-        <div class="kpi"><div class="kpi-l">Envios por faturar</div><div class="kpi-v" id="sk-por-faturar">—</div><div class="kpi-s">enviados sem fatura associada</div></div>
+        <div class="kpi blue"><div class="kpi-l">Faturas em aberto</div><div class="kpi-v blue" id="sk-faturas">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Pneus em armazém</div><div class="kpi-v green" id="sk-pneus">—</div></div>
+        <div class="kpi amber"><div class="kpi-l">Valor em stock (€)</div><div class="kpi-v amber" id="sk-valor">—</div></div>
+        <div class="kpi"><div class="kpi-l">Aguardam oficina</div><div class="kpi-v" id="sk-desmont">—</div></div>
+        <div class="kpi"><div class="kpi-l">Envios por faturar</div><div class="kpi-v" id="sk-por-faturar">—</div></div>
       </div>
 
       <!-- FATURAS — antes de "Pneus desmontados" porque os cartões de
@@ -1101,14 +1094,15 @@
 
       <!-- PNEUS DESMONTADOS EM ARMAZÉM — por destino. Os de oficina podem
            ser selecionados para um envio ao fornecedor (js/oficina.js). -->
-      <div id="oficina-feedback" class="feedback hidden" style="margin:0 0 10px"></div>
-      <div id="oficina-barra" class="card hidden" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:10px;position:sticky;top:8px;z-index:5">
-        <span id="oficina-barra-n" style="font-size:12px;font-weight:500"></span>
-        <span style="display:flex;gap:6px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:34px;margin:4px 0 10px">
+        <div class="ct" style="margin:0">Aguardam oficina</div>
+        <div id="oficina-barra" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span id="oficina-barra-n" style="font-size:12px;font-weight:500"></span>
           <button class="btn btn-sm" data-onclick="limparSelOficina">Limpar</button>
           <button class="btn btn-p btn-sm" data-onclick="abrirEnvioOficina">Enviar ao fornecedor</button>
-        </span>
+        </div>
       </div>
+      <div id="oficina-feedback" class="feedback hidden" style="margin:0 0 10px"></div>
       <div class="g2" id="stock-destinos-container"></div>
 
       <!-- PRONTOS A MONTAR -->
@@ -1122,7 +1116,6 @@
       <!-- ENVIOS AO FORNECEDOR E FATURAS DE SERVIÇO (js/oficina.js) -->
       <div class="card" style="margin-bottom:14px">
         <div class="ct">Envios ao fornecedor (recauchutagem / Remix)</div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Cada envio junta os pneus que foram ao mesmo fornecedor. Quando a fatura chegar, associa-a ao envio: o valor é distribuído pelos pneus e atualizado nas montagens que já os usaram.</p>
         <div id="envios-oficina-container"><p class="empty-msg">A carregar...</p></div>
       </div>
 
@@ -1196,7 +1189,6 @@
       </div>
       <div class="card">
         <div class="ct">Ligação ao sistema de telemetria/GPS</div>
-        <p style="font-size:11px;color:var(--text2);margin-bottom:12px">Preenche automaticamente o "KM actual" dos veículos (usado como referência em Por veículo e nos alertas). Não substitui os KMs manuais dos registos de pneus.</p>
         <div id="telemetria-status"><p class="empty-msg">A carregar...</p></div>
         <div id="telemetria-feedback" class="feedback hidden"></div>
       </div>
@@ -1212,7 +1204,6 @@
       </div>
       <div class="card">
         <div class="ct">Ligação à caixa de email</div>
-        <p style="font-size:11px;color:var(--text2);margin-bottom:12px">Liga a caixa de email da empresa para apanhar automaticamente as facturas de fornecedores de pneus que lá chegam — a lista fica disponível no botão "Faturas", em Início.</p>
         <div id="email-forn-status"><p class="empty-msg">A carregar...</p></div>
         <div id="email-forn-feedback" class="feedback hidden"></div>
       </div>
@@ -1227,7 +1218,6 @@
       </div>
       <div class="card">
         <div class="ct">Convidar utilizador</div>
-        <p style="font-size:11px;color:var(--text2);margin-bottom:12px">A pessoa recebe um email com um link para definir a password e entrar na app.</p>
         <div class="frow"><label>Email</label><input type="email" id="ut-email" placeholder="email@empresa.pt"></div>
         <div class="frow"><label>Empresa</label>
           <select id="ut-empresa" data-onchange="onUtEmpresaChange"></select>
@@ -1446,7 +1436,7 @@
         </div>
         <div class="card" id="frota-info-reboque"></div>
         <div class="krow">
-          <div class="kpi green"><div class="kpi-l">Pneus activos</div><div class="kpi-v green" id="rfk1">—</div><div class="kpi-s">montados agora</div></div>
+          <div class="kpi green"><div class="kpi-l">Pneus activos</div><div class="kpi-v green" id="rfk1">—</div></div>
           <div class="kpi kpi-highlight">
             <div class="kpi-l">€ por mês</div>
             <div style="display:flex;flex-direction:column;gap:2px;margin-top:2px">
@@ -1464,8 +1454,8 @@
               </div>
             </div>
           </div>
-          <div class="kpi amber"><div class="kpi-l">Custo activo (€)</div><div class="kpi-v amber" id="rfk3">—</div><div class="kpi-s">pneus montados agora</div></div>
-          <div class="kpi"><div class="kpi-l">Custo histórico (€)</div><div class="kpi-v" id="rfk4">—</div><div class="kpi-s">activos + substituídos</div></div>
+          <div class="kpi amber"><div class="kpi-l">Custo activo (€)</div><div class="kpi-v amber" id="rfk3">—</div></div>
+          <div class="kpi"><div class="kpi-l">Custo histórico (€)</div><div class="kpi-v" id="rfk4">—</div></div>
           <div class="kpi" id="rfk5-card" data-onclick="irParaMaisUrgenteReboque"><div class="kpi-l"><span class="live-dot" id="rfk5-dot"></span>Mais urgente</div><div class="kpi-v" id="rfk5">—</div><div class="kpi-s" id="rfk5-sub">duração mais perto do limite</div></div>
         </div>
         <div class="card hidden" id="rfrota-lugares-card">
@@ -1524,7 +1514,6 @@
           <div class="frow"><label>Tipo</label><select id="re-tipo" data-fancy><option>Novo</option><option>Remix</option><option>Rechapado</option><option>Piso Aberto</option></select></div>
           <div class="frow"><label>Custo pneu (€)</label><input type="number" id="re-custo" min="0" step="0.01"></div>
           <div class="frow"><label>Custo mão de obra (€)</label><input type="number" id="re-mo" min="0" step="0.01"></div>
-          <p style="font-size:11px;color:var(--text3);margin:4px 0 0">Para registar a saída do pneu, usa o botão "Desmontar" — este formulário já não altera esses campos.</p>
           <button class="btn btn-p w100" data-onclick="guardarEdicaoReboque" style="margin-top:12px"><svg viewBox="0 0 24 24"><use href="#icon-save"/></svg>Guardar alterações</button>
           <div id="re-feedback" class="feedback hidden"></div>
         </div>
@@ -1586,7 +1575,6 @@
 
       <div class="card">
         <div class="ct">ROI por tipo de pneu</div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Histórico completo: só regista tipos com meses de duração e custo do pneu preenchidos.</p>
         <div class="table-wrap">
           <table>
             <thead><tr>
@@ -1600,26 +1588,26 @@
 
       <div class="ct">Comparação entre reboques — Eixo 1</div>
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e1-media-frota">—</div><div class="kpi-s">custo por mês</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e1-mais-eficiente">—</div><div class="kpi-s">menor custo/mês</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e1-menos-eficiente">—</div><div class="kpi-s">maior custo/mês</div></div>
-        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e1-n-veiculos">—</div><div class="kpi-s">com dados suficientes</div></div>
+        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e1-media-frota">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e1-mais-eficiente">—</div></div>
+        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e1-menos-eficiente">—</div></div>
+        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e1-n-veiculos">—</div></div>
       </div>
 
       <div class="ct">Comparação entre reboques — Eixo 2</div>
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e2-media-frota">—</div><div class="kpi-s">custo por mês</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e2-mais-eficiente">—</div><div class="kpi-s">menor custo/mês</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e2-menos-eficiente">—</div><div class="kpi-s">maior custo/mês</div></div>
-        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e2-n-veiculos">—</div><div class="kpi-s">com dados suficientes</div></div>
+        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e2-media-frota">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e2-mais-eficiente">—</div></div>
+        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e2-menos-eficiente">—</div></div>
+        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e2-n-veiculos">—</div></div>
       </div>
 
       <div class="ct">Comparação entre reboques — Eixo 3</div>
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e3-media-frota">—</div><div class="kpi-s">custo por mês</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e3-mais-eficiente">—</div><div class="kpi-s">menor custo/mês</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e3-menos-eficiente">—</div><div class="kpi-s">maior custo/mês</div></div>
-        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e3-n-veiculos">—</div><div class="kpi-s">com dados suficientes</div></div>
+        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e3-media-frota">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e3-mais-eficiente">—</div></div>
+        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e3-menos-eficiente">—</div></div>
+        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e3-n-veiculos">—</div></div>
       </div>
 
       <div class="card">
@@ -1649,7 +1637,6 @@
     <button class="btn-close" data-onclick="fecharSelStock"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button>
   </div>
   <div style="padding:14px 16px;flex:1">
-    <p style="font-size:12px;color:var(--text2);margin-bottom:12px">Selecione o pneu. O custo, marca e fornecedor preenchem-se automaticamente no formulário.</p>
     <div id="stock-sel-lista"></div>
   </div>
 </div>

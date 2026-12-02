@@ -214,8 +214,8 @@ function renderPrevisaoOrcamento() {
   const nota = document.getElementById('orc-nota');
   if (nota) {
     nota.textContent = p.semPrecoNenhum
-      ? 'Ainda não há nenhum pneu com custo registado — sem isso não é possível estimar valores. Regista o custo nas montagens (ou usa "Atribuir preço de fatura antiga", acima).'
-      : `Preço estimado a partir das compras registadas: ${pct('exato')}% do valor com a mesma medida, marca e tipo, ${pct('medida')}% com a mesma medida e ${pct('geral')}% por média geral. Só o pneu, sem mão de obra. Quanto mais custos estiverem registados, mais rigorosa fica a previsão.`;
+      ? 'Sem custos registados: não é possível estimar valores.'
+      : `Preço estimado: ${pct('exato') + pct('medida')}% com base em compras da mesma medida, ${pct('geral')}% por média geral.`;
   }
 
   const tbody = document.getElementById('orc-tbody');
