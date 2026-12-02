@@ -140,7 +140,7 @@ function renderAlertasRVeiculos() {
   }
 
   cont.innerHTML = visiveis.map(v => `
-    <div class="alerta-veic ${v.pior}" onclick="irParaReboque('${escapeJsAttr(v.matricula)}')">
+    <div class="alerta-veic ${v.pior}" data-onclick="irParaReboque" ${argsAttr(v.matricula)}>
       <div>
         <div class="alerta-veic-mat">${escapeHtml(v.matricula)}</div>
         <span class="badge ${ALERTASR_NIVEL_INFO[v.pior].badgeCls}">${ALERTASR_NIVEL_INFO[v.pior].label}</span>

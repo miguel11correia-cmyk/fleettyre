@@ -37,14 +37,14 @@ async function carregarStatusTelemetria() {
   const status = await chamarFuncaoTelemetria('telemetria-status');
 
   if (status.erro) {
-    el.innerHTML = `<p style="color:var(--red)">${escapeHtml(status.erro)}</p><button class="btn btn-sm" onclick="carregarStatusTelemetria()">Tentar novamente</button>`;
+    el.innerHTML = `<p style="color:var(--red)">${escapeHtml(status.erro)}</p><button class="btn btn-sm" data-onclick="carregarStatusTelemetria">Tentar novamente</button>`;
     return;
   }
 
   if (!status.ligado) {
     el.innerHTML = `
       <div style="display:flex;gap:6px;margin-bottom:14px">
-        ${Object.keys(NOME_FORNECEDOR_TELEMETRIA).map(f => `<button type="button" class="btn-seg${f === telemetriaFornecedorEscolhido ? ' active' : ''}" data-seg="${f}" onclick="escolherFornecedorTelemetria('${f}')">${NOME_FORNECEDOR_TELEMETRIA[f]}</button>`).join('')}
+        ${Object.keys(NOME_FORNECEDOR_TELEMETRIA).map(f => `<button type="button" class="btn-seg${f === telemetriaFornecedorEscolhido ? ' active' : ''}" data-seg="${f}" data-onclick="escolherFornecedorTelemetria" ${argsAttr(f)}>${NOME_FORNECEDOR_TELEMETRIA[f]}</button>`).join('')}
       </div>
       <div id="telemetria-form-fornecedor"></div>`;
     renderFormularioTelemetria();
@@ -59,8 +59,8 @@ async function carregarStatusTelemetria() {
   el.innerHTML = `
     <p style="margin-bottom:10px">Ligado via <strong>${nomeFornecedor}</strong> · última sincronização: ${ultima}</p>
     <div style="display:flex;gap:8px">
-      <button class="btn btn-p" onclick="sincronizarTelemetriaAgora()">↻ Sincronizar agora</button>
-      <button class="btn" onclick="desligarTelemetria()">Desligar</button>
+      <button class="btn btn-p" data-onclick="sincronizarTelemetriaAgora">↻ Sincronizar agora</button>
+      <button class="btn" data-onclick="desligarTelemetria">Desligar</button>
     </div>`;
 }
 
@@ -82,7 +82,7 @@ function renderFormularioTelemetria() {
         <div class="frow"><label>Password da API</label><input type="password" id="tel-password"></div>
       </div>
       <div class="frow" style="max-width:200px"><label>Região</label><input type="text" id="tel-region" value="pt"></div>
-      <button class="btn btn-brand" onclick="ligarTelemetria()">Ligar Cartrack</button>`;
+      <button class="btn btn-brand" data-onclick="ligarTelemetria">Ligar Cartrack</button>`;
   } else if (telemetriaFornecedorEscolhido === 'frotcom') {
     cont.innerHTML = `
       <p style="font-size:11px;color:var(--text2);margin-bottom:10px">Credenciais de API da Frotcom (pede-as ao suporte Frotcom, se ainda não as tiveres) — não é o login normal do portal.</p>
@@ -91,7 +91,7 @@ function renderFormularioTelemetria() {
         <div class="frow"><label>Password</label><input type="password" id="tel-password"></div>
       </div>
       <div class="frow" style="max-width:200px"><label>Provider</label><input type="text" id="tel-provider" value="thirdparty"></div>
-      <button class="btn btn-brand" onclick="ligarTelemetria()">Ligar Frotcom</button>`;
+      <button class="btn btn-brand" data-onclick="ligarTelemetria">Ligar Frotcom</button>`;
   } else if (telemetriaFornecedorEscolhido === 'geotab') {
     cont.innerHTML = `
       <p style="font-size:11px;color:var(--text2);margin-bottom:10px">Login normal da conta Geotab (MyGeotab) — base de dados, utilizador e password.</p>
@@ -100,7 +100,7 @@ function renderFormularioTelemetria() {
         <div class="frow"><label>Password</label><input type="password" id="tel-password"></div>
       </div>
       <div class="frow" style="max-width:200px"><label>Base de dados</label><input type="text" id="tel-database"></div>
-      <button class="btn btn-brand" onclick="ligarTelemetria()">Ligar Geotab</button>`;
+      <button class="btn btn-brand" data-onclick="ligarTelemetria">Ligar Geotab</button>`;
   }
 }
 

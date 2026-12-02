@@ -181,7 +181,7 @@ function linhaLugarReboque(lugar, r, mat, hoje, aviso) {
       <td></td>
       <td>${escapeHtml(lugar)}</td>
       <td colspan="10">— vazio —</td>
-      <td><button class="btn btn-sm" onclick="montarNoLugarReboque('${escapeJsAttr(mat)}','${escapeJsAttr(lugar)}')"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Montar</button></td>
+      <td><button class="btn btn-sm" data-onclick="montarNoLugarReboque" ${argsAttr(mat, lugar)}><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Montar</button></td>
     </tr>`;
   }
   const mesesActivo = mesesEntre(r.mes_mont, hoje);
@@ -192,13 +192,13 @@ function linhaLugarReboque(lugar, r, mat, hoje, aviso) {
   const escStr   = r.rasto_final != null ? r.rasto_final + ' mm' : '—';
   const avisoIcon = aviso ? ` <span title="Posição não reconhecida na configuração actual do reboque — edite o registo para corrigir" style="color:var(--red)">⚠</span>` : '';
   const acBtn = `<div style="display:flex;gap:4px;flex-wrap:nowrap">
-      <button class="btn btn-s btn-s-brand" onclick="abrirPainelReboque(${r.id})"><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>
-      <button class="btn btn-sm btn-icon" onclick="abrirEdicaoReboque(${r.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
+      <button class="btn btn-s btn-s-brand" data-onclick="abrirPainelReboque" ${argsAttr(r.id)}><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>
+      <button class="btn btn-sm btn-icon" data-onclick="abrirEdicaoReboque" ${argsAttr(r.id)} title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
       ${pdfAnexoBtnHtml('reboques', r.id, r.pdf_path, 'loadFrotaReboques')}
-      <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegistoReboque(${r.id},'${escapeJsAttr(r.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+      <button class="btn btn-sm btn-icon btn-danger" data-onclick="apagarRegistoReboque" ${argsAttr(r.id, r.matricula)} title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
     </div>`;
   return `<tr>
-    <td><input type="checkbox" class="rfrota-sel-chk" ${rfrotaSelecionados.has(r.id) ? 'checked' : ''} onchange="toggleRfrotaSel(${r.id})"></td>
+    <td><input type="checkbox" class="rfrota-sel-chk" ${rfrotaSelecionados.has(r.id) ? 'checked' : ''} data-onchange="toggleRfrotaSel" ${argsAttr(r.id)}></td>
     <td>${escapeHtml(lugar)}${avisoIcon}</td>
     <td>${escapeHtml(r.marca)    || '—'}</td>
     <td>${escapeHtml(r.subtipo)  || '—'}</td>
@@ -225,19 +225,19 @@ function linhaHistoricoReboque(r, hoje) {
   const escStr   = r.rasto_final != null ? r.rasto_final + ' mm' : '—';
   const acBtn    = !r.mes_desmont
     ? `<div style="display:flex;gap:4px;flex-wrap:nowrap">
-         <button class="btn btn-s btn-s-brand" onclick="abrirPainelReboque(${r.id})"><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>
-         <button class="btn btn-sm btn-icon" onclick="abrirEdicaoReboque(${r.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
+         <button class="btn btn-s btn-s-brand" data-onclick="abrirPainelReboque" ${argsAttr(r.id)}><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>
+         <button class="btn btn-sm btn-icon" data-onclick="abrirEdicaoReboque" ${argsAttr(r.id)} title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
          ${pdfAnexoBtnHtml('reboques', r.id, r.pdf_path, 'loadFrotaReboques')}
-         <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegistoReboque(${r.id},'${escapeJsAttr(r.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+         <button class="btn btn-sm btn-icon btn-danger" data-onclick="apagarRegistoReboque" ${argsAttr(r.id, r.matricula)} title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
        </div>`
     : `<div style="display:flex;gap:4px;flex-wrap:nowrap">
          <span style="color:var(--text3)" title="Desmontado"><svg viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#icon-check"/></svg></span>
-         <button class="btn btn-sm btn-icon" onclick="abrirEdicaoReboque(${r.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
+         <button class="btn btn-sm btn-icon" data-onclick="abrirEdicaoReboque" ${argsAttr(r.id)} title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
          ${pdfAnexoBtnHtml('reboques', r.id, r.pdf_path, 'loadFrotaReboques')}
-         <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegistoReboque(${r.id},'${escapeJsAttr(r.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+         <button class="btn btn-sm btn-icon btn-danger" data-onclick="apagarRegistoReboque" ${argsAttr(r.id, r.matricula)} title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
        </div>`;
   return `<tr>
-    <td>${!r.mes_desmont ? `<input type="checkbox" class="rfrota-sel-chk" ${rfrotaSelecionados.has(r.id) ? 'checked' : ''} onchange="toggleRfrotaSel(${r.id})">` : ''}</td>
+    <td>${!r.mes_desmont ? `<input type="checkbox" class="rfrota-sel-chk" ${rfrotaSelecionados.has(r.id) ? 'checked' : ''} data-onchange="toggleRfrotaSel" ${argsAttr(r.id)}>` : ''}</td>
     <td>${r.mes_mont || '—'}</td>
     <td>${r.eixo ? 'Eixo ' + r.eixo : '—'}</td>
     <td>${escapeHtml(r.marca)    || '—'}</td>
@@ -323,7 +323,7 @@ async function abrirPainelReboque(id) {
 // Desmontagem de vários pneus de reboque de uma vez (ex: todo um eixo)
 // — mesmo painel do botão "Desmontar" individual, com mês/rasto/
 // destino/mão de obra aplicados a todos os selecionados.
-async function abrirPainelReboqueBulk(ids) {
+async function abrirPainelReboqueBulk(ids = [...rfrotaSelecionados]) {
   if (!ids || ids.length === 0) return;
   const { data } = await sb.from('reboques').select('id,matricula,eixo,marca,medida').in('id', ids).eq('empresa_id', currentEmpresaId);
   const registos = data || [];

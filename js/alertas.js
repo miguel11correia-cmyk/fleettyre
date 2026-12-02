@@ -295,7 +295,7 @@ function renderAlertasVeiculos() {
   cont.innerHTML = visiveis.map(v => {
     const temLeituraReal = v.pneus.some(p => p.kmReal);
     return `
-    <div class="alerta-veic ${v.pior}" onclick="irParaVeiculo('${escapeJsAttr(v.matricula)}')">
+    <div class="alerta-veic ${v.pior}" data-onclick="irParaVeiculo" ${argsAttr(v.matricula)}>
       <div>
         <div class="alerta-veic-mat">${escapeHtml(v.matricula)}${temLeituraReal ? ICON_TELEMETRIA : ''}</div>
         <span class="badge ${ALERTAS_NIVEL_INFO[v.pior].badgeCls}">${ALERTAS_NIVEL_INFO[v.pior].label}</span>

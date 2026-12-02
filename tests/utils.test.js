@@ -155,3 +155,13 @@ test('resolverLugaresRegisto — sem configuração de eixos conhecida, devolve 
   assert.equal(resultado.ok, true);
   assert.equal(JSON.stringify(resultado.posicoes), JSON.stringify(['Direção', 'Direção']));
 });
+
+test('argsAttr — gera data-args em JSON escapado; texto malicioso não sai do atributo', () => {
+  const ctx = loadAppScripts(['js/utils.js']);
+  const attr = ctx.argsAttr(7, `X" onmouseover="alert(1)`, "O'Neil", '$this');
+  assert.ok(!attr.slice('data-args="'.length, -1).includes('"'), 'nenhuma aspa dupla crua dentro do valor');
+  // O browser descodifica as entidades antes de o despachante ler o atributo.
+  const valor = attr.slice('data-args="'.length, -1)
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  assert.deepEqual(JSON.parse(valor), [7, `X" onmouseover="alert(1)`, "O'Neil", '$this']);
+});

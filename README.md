@@ -27,9 +27,18 @@ server.js                         — servidor Node: ficheiros estáticos, injec
                                      POST /api/contacto (envia emails via Resend)
 privacidade.html, termos.html     — páginas legais
 manifest.json                     — PWA (start_url aponta para app.html)
+assets/vendor/                    — bibliotecas de terceiros com versão fixa no nome do ficheiro
+                                     (supabase-js, Chart.js), servidas pela própria app — sem CDN
+CLAUDE.md, .claude/skills/        — regras do projecto e guias de design para o Claude Code
 
 js/                                — lógica da secção "Veículos" + partilhada
   config.js                        — cria o cliente Supabase (sb)
+  acoes.js                         — despachante de eventos: elementos declaram a acção em
+                                     data-onclick/data-oninput/data-onchange/data-onkeydown +
+                                     data-args (JSON, gerado com argsAttr() de utils.js), em vez
+                                     de onclick="..." inline — ver "Segurança"
+  landing.js                       — scripts da landing (index.html): carrossel + contacto
+  reset-password.js                — lógica de reset-password.html
   auth.js                          — login, logout, mudar password (2 passos), esqueci-me da
                                      password
   nav.js                           — troca de página dentro da app (nav/navR/navReg/navInicio/
@@ -333,7 +342,7 @@ Esta mesma estimativa (`calcularEstimativasDesgaste`, `js/alertas.js`) alimenta 
 
 ## Interações e animações
 
-Segue o guia próprio `SKILL_design.md` (na raiz do repo). Pontos concretos já aplicados em `style.css`/`js/utils.js`:
+Segue o guia próprio `.claude/skills/emil-design-eng/SKILL.md` (skill do Claude Code; ver também `.claude/skills/apple-design/`). Pontos concretos já aplicados em `style.css`/`js/utils.js`:
 
 - O bloco de KPIs + gráficos de Início (`.dash-panel`, `style.css`) tem fundo e friso (vermelho da marca) próprios, com o selector "Visão geral" integrado no cabeçalho — antes eram cartões soltos directamente sobre o fundo da página, sem nada a dizer que pertenciam todos à mesma coisa. O rótulo "DASHBOARD" (`.dash-panel-eyebrow`) é o único título do cabeçalho (sem subtítulo por baixo), em `.font-display` (Archivo 800 itálico maiúsculas — a letra de impacto da marca, ver comentário na própria classe) e a preto, acompanhado do ícone `assets/icon-dashboard.png` também a preto — usado tal como foi fornecido, nunca redesenhado; a cor vem de o aplicar como `mask-image` com `background-color`, não de editar o PNG.
 - Ícones fornecidos como imagem (não SVG desenhadas aqui), todos pela mesma técnica (`mask-image` + `background-color: currentColor`, para acompanharem o estado de quem os usa): os 4 botões "comuns" da sidebar (Configuração/Início/Compras/Stock, `.nav-inicio-icon` — `assets/icon-config.png`/`icon-inicio.png`/`icon-compras.png`/`icon-stock.png`), todos do mesmo lote/estilo (silhueta sólida simples), e o item "Alertas" (`.ni-icon-img`, `assets/icon-bell.png`, lote anterior — ainda por uniformizar). Os ficheiros não têm todos a mesma margem à volta do desenho dentro do canvas (medido via bounding box dos píxeis não-transparentes: `icon-stock` só preenche ~81% do canvas, `icon-compras` ~92%, os outros ~98-100%) — por isso pareciam de tamanhos diferentes lado a lado mesmo com a mesma caixa CSS; compensado por `transform: scale()` (1.2 no stock, 1.06 no compras), nunca a recortar/editar os ficheiros em si. O ícone do cabeçalho "DASHBOARD" (`assets/icon-dashboard.png`) também é de um lote anterior (mais ilustrativo) — é o que falta trocar para a identidade dos ícones da app ficar completamente coesa. O cartão "Precisa da tua atenção" (Início) e o "Mais urgente" (Por veículo/reboque) usam os dois o ponto simples de sempre (`.live-dot`), sem ícone — foram testados com o sino a pulsar no lugar do ponto, mas revertido a pedido explícito.
@@ -354,3 +363,5 @@ Segue o guia próprio `SKILL_design.md` (na raiz do repo). Pontos concretos já 
 - Credenciais de integrações (Supabase, Resend, telemetria, Microsoft Graph, IMAP) só em variáveis de ambiente/segredos — nunca no código.
 - Funções chamadas pelo browser com cabeçalho `Authorization` custom exigem tratamento explícito de CORS/preflight (`_shared/cors.ts`) — o Supabase não adiciona isto automaticamente.
 - HTTPS em todos os pedidos.
+- Content-Security-Policy sem `'unsafe-inline'` em `script-src`: nenhum `<script>` inline nem handler `onclick=`/`oninput=`/etc. em HTML ou templates JS — usa-se `data-onclick="nomeFuncao"` + `${argsAttr(...)}` (ver `js/acoes.js`). A configuração pública do Supabase vem de `/env.js` (servido pelo `server.js`), não de um script injectado no HTML. Um handler inline novo deixa de funcionar em produção (bloqueado pela CSP).
+- Sem scripts de CDNs: `supabase-js` e Chart.js estão em `assets/vendor/` com a versão no nome (cache `immutable`). Para actualizar, descarregar a nova versão do npm (`npm pack`), substituir o ficheiro e mudar o `<script src>`.

@@ -337,7 +337,7 @@ function renderAlocResultados() {
     const custoTxt = r.custo_pneu > 0
       ? '<span class="alo-custo alo-custo-atual">' + fmtEur(r.custo_pneu) + '</span>'
       : '<span class="alo-custo alo-custo-vazio">sem custo</span>';
-    html += '<div class="alo-row' + (sel ? ' selected' : '') + '" data-id="' + r.id + '" onclick="toggleAlocSel(' + r.id + ')">'
+    html += '<div class="alo-row' + (sel ? ' selected' : '') + '" data-id="' + r.id + '" data-onclick="toggleAlocSel" ' + argsAttr(r.id) + '>'
       + '<span class="alo-check"><svg viewBox="0 0 24 24"><use href="#icon-check"/></svg></span>'
       + '<span class="alo-info"><strong>' + escapeHtml(r.matricula) + '</strong> · ' + pos + ' · ' + (escapeHtml(r.marca) || '—') + ' ' + escapeHtml(r.medida) + (r.subtipo ? ' ' + escapeHtml(r.subtipo) : '') + ' · ' + tipoBadge(r.tipo) + ' · ' + (r.mes_mont || '—') + (r.fornecedor ? ' · ' + escapeHtml(r.fornecedor) : '') + '</span>'
       + custoTxt
@@ -347,7 +347,7 @@ function renderAlocResultados() {
   html += '<div class="alo-apply">'
     + '<div class="frow" style="margin:0"><label>Preço unitário do pneu (€)</label><input type="number" id="alo-preco" min="0" step="0.01" placeholder="ex: 320"></div>'
     + '<div class="frow" style="margin:0"><label>Custo mão de obra (€, opcional)</label><input type="number" id="alo-mo" min="0" step="0.01" placeholder="ex: 15"></div>'
-    + '<button class="btn btn-p" id="alo-btn-aplicar" onclick="aplicarPrecoAosSelecionados()"' + (count === 0 ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><use href="#icon-save"/></svg> Aplicar a <span id="alo-count">' + count + '</span> selecionados</button>'
+    + '<button class="btn btn-p" id="alo-btn-aplicar" data-onclick="aplicarPrecoAosSelecionados"' + (count === 0 ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><use href="#icon-save"/></svg> Aplicar a <span id="alo-count">' + count + '</span> selecionados</button>'
     + '</div>';
   container.innerHTML = html;
 }
@@ -451,15 +451,15 @@ async function renderGestaoFornecedores() {
       </div>
       <div class="frow" style="margin:0;flex:1">
         <label>Nome do fornecedor</label>
-        <input type="text" id="novo-forn-nome" placeholder="ex: JOSE LOURENCO" oninput="this.value=this.value.toUpperCase()">
+        <input type="text" id="novo-forn-nome" placeholder="ex: JOSE LOURENCO" data-maiusculas>
       </div>
       <div class="frow" style="margin:0;flex:1">
         <label>Domínios/emails (opcional)</label>
         <input type="text" id="novo-forn-dominio" placeholder="ex: fornecedor.pt ou jose@gmail.com">
       </div>
-      <button class="btn btn-p" onclick="adicionarFornecedor()" style="flex-shrink:0"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Adicionar</button>
+      <button class="btn btn-p" data-onclick="adicionarFornecedor" style="flex-shrink:0"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Adicionar</button>
     </div>
-    <div onclick="toggleGestaoFornecedores()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:6px 0;border-top:0.5px solid var(--border)">
+    <div data-onclick="toggleGestaoFornecedores" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:6px 0;border-top:0.5px solid var(--border)">
       <span style="font-size:11px;color:var(--text2);font-weight:500">Lista de fornecedores (${(data || []).length})</span>
       <span style="font-size:11px;color:var(--text3)">${fornGestaoExpandida ? '▾ Recolher' : '▸ Expandir'}</span>
     </div>
@@ -472,11 +472,11 @@ async function renderGestaoFornecedores() {
             <td>${escapeHtml(f.nome)}</td>
             <td>
               <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px">
-                ${(f.dominios_email || []).map(d => `<span class="chip">${escapeHtml(d)}<button onclick="removerDominioFornecedor(${f.id}, '${escapeJsAttr(d)}')" title="Remover">×</button></span>`).join('')}
+                ${(f.dominios_email || []).map(d => `<span class="chip">${escapeHtml(d)}<button data-onclick="removerDominioFornecedor" ${argsAttr(f.id, d)} title="Remover">×</button></span>`).join('')}
               </div>
-              <input type="text" id="dom-input-${f.id}" placeholder="+ domínio ou email" style="height:24px;font-size:11px;padding:0 6px;border:0.5px solid var(--border2);border-radius:4px;width:170px" onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarDominioFornecedor(${f.id})}">
+              <input type="text" id="dom-input-${f.id}" placeholder="+ domínio ou email" style="height:24px;font-size:11px;padding:0 6px;border:0.5px solid var(--border2);border-radius:4px;width:170px" data-onkeydown="teclaDominioFornecedor" ${argsAttr('$event', f.id)}>
             </td>
-            <td><button class="btn btn-sm btn-icon btn-danger" onclick="apagarFornecedor(${f.id},'${escapeJsAttr(f.nome)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button></td>
+            <td><button class="btn btn-sm btn-icon btn-danger" data-onclick="apagarFornecedor" ${argsAttr(f.id, f.nome)} title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button></td>
           </tr>`).join('')}
         </tbody>
       </table>
@@ -511,6 +511,13 @@ async function adicionarFornecedor() {
   showFeedback('forn-gestao-feedback', 'Fornecedor adicionado.');
   await carregarListasFornMarca();
   await renderGestaoFornecedores();
+}
+
+// Enter no campo de domínio = adicionar (sem submeter nada).
+function teclaDominioFornecedor(event, id) {
+  if (event.key !== 'Enter') return;
+  event.preventDefault();
+  adicionarDominioFornecedor(id);
 }
 
 async function adicionarDominioFornecedor(id) {
