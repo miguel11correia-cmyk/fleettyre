@@ -722,6 +722,7 @@
             </select>
           </div>
           <div class="frow"><label>Custo mão de obra (€)</label><input type="number" id="d-mo" placeholder="ex: 45" min="0" step="0.01"></div>
+          <div class="frow" id="d-ref-wrap"><label>Matrícula do pneu (opcional)</label><input type="text" id="d-ref" placeholder="ex: HLZ22889B" data-maiusculas></div>
           <button class="btn btn-p w100" data-onclick="guardarDesmontagem" style="margin-top:12px"><svg viewBox="0 0 24 24"><use href="#icon-check"/></svg> Guardar desmontagem</button>
           <div id="d-feedback" class="feedback hidden"></div>
         </div>
@@ -1090,6 +1091,7 @@
         <div class="kpi green"><div class="kpi-l">Pneus em armazém</div><div class="kpi-v green" id="sk-pneus">—</div><div class="kpi-s">faturas + desmontados</div></div>
         <div class="kpi amber"><div class="kpi-l">Valor em stock (€)</div><div class="kpi-v amber" id="sk-valor">—</div><div class="kpi-s">só faturas com preço</div></div>
         <div class="kpi"><div class="kpi-l">Aguardam oficina</div><div class="kpi-v" id="sk-desmont">—</div><div class="kpi-s">Remix / Rechapar / Abrir Piso / Stock</div></div>
+        <div class="kpi"><div class="kpi-l">Envios por faturar</div><div class="kpi-v" id="sk-por-faturar">—</div><div class="kpi-s">enviados sem fatura associada</div></div>
       </div>
 
       <!-- FATURAS — antes de "Pneus desmontados" porque os cartões de
@@ -1097,7 +1099,16 @@
            muito mais baixo do que deviam estar. -->
       <div id="stock-faturas-container"></div>
 
-      <!-- PNEUS DESMONTADOS EM ARMAZÉM — por destino -->
+      <!-- PNEUS DESMONTADOS EM ARMAZÉM — por destino. Os de oficina podem
+           ser selecionados para um envio ao fornecedor (js/oficina.js). -->
+      <div id="oficina-feedback" class="feedback hidden" style="margin:0 0 10px"></div>
+      <div id="oficina-barra" class="card hidden" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:10px;position:sticky;top:8px;z-index:5">
+        <span id="oficina-barra-n" style="font-size:12px;font-weight:500"></span>
+        <span style="display:flex;gap:6px">
+          <button class="btn btn-sm" data-onclick="limparSelOficina">Limpar</button>
+          <button class="btn btn-p btn-sm" data-onclick="abrirEnvioOficina">Enviar ao fornecedor</button>
+        </span>
+      </div>
       <div class="g2" id="stock-destinos-container"></div>
 
       <!-- PRONTOS A MONTAR -->
@@ -1105,6 +1116,45 @@
         <div class="ct">✓ Prontos a montar</div>
         <div id="stock-prontos-container">
           <p class="empty-msg">Nenhum pneu pronto a montar.</p>
+        </div>
+      </div>
+
+      <!-- ENVIOS AO FORNECEDOR E FATURAS DE SERVIÇO (js/oficina.js) -->
+      <div class="card" style="margin-bottom:14px">
+        <div class="ct">Envios ao fornecedor (recauchutagem / Remix)</div>
+        <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Cada envio junta os pneus que foram ao mesmo fornecedor. Quando a fatura chegar, associa-a ao envio: o valor é distribuído pelos pneus e atualizado nas montagens que já os usaram.</p>
+        <div id="envios-oficina-container"><p class="empty-msg">A carregar...</p></div>
+      </div>
+
+      <!-- PAINEL NOVO ENVIO -->
+      <div class="panel" id="painel-envio">
+        <div class="panel-head"><span>Enviar ao fornecedor</span><button class="btn-close" data-onclick="fecharEnvioOficina"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button></div>
+        <div class="panel-body">
+          <div class="panel-info" id="env-info"></div>
+          <div class="frow"><label>Fornecedor *</label><input type="text" id="env-forn" list="env-forn-lista" placeholder="ex: RECAUCHUTAGEM SILVA" data-maiusculas><datalist id="env-forn-lista"></datalist></div>
+          <div class="frow"><label>Data de envio *</label><input type="date" id="env-data"></div>
+          <div class="frow"><label>Nº da guia (opcional)</label><input type="text" id="env-guia" placeholder="ex: GR 2026/145"></div>
+          <div class="frow"><label>Notas (opcional)</label><input type="text" id="env-notas"></div>
+          <button class="btn btn-p w100" data-onclick="guardarEnvioOficina" style="margin-top:12px"><svg viewBox="0 0 24 24"><use href="#icon-check"/></svg> Registar envio</button>
+          <div id="env-feedback" class="feedback hidden"></div>
+        </div>
+      </div>
+
+      <!-- PAINEL FATURA DO ENVIO -->
+      <div class="panel" id="painel-fatura-envio">
+        <div class="panel-head"><span>Fatura do envio</span><button class="btn-close" data-onclick="fecharFaturaEnvio"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button></div>
+        <div class="panel-body">
+          <div class="panel-info" id="fe-info"></div>
+          <div class="frow"><label>Nº da fatura *</label><input type="text" id="fe-num" placeholder="ex: FT 2026/1234" data-maiusculas></div>
+          <div class="frow"><label>Data da fatura</label><input type="date" id="fe-data"></div>
+          <div class="frow"><label>PDF da fatura (de "Faturas por email")</label><select id="fe-email"></select></div>
+          <div style="font-size:12px;font-weight:500;color:var(--text2);margin:14px 0 8px;padding-bottom:6px;border-bottom:0.5px solid var(--border)">Preço por serviço</div>
+          <div id="fe-precos"></div>
+          <div style="font-size:12px;font-weight:500;color:var(--text2);margin:10px 0 6px;padding-bottom:6px;border-bottom:0.5px solid var(--border)">Valor por pneu</div>
+          <div class="table-wrap"><table><tbody id="fe-tbody"></tbody></table></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:10px"><span>Total</span><strong id="fe-total">—</strong></div>
+          <button class="btn btn-p w100" data-onclick="guardarFaturaEnvio" style="margin-top:12px"><svg viewBox="0 0 24 24"><use href="#icon-check"/></svg> Guardar fatura</button>
+          <div id="fe-feedback" class="feedback hidden"></div>
         </div>
       </div>
 
@@ -1454,6 +1504,7 @@
           <div class="frow"><label>Rasto restante (mm)</label><input type="number" class="qty-spin" id="rd-esc" placeholder="—" min="0" max="20" step="0.5" value="2.5"></div>
           <div class="frow"><label>Destino</label><select id="rd-dest" data-fancy><option>Remix</option><option>Rechapar</option><option>Lixo</option><option>Stock</option><option>Transferido</option><option>Abrir Piso</option></select></div>
           <div class="frow"><label>Custo mão de obra (€)</label><input type="number" id="rd-mo" min="0" step="0.01"></div>
+          <div class="frow" id="rd-ref-wrap"><label>Matrícula do pneu (opcional)</label><input type="text" id="rd-ref" placeholder="ex: HLZ22889B" data-maiusculas></div>
           <button class="btn btn-p w100" data-onclick="guardarDesmontazemReboque" style="margin-top:12px"><svg viewBox="0 0 24 24"><use href="#icon-check"/></svg> Guardar desmontagem</button>
           <div id="rd-feedback" class="feedback hidden"></div>
         </div>
@@ -1637,6 +1688,7 @@
 <script src="js/utilizadores.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/stock.js"></script>
+<script src="js/oficina.js"></script>
 <script src="js/pdf-anexo.js"></script>
 <!-- Módulos reboques -->
 <script src="js/reboques/frota_r.js"></script>

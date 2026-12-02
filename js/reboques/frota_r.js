@@ -315,7 +315,9 @@ async function abrirPainelReboque(id) {
   // não ficar em branco por omissão. O utilizador substitui se souber
   // o valor real medido.
   document.getElementById('rd-esc').value = '2.5';
-  document.getElementById('rd-dest').value = 'Remix';
+  document.getElementById('rd-dest').value = destinoPorOmissao([data.marca]);
+  document.getElementById('rd-ref').value = data.mat_pneu || '';
+  document.getElementById('rd-ref-wrap').classList.remove('hidden');
   document.getElementById('rd-feedback').classList.add('hidden');
   document.getElementById('rpainel-desmont').classList.add('open');
 }
@@ -338,7 +340,8 @@ async function abrirPainelReboqueBulk(ids = [...rfrotaSelecionados]) {
 
   ['rd-mes','rd-mo'].forEach(id => { document.getElementById(id).value = ''; });
   document.getElementById('rd-esc').value = '2.5';
-  document.getElementById('rd-dest').value = 'Remix';
+  document.getElementById('rd-dest').value = destinoPorOmissao(registos.map(r => r.marca));
+  document.getElementById('rd-ref-wrap').classList.add('hidden');
   document.getElementById('rd-feedback').classList.add('hidden');
   document.getElementById('rpainel-desmont').classList.add('open');
 }
@@ -361,12 +364,18 @@ async function guardarDesmontazemReboque() {
     showFeedback('rd-feedback', 'Mês inválido. Use o formato AAAA-MM.', true); return;
   }
 
+  const { data: orig } = await sb.from('reboques').select('marca').eq('id', painelRId).eq('empresa_id', currentEmpresaId).single();
+  const erroRemix = erroDestinoRemix(dest, [orig?.marca]);
+  if (erroRemix) { showFeedback('rd-feedback', erroRemix, true); return; }
+
   const updates = {
     mes_desmont:     mes,
     rasto_final: (esc != null && esc >= 0 && esc <= 25) ? esc : null,
     destino:         dest,
     custo_mo:        mo,
   };
+  const ref = document.getElementById('rd-ref').value.trim();
+  if (ref) updates.mat_pneu = ref;
 
   loading(true);
   const { error } = await sb.from('reboques').update(updates).eq('id', painelRId);
@@ -389,6 +398,10 @@ async function guardarDesmontazemReboqueBulk() {
   if (!mes || !/^\d{4}-\d{2}$/.test(mes)) {
     showFeedback('rd-feedback', 'Mês inválido. Use o formato AAAA-MM.', true); return;
   }
+
+  const { data: origs } = await sb.from('reboques').select('marca').in('id', ids).eq('empresa_id', currentEmpresaId);
+  const erroRemix = erroDestinoRemix(dest, (origs || []).map(r => r.marca));
+  if (erroRemix) { showFeedback('rd-feedback', erroRemix, true); return; }
 
   const updates = {
     mes_desmont: mes,

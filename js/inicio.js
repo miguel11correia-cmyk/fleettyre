@@ -476,6 +476,15 @@ async function _guardarRegistoGeralUnico(pos) {
     destino:         null,
   };
 
+  // Montado a partir de um pneu desmontado em armazém: liga esta vida à
+  // anterior (mesmo pneu físico), para o histórico e o custo do serviço
+  // poderem ser seguidos — ver envios ao recauchutador (js/oficina.js).
+  if (stockDesmontadoSelId) {
+    registo.origem_tabela = stockDesmontadoSelId.tabela;
+    registo.origem_id     = stockDesmontadoSelId.id;
+    if (!registo.mat_pneu && stockDesmontadoSelId.matPneu) registo.mat_pneu = stockDesmontadoSelId.matPneu;
+  }
+
   const tabela = segmentoRegisto === 'veiculo' ? 'pneus' : 'reboques';
 
   if (segmentoRegisto === 'veiculo') {
