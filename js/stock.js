@@ -25,6 +25,7 @@ async function loadStock(vistaInicial) {
   if (sel) sel.value = stockVista;
 
   loading(true);
+  if (typeof limparSelOficina === 'function') oficinaSel = new Map();
   const [resFaturasV, resFaturasR, resDV, resDR] = await Promise.all([
     sb.from('stock_faturas').select('*, stock_linhas(*)').eq('contexto', 'veiculos').eq('empresa_id', currentEmpresaId).order('created_at', { ascending: false }),
     sb.from('stock_faturas').select('*, stock_linhas(*)').eq('contexto', 'reboques').eq('empresa_id', currentEmpresaId).order('created_at', { ascending: false }),
@@ -34,13 +35,15 @@ async function loadStock(vistaInicial) {
     fetchAllRows(() => sb.from('reboques').select('*')
       .in('destino', [...DESTINOS_OFICINA, 'Stock']).not('mes_desmont', 'is', null).eq('remontado', false).eq('empresa_id', currentEmpresaId)
       .order('mes_desmont', { ascending: false })),
+    loadEnviosOficina(),
   ]);
   loading(false);
 
   stockFaturasVeic     = resFaturasV.data || [];
   stockFaturasReb      = resFaturasR.data || [];
-  stockDesmontadosVeic = resDV.data || [];
-  stockDesmontadosReb  = resDR.data || [];
+  // Carcaças recusadas pelo recauchutador já não estão em armazém.
+  stockDesmontadosVeic = (resDV.data || []).filter(r => r.recusado !== true);
+  stockDesmontadosReb  = (resDR.data || []).filter(r => r.recusado !== true);
 
   renderStockVista();
 }
@@ -86,6 +89,7 @@ function renderStockVista() {
 
   // Pneus desmontados
   renderStockDesmontados(desmontados);
+  if (typeof renderEnviosOficina === 'function') { renderEnviosOficina(); atualizarBarraOficina(); }
 
   // Faturas
   const container = document.getElementById('stock-faturas-container');
@@ -168,7 +172,9 @@ function renderStockDesmontados(pneus) {
     const doDestino = pendentes.filter(r => r.destino === d.destino);
     const linhas = doDestino.length === 0
       ? '<p class="empty-msg" style="padding:8px 0">Nada pendente.</p>'
-      : doDestino.map(r => linhaPendenteStock(r, optsForn)).join('');
+      : doDestino.map(r => r.envio_id && typeof linhaNoFornecedorHtml === 'function'
+          ? linhaNoFornecedorHtml(r)
+          : linhaPendenteStock(r, optsForn, DESTINOS_OFICINA.includes(d.destino))).join('');
     return '<div class="card" style="margin-bottom:0">'
       + '<div class="ct">' + d.icone + ' ' + d.destino + ' <span class="badge ' + d.cls + '" style="margin-left:4px">' + doDestino.length + '</span></div>'
       + linhas
@@ -209,12 +215,18 @@ function renderStockDesmontados(pneus) {
   prontosEl.innerHTML = html;
 }
 
-function linhaPendenteStock(r, optsForn) {
+// `selecionavel`: destinos de oficina (Remix/Rechapar/Abrir Piso) têm
+// uma caixa para entrar num envio ao fornecedor (js/oficina.js); o
+// "Pronto" direto continua para serviços feitos na própria oficina.
+function linhaPendenteStock(r, optsForn, selecionavel) {
   const escStr = r.rasto_final != null ? r.rasto_final + ' mm' : '—';
+  const chk = selecionavel
+    ? '<input type="checkbox" class="oficina-chk" title="Selecionar para enviar ao fornecedor" data-onchange="toggleSelOficina" ' + argsAttr(r._tabela, r.id, '$this') + (typeof oficinaSel !== 'undefined' && oficinaSel.has(r._tabela + ':' + r.id) ? ' checked' : '') + ' style="margin-right:6px;vertical-align:-2px">'
+    : '';
   return '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 10px;margin-bottom:6px">'
     + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px">'
-    + '<div style="font-size:12px;white-space:nowrap"><strong>' + escapeHtml(r.matricula) + '</strong> <span style="color:var(--text3)">· ' + (escapeHtml(r.posicao) || '—') + '</span></div>'
-    + '<div style="font-size:11px;color:var(--text2);text-align:right">' + (escapeHtml(r.marca) || '—') + ' ' + escapeHtml(r.medida) + (r.rasto_final != null ? ' · ' + escStr : '') + (r.mes_desmont ? ' · ' + r.mes_desmont : '') + '</div>'
+    + '<div style="font-size:12px;white-space:nowrap">' + chk + '<strong>' + escapeHtml(r.matricula) + '</strong> <span style="color:var(--text3)">· ' + (escapeHtml(r.posicao) || '—') + '</span></div>'
+    + '<div style="font-size:11px;color:var(--text2);text-align:right">' + (escapeHtml(r.marca) || '—') + ' ' + escapeHtml(r.medida) + (r.mat_pneu ? ' · ' + escapeHtml(r.mat_pneu) : '') + (r.rasto_final != null ? ' · ' + escStr : '') + (r.mes_desmont ? ' · ' + r.mes_desmont : '') + '</div>'
     + '</div>'
     + '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">'
     + '<select id="forn-pronto-' + r.id + '" style="height:24px;font-size:10px;padding:0 2px;border:0.5px solid var(--border2);border-radius:4px;flex:1;min-width:90px">' + optsForn + '</select>'
@@ -456,7 +468,7 @@ async function abrirSelStock() {
         const rTab = r._tabela;
         const rCustoPronto = r.custo_pronto || 0;
         const rFornPronto = r.fornecedor_pronto || 'PARQUE';
-        html += '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;cursor:pointer" data-onclick="selecionarDesmontadoDeStock" ' + argsAttr(rId, r.marca, r.medida, rTipoNovo, r.matricula, rTab, rCustoPronto, rFornPronto) + '>';
+        html += '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;cursor:pointer" data-onclick="selecionarDesmontadoDeStock" ' + argsAttr(rId, r.marca, r.medida, rTipoNovo, r.matricula, rTab, rCustoPronto, rFornPronto, r.mat_pneu || null) + '>';
         html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">';
         const rTipoHtml = rTipoNovo !== r.tipo
           ? '<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap">' + tipoBadge(r.tipo) + '<span style="color:var(--text3)">»</span>' + tipoBadge(rTipoNovo) + '</span>'
@@ -504,7 +516,7 @@ function selecionarDeStock(linhaId, marca, medida, tipo, fornecedor, preco, subt
   fecharSelStock();
 }
 
-function selecionarDesmontadoDeStock(id, marca, medida, tipo, matriculaOrigem, tabela, custoPronto, fornecedorPronto) {
+function selecionarDesmontadoDeStock(id, marca, medida, tipo, matriculaOrigem, tabela, custoPronto, fornecedorPronto, matPneu) {
   document.getElementById('g-marca').value = marca;
   document.getElementById('g-medida').value = medida;
   document.getElementById('g-tipo').value = tipo;
@@ -512,7 +524,7 @@ function selecionarDesmontadoDeStock(id, marca, medida, tipo, matriculaOrigem, t
   document.getElementById('g-custo').value = custoPronto > 0 ? custoPronto : '';
   popularSelectorSubtipo('g-marca', 'g-subtipo');
   stockLinhaSelId      = null;
-  stockDesmontadoSelId = { id, tabela };
+  stockDesmontadoSelId = { id, tabela, matPneu: matPneu || null };
   const msg = '✓ Pneu de armazém: ' + marca + ' ' + medida + ' ' + tipo + (custoPronto > 0 ? ' · ' + fmtEur(custoPronto) : '') + ' · ' + (tabela === 'reboques' ? 'reboque' : 'veículo') + ' ' + matriculaOrigem;
   document.getElementById('g-stock-info').textContent = msg;
   document.getElementById('g-stock-info').classList.remove('hidden');

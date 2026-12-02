@@ -497,6 +497,26 @@ function showFeedback(id, msg, isError = false, duracaoMs = 3500) {
   if (duracaoMs > 0) el._feedbackTimer = setTimeout(() => el.classList.add('hidden'), duracaoMs);
 }
 
+// ── REMIX = SÓ MICHELIN ───────────────────────────────────────────
+// O Remix é um serviço exclusivo da Michelin, só para pneus Michelin;
+// os restantes vão para recauchutagem normal (Rechapar).
+function ehMichelin(marca) {
+  return String(marca || '').toUpperCase().includes('MICHELIN');
+}
+
+// Destino sugerido ao abrir a desmontagem: Remix se forem todos Michelin.
+function destinoPorOmissao(marcas) {
+  return marcas.length > 0 && marcas.every(ehMichelin) ? 'Remix' : 'Rechapar';
+}
+
+// Mensagem de erro (ou null) se o destino for Remix com pneus de outra marca.
+function erroDestinoRemix(destino, marcas) {
+  if (destino !== 'Remix') return null;
+  const outras = [...new Set(marcas.filter(m => !ehMichelin(m)).map(m => m || 'sem marca'))];
+  if (outras.length === 0) return null;
+  return 'O Remix é um serviço só para pneus Michelin (' + outras.join(', ') + ' não é). Escolhe "Rechapar" para recauchutagem normal.';
+}
+
 // ── EXPORTAR (Excel/PDF) ──────────────────────────────────────────
 
 // Descarrega uma tabela como CSV pronto a abrir no Excel em português:

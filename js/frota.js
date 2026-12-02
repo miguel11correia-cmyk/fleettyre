@@ -341,7 +341,9 @@ async function abrirPainel(id) {
   // não ficar em branco por omissão. O utilizador substitui se souber
   // o valor real medido.
   document.getElementById('d-esc').value = '2.5';
-  document.getElementById('d-dest').value = 'Remix';
+  document.getElementById('d-dest').value = destinoPorOmissao([data.marca]);
+  document.getElementById('d-ref').value = data.mat_pneu || '';
+  document.getElementById('d-ref-wrap').classList.remove('hidden');
   document.getElementById('d-feedback').classList.add('hidden');
 
   // Sugerir o KM atual do veículo (se for maior que o KM de montagem — não faz sentido sugerir um valor mais baixo)
@@ -371,7 +373,8 @@ async function abrirPainelBulk(ids = [...frotaSelecionados]) {
 
   ['d-mes','d-kms','d-mo'].forEach(id => { document.getElementById(id).value = ''; });
   document.getElementById('d-esc').value = '2.5';
-  document.getElementById('d-dest').value = 'Remix';
+  document.getElementById('d-dest').value = destinoPorOmissao(registos.map(r => r.marca));
+  document.getElementById('d-ref-wrap').classList.add('hidden');
   document.getElementById('d-feedback').classList.add('hidden');
   document.getElementById('painel').classList.add('open');
 }
@@ -401,7 +404,9 @@ async function guardarDesmontagem() {
   }
 
   // Buscar registo original para validar KMs
-  const { data: orig } = await sb.from('pneus').select('kms_mont, tipo, custo_pneu').eq('id', painelId).eq('empresa_id', currentEmpresaId).single();
+  const { data: orig } = await sb.from('pneus').select('kms_mont, tipo, custo_pneu, marca').eq('id', painelId).eq('empresa_id', currentEmpresaId).single();
+  const erroRemix = erroDestinoRemix(dest, [orig?.marca]);
+  if (erroRemix) { showFeedback('d-feedback', erroRemix, true); return; }
   if (orig && orig.kms_mont && kms <= orig.kms_mont) {
     showFeedback('d-feedback', `KMs de desmontagem (${fmt(kms)}) têm de ser maiores que os de montagem (${fmt(orig.kms_mont)}).`, true);
     return;
@@ -424,6 +429,8 @@ async function guardarDesmontagem() {
     custo_mo:        mo,
     custo_total:     custoTotalDesm,
   };
+  const ref = document.getElementById('d-ref').value.trim();
+  if (ref) updates.mat_pneu = ref;
 
   loading(true);
   const { error } = await sb.from('pneus').update(updates).eq('id', painelId);
@@ -456,7 +463,9 @@ async function guardarDesmontagemBulk() {
     showFeedback('d-feedback', 'KMs são obrigatórios.', true); return;
   }
 
-  const { data: origs } = await sb.from('pneus').select('id,kms_mont,custo_pneu').in('id', ids).eq('empresa_id', currentEmpresaId);
+  const { data: origs } = await sb.from('pneus').select('id,kms_mont,custo_pneu,marca').in('id', ids).eq('empresa_id', currentEmpresaId);
+  const erroRemix = erroDestinoRemix(dest, (origs || []).map(r => r.marca));
+  if (erroRemix) { showFeedback('d-feedback', erroRemix, true); return; }
   const mapa = {};
   (origs || []).forEach(r => { mapa[r.id] = r; });
 
