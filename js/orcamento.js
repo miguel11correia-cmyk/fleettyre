@@ -218,21 +218,14 @@ function renderPrevisaoOrcamento() {
       : `Preço estimado: ${pct('exato') + pct('medida')}% com base em compras da mesma medida, ${pct('geral')}% por média geral.`;
   }
 
-  const tbody = document.getElementById('orc-tbody');
-  if (tbody) {
-    const proximos = p.itens.filter(i => i.meses < 3);
-    tbody.innerHTML = proximos.length === 0
-      ? '<tr><td colspan="8" class="empty-msg" style="text-align:center;padding:12px">Nenhuma troca prevista nos próximos 3 meses.</td></tr>'
-      : proximos.map(i => `<tr>
-          <td>${i.atraso ? '<span class="badge b-alert">em atraso</span>' : rotuloMes(i.mes)}</td>
-          <td><strong>${escapeHtml(i.matricula)}</strong> <span style="color:var(--text3);font-size:10px">${i.origem === 'camiao' ? 'camião' : 'reboque'}</span></td>
-          <td>${escapeHtml(i.posicao) || '—'}</td>
-          <td>${escapeHtml(i.marca) || '—'}</td>
-          <td>${escapeHtml(i.medida) || '—'}</td>
-          <td>${tipoBadge(i.tipo)}</td>
-          <td style="color:var(--text2)">${escapeHtml(i.detalhe)}</td>
-          <td style="text-align:right" title="Preço estimado: ${escapeHtml(FONTE_PRECO_LABEL[i.fonte])}">${i.preco ? fmtEur(i.preco) : '—'}${i.fonte === 'geral' ? ' <span style="color:var(--text3)">*</span>' : ''}</td>
-        </tr>`).join('');
+  const lista = document.getElementById('orc-lista-print');
+  if (lista) {
+    const itens = p.itens.filter(i => i.meses < HORIZONTE_ORCAMENTO_MESES);
+    lista.innerHTML = '<table style="margin-top:8px"><thead><tr><th>Quando</th><th>Matrícula</th><th>Posição</th><th>Marca</th><th>Medida</th><th>Tipo</th><th>Estado</th><th style="text-align:right">Preço est.</th></tr></thead><tbody>'
+      + itens.map(i => '<tr><td>' + (i.atraso ? 'em atraso' : rotuloMes(i.mes)) + '</td><td>' + escapeHtml(i.matricula) + ' (' + (i.origem === 'camiao' ? 'camião' : 'reboque') + ')</td><td>'
+        + (escapeHtml(i.posicao) || '—') + '</td><td>' + (escapeHtml(i.marca) || '—') + '</td><td>' + (escapeHtml(i.medida) || '—') + '</td><td>' + (escapeHtml(i.tipo) || '—')
+        + '</td><td>' + escapeHtml(i.detalhe) + '</td><td style="text-align:right">' + (i.preco ? fmtEur(i.preco) : '—') + '</td></tr>').join('')
+      + '</tbody></table>';
   }
 }
 

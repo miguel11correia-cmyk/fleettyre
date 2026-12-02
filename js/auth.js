@@ -112,7 +112,8 @@ async function mostrarApp() {
   document.getElementById('login-screen').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('user-email').textContent = currentUser.email;
-  document.getElementById('ni-utilizadores').classList.toggle('hidden', !isAdmin);
+  document.getElementById('def-admin-t').classList.toggle('hidden', !isAdmin);
+  document.getElementById('def-admin').classList.toggle('hidden', !isAdmin);
   carregarListasFornMarca();
   carregarListaSubtipos();
   // "Início" precisa de listaVeiculos/listaReboquesFrota já carregadas
@@ -128,8 +129,7 @@ async function mostrarApp() {
   // gere) com o resultado, e limpa o URL.
   const params = new URLSearchParams(location.search);
   if (params.has('email_ligado') || params.has('email_erro')) {
-    toggleSecaoSemCarregar('registos');
-    navReg('email-integracao', document.querySelector('[data-page="email-integracao"]'));
+    navDefinicoes('email');
     setTimeout(() => {
       showFeedback('email-forn-feedback', params.has('email_ligado') ? 'Conta ligada com sucesso.' : 'Erro ao ligar a conta. Tenta novamente.', params.has('email_erro'));
     }, 300);
@@ -139,10 +139,14 @@ async function mostrarApp() {
 
 // ── MUDAR PASSWORD ────────────────────────────────────────────────
 
+// "A minha conta" vive agora em Definições (ver navDefinicoes, nav.js).
 function abrirPainelPassword() {
+  navDefinicoes('conta');
+}
+
+function abrirContaDefinicoes() {
   document.getElementById('pw-email-alvo').textContent = currentUser.email;
   document.getElementById('pw-feedback').classList.add('hidden');
-  document.getElementById('painel-password').classList.add('open');
   carregarPreferenciaResumo();
 }
 
@@ -172,7 +176,7 @@ async function alterarResumoSemanal(el) {
 }
 
 function fecharPainelPassword() {
-  document.getElementById('painel-password').classList.remove('open');
+  document.getElementById('painel-password')?.classList.remove('open');
 }
 
 // Mesma via do "Esqueci-me da password": envia um link de recuperação por

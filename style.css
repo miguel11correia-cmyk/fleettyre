@@ -992,18 +992,37 @@ tbody tr:hover td { background: var(--bg); }
   .panel, .panel-head { background: var(--surface); }
 }
 
-/* Scrim de foco: escurece o resto da app enquanto um painel de tarefa
-   está aberto, sem bloquear cliques (o painel fecha pelo botão ✕). */
-.app:has(.panel.open)::after {
-  content: '';
+/* Fundo de foco: escurece o resto da app enquanto um painel de tarefa
+   está aberto e bloqueia cliques por trás (menu incluído) — clicar no
+   fundo fecha o painel, como o botão ✕ (fecharPaineisAbertos, nav.js).
+   Antes não bloqueava: mudar de página com um painel aberto deixava o
+   painel escondido mas "aberto" e o ecrã ficava cinzento. */
+#scrim-paineis { display: none; }
+.app:has(.panel.open) #scrim-paineis {
+  display: block;
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.12);
-  z-index: 19;
-  pointer-events: none;
+  z-index: 46;
+  cursor: pointer;
   animation: scrim-in 260ms var(--ease-out);
 }
 @keyframes scrim-in { from { opacity: 0; } }
+/* Botão só-texto, discreto (ex.: "Aplicar preços" junto a um título de secção). */
+.btn-link {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--brand-red);
+  cursor: pointer;
+  border-radius: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-link:hover { background: var(--bg2); }
+}
 .btn-close {
   display: inline-flex;
   align-items: center;
@@ -1426,7 +1445,7 @@ tbody tr:hover td { background: var(--bg); }
   .btn, .secao-btn, .btn-logout, .btn-close { transition: background .1s, color .1s; }
   .btn:active, .secao-btn:active, .btn-logout:active, .btn-close:active { transform: none; }
   .btn:hover { transform: none; }
-  .app:has(.panel.open)::after { animation: none; }
+  .app:has(.panel.open) #scrim-paineis { animation: none; }
 }
 
 /* ── REDUCED TRANSPARENCY / HIGH CONTRAST ─────────────────────── */
@@ -1521,7 +1540,7 @@ tbody tr:hover td { background: var(--bg); }
    imprimirSecao(id) (utils.js) marca o bloco com .print-alvo e o body
    com .imprimindo: só esse bloco sai no papel/PDF. Sem isso (Ctrl+P
    normal), sai a página actual sem barra lateral nem botões. */
-.print-cabecalho { display: none; }
+.print-cabecalho, .so-print { display: none; }
 @media print {
   @page { margin: 14mm; }
   body { background: #fff !important; }
@@ -1533,5 +1552,138 @@ tbody tr:hover td { background: var(--bg); }
   body.imprimindo .print-alvo { position: absolute; left: 0; top: 0; width: 100%; border: none; }
   body.imprimindo .print-alvo .no-print { display: none !important; }
   .print-cabecalho { display: block; font-size: 10px; color: #666; margin-bottom: 8px; }
+  .so-print { display: block; }
   .table-wrap { overflow: visible !important; }
+}
+
+/* ── REGISTOS (cartões + janela central) ─────────────────────────── */
+.nav-inicio-icon.icon-registos {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3.5' width='14' height='18' rx='2'/%3E%3Cpath d='M9 3.5h6v3H9z'/%3E%3Cpath d='M8.5 11h7M8.5 15h5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3.5' width='14' height='18' rx='2'/%3E%3Cpath d='M9 3.5h6v3H9z'/%3E%3Cpath d='M8.5 11h7M8.5 15h5'/%3E%3C/svg%3E");
+}
+.registos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.registo-card {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 14px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+  transition: box-shadow .15s, transform 120ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .registo-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.07); }
+}
+.registo-card:active { transform: scale(0.98); }
+.registo-ico {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: var(--bg);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text2);
+}
+.registo-ico svg { width: 20px; height: 20px; }
+.registo-t { font-size: 14px; font-weight: 500; }
+.registo-n { font-size: 18px; font-weight: 500; color: var(--text2); }
+
+.panel-registo { width: 960px; max-height: 88vh; }
+.panel-registo .panel-body { padding: 14px 18px 18px; }
+/* Páginas de registo dentro da janela: sem margens de página nem título
+   repetido (o título está no cabeçalho da janela). */
+.registo-embutido { padding: 0 !important; }
+.registo-embutido > .page-header { justify-content: flex-end; margin-bottom: 10px; }
+.registo-embutido > .page-header h2 { display: none; }
+.registo-embutido > .page-header:not(:has(button)) { display: none; }
+.registo-embutido > .card:last-child { margin-bottom: 0; }
+
+/* ── DEFINIÇÕES (estilo Ajustes da Apple) ───────────────────────── */
+.btn-definicoes { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-definicoes .nav-inicio-icon { width: 14px; height: 14px; }
+.btn-definicoes.active { background: var(--bg2); color: var(--text); }
+
+.def-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.def-lista { position: sticky; top: 0; }
+.def-grupo-t {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 14px 12px 6px;
+}
+.def-grupo-t:first-child { margin-top: 0; }
+.def-grupo {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.def-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+}
+.def-item + .def-item::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50px; right: 0;
+  border-top: 0.5px solid var(--border);
+}
+@media (hover: hover) and (pointer: fine) {
+  .def-item:hover { background: var(--bg); }
+}
+.def-item.active { background: var(--bg2); }
+.def-ico {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.def-ico svg { width: 16px; height: 16px; }
+.def-item-t { flex: 1; }
+.def-chev { color: var(--text3); font-size: 16px; line-height: 1; }
+.def-conteudo { min-width: 0; }
+.def-conteudo .def-sec { padding: 0; }
+.def-conteudo .def-sec > .page-header { margin-bottom: 12px; }
+.def-conteudo .def-sec > .page-header h2 { font-size: 16px; }
+.def-voltar { display: none; }
+
+@media (max-width: 768px) {
+  .def-layout { grid-template-columns: 1fr; }
+  .def-layout .def-conteudo { display: none; }
+  .def-layout.mostrar-conteudo .def-lista { display: none; }
+  .def-layout.mostrar-conteudo .def-conteudo { display: block; }
+  .def-voltar {
+    display: inline-flex;
+    background: none; border: none; padding: 4px 0; margin-bottom: 8px;
+    font: inherit; font-size: 14px; color: var(--brand-red); cursor: pointer;
+  }
+  .def-item { padding: 11px 12px; font-size: 14px; }
+  .panel-registo { width: 100%; max-height: 92vh; }
 }
