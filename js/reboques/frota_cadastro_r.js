@@ -174,8 +174,8 @@ async function loadFrotaCadastroReboques() {
     <td style="text-align:center">${v.num_eixos || '—'}</td>
     <td>
       <div style="display:flex;gap:4px">
-        <button class="btn btn-sm btn-icon" onclick="abrirEdicaoReboqueFrota(${v.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
-        <button class="btn btn-sm btn-icon btn-danger" onclick="apagarReboqueFrota(${v.id},'${escapeJsAttr(v.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+        <button class="btn btn-sm btn-icon" data-onclick="abrirEdicaoReboqueFrota" ${argsAttr(v.id)} title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
+        <button class="btn btn-sm btn-icon btn-danger" data-onclick="apagarReboqueFrota" ${argsAttr(v.id, v.matricula)} title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
       </div>
     </td>
   </tr>`;

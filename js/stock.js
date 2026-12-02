@@ -132,7 +132,7 @@ function renderStockVista() {
     html += '<div style="display:flex;align-items:center;gap:10px">';
     html += '<span style="font-size:12px;font-weight:500;color:var(--amber)">' + fmtEur(totalFat) + ' em stock</span>';
     html += pdfAnexoBtnHtml('stock_faturas', fId, f.pdf_path, 'loadStock');
-    html += '<button class="btn btn-sm btn-danger" onclick="apagarFatura(' + fId + ')"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg> Apagar</button>';
+    html += '<button class="btn btn-sm btn-danger" data-onclick="apagarFatura" ' + argsAttr(fId) + '><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg> Apagar</button>';
     html += '</div></div>';
     if (f.notas) html += '<p style="font-size:11px;color:var(--text3);margin-bottom:10px;font-style:italic">' + escapeHtml(f.notas) + '</p>';
     html += '<div class="table-wrap"><table>';
@@ -200,7 +200,7 @@ function renderStockDesmontados(pneus) {
       + '<td style="font-size:11px;color:var(--text2)">' + fornCusto + '</td>'
       + '<td>' + duracao + '</td>'
       + '<td style="white-space:nowrap">'
-      + '<button class="btn btn-sm" onclick="marcarProntoDesmontado(' + r.id + ',\'' + r._tabela + '\',false)" style="height:22px;padding:0 6px;font-size:10px">Desfazer</button> '
+      + '<button class="btn btn-sm" data-onclick="marcarProntoDesmontado" ' + argsAttr(r.id, r._tabela, false) + ' style="height:22px;padding:0 6px;font-size:10px">Desfazer</button> '
       + pdfAnexoBtnHtml(r._tabela, r.id, r.pdf_path, 'loadStock', 'width:22px;height:22px;vertical-align:middle')
       + '</td>'
       + '</tr>';
@@ -219,7 +219,7 @@ function linhaPendenteStock(r, optsForn) {
     + '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">'
     + '<select id="forn-pronto-' + r.id + '" style="height:24px;font-size:10px;padding:0 2px;border:0.5px solid var(--border2);border-radius:4px;flex:1;min-width:90px">' + optsForn + '</select>'
     + '<input type="number" id="custo-pronto-' + r.id + '" placeholder="€ serviço" min="0" step="0.01" style="width:76px;height:24px;font-size:10px;padding:0 4px;border:0.5px solid var(--border2);border-radius:4px">'
-    + '<button class="btn btn-p" onclick="marcarProntoDesmontado(' + r.id + ',\'' + r._tabela + '\',true)" style="height:24px;padding:0 8px;font-size:10px;flex-shrink:0"><svg viewBox="0 0 24 24" style="width:11px;height:11px"><use href="#icon-check"/></svg> Pronto</button>'
+    + '<button class="btn btn-p" data-onclick="marcarProntoDesmontado" ' + argsAttr(r.id, r._tabela, true) + ' style="height:24px;padding:0 8px;font-size:10px;flex-shrink:0"><svg viewBox="0 0 24 24" style="width:11px;height:11px"><use href="#icon-check"/></svg> Pronto</button>'
     + pdfAnexoBtnHtml(r._tabela, r.id, r.pdf_path, 'loadStock', 'width:24px;height:24px')
     + '</div>'
     + '</div>';
@@ -277,6 +277,12 @@ function adicionarLinhaFatura() {
   renderLinhasFatura();
 }
 
+// Campos de uma linha da fatura (medida, quantidade, preço, tipo,
+// modelo) — gravados à medida que se escreve/escolhe.
+function atualizarLinhaFatura(i, campo, valor) {
+  if (linhasFatura[i]) linhasFatura[i][campo] = valor;
+}
+
 function removerLinhaFatura(idx) {
   linhasFatura.splice(idx, 1);
   renderLinhasFatura();
@@ -303,17 +309,17 @@ function renderLinhasFatura() {
     html += '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;background:var(--bg)">'
       + '<div style="display:flex;justify-content:space-between;margin-bottom:8px">'
       + '<span style="font-size:11px;font-weight:500;color:var(--text2)">Linha ' + (i+1) + '</span>'
-      + '<button class="btn-close" onclick="removerLinhaFatura(' + i + ')"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button>'
+      + '<button class="btn-close" data-onclick="removerLinhaFatura" ' + argsAttr(i) + '><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button>'
       + '</div>'
       + '<div class="g3" style="gap:8px;margin-bottom:8px">'
-      + '<div class="frow" style="margin:0"><label>Marca</label><select id="f-linha-marca-' + i + '" data-fancy onchange="mudarMarcaLinhaFatura(' + i + ',this.value)">' + optsMarca(l.marca) + '</select></div>'
-      + '<div class="frow" style="margin:0"><label>Modelo</label><select id="f-linha-subtipo-' + i + '" data-fancy onchange="linhasFatura[' + i + '].subtipo=this.value"><option value="">— nenhum —</option></select></div>'
-      + '<div class="frow" style="margin:0"><label>Medida</label><input type="text" value="' + escapeHtml(l.medida) + '" oninput="linhasFatura[' + i + '].medida=this.value" placeholder="315/80"></div>'
+      + '<div class="frow" style="margin:0"><label>Marca</label><select id="f-linha-marca-' + i + '" data-fancy data-onchange="mudarMarcaLinhaFatura" ' + argsAttr(i, '$value') + '>' + optsMarca(l.marca) + '</select></div>'
+      + '<div class="frow" style="margin:0"><label>Modelo</label><select id="f-linha-subtipo-' + i + '" data-fancy data-onchange="atualizarLinhaFatura" ' + argsAttr(i, 'subtipo', '$value') + '><option value="">— nenhum —</option></select></div>'
+      + '<div class="frow" style="margin:0"><label>Medida</label><input type="text" value="' + escapeHtml(l.medida) + '" data-oninput="atualizarLinhaFatura" ' + argsAttr(i, 'medida', '$value') + ' placeholder="315/80"></div>'
       + '</div>'
       + '<div class="g3" style="gap:8px">'
-      + '<div class="frow" style="margin:0"><label>Tipo</label><select data-fancy onchange="linhasFatura[' + i + '].tipo=this.value"><option ' + (l.tipo==='Novo'?'selected':'') + '>Novo</option><option ' + (l.tipo==='Remix'?'selected':'') + '>Remix</option><option ' + (l.tipo==='Rechapado'?'selected':'') + '>Rechapado</option><option ' + (l.tipo==='Piso Aberto'?'selected':'') + '>Piso Aberto</option></select></div>'
-      + '<div class="frow" style="margin:0"><label>Quantidade *</label><input type="number" value="' + l.quantidade + '" oninput="linhasFatura[' + i + '].quantidade=this.value" placeholder="ex: 4" min="1"></div>'
-      + '<div class="frow" style="margin:0"><label>Preço unit. (€)</label><input type="number" value="' + l.preco + '" oninput="linhasFatura[' + i + '].preco=this.value" placeholder="ex: 320" min="0" step="0.01"></div>'
+      + '<div class="frow" style="margin:0"><label>Tipo</label><select data-fancy data-onchange="atualizarLinhaFatura" ' + argsAttr(i, 'tipo', '$value') + '><option ' + (l.tipo==='Novo'?'selected':'') + '>Novo</option><option ' + (l.tipo==='Remix'?'selected':'') + '>Remix</option><option ' + (l.tipo==='Rechapado'?'selected':'') + '>Rechapado</option><option ' + (l.tipo==='Piso Aberto'?'selected':'') + '>Piso Aberto</option></select></div>'
+      + '<div class="frow" style="margin:0"><label>Quantidade *</label><input type="number" value="' + l.quantidade + '" data-oninput="atualizarLinhaFatura" ' + argsAttr(i, 'quantidade', '$value') + ' placeholder="ex: 4" min="1"></div>'
+      + '<div class="frow" style="margin:0"><label>Preço unit. (€)</label><input type="number" value="' + l.preco + '" data-oninput="atualizarLinhaFatura" ' + argsAttr(i, 'preco', '$value') + ' placeholder="ex: 320" min="0" step="0.01"></div>'
       + '</div></div>';
   });
   container.innerHTML = html;
@@ -426,13 +432,8 @@ async function abrirSelStock() {
       linhasDisp.forEach(l => {
         const ctx = l.contexto === 'reboques' ? ' · Reboque' : ' · Veículo';
         const lId = l.id;
-        const lMarca = escapeJsAttr(l.marca);
-        const lMedida = escapeJsAttr(l.medida);
-        const lTipo = escapeJsAttr(l.tipo);
-        const lSubtipo = escapeJsAttr(l.subtipo);
-        const lForn = escapeJsAttr(l.fornecedor);
         const lPreco = l.preco_unitario || 0;
-        html += '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;cursor:pointer" onclick="selecionarDeStock(' + lId + ',\'' + lMarca + '\',\'' + lMedida + '\',\'' + lTipo + '\',\'' + lForn + '\',' + lPreco + ',\'' + lSubtipo + '\')">';
+        html += '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;cursor:pointer" data-onclick="selecionarDeStock" ' + argsAttr(lId, l.marca, l.medida, l.tipo, l.fornecedor, lPreco, l.subtipo) + '>';
         html += '<div style="display:flex;justify-content:space-between;align-items:center">';
         html += '<div><span style="font-weight:500;font-size:13px">' + (escapeHtml(l.marca)||'—') + ' ' + escapeHtml(l.medida) + '</span><span style="margin-left:8px">' + tipoBadge(l.tipo) + '</span></div>';
         html += '<span style="color:var(--amber);font-weight:500">' + (l.preco_unitario ? fmtEur(l.preco_unitario) : '—') + '</span>';
@@ -447,18 +448,15 @@ async function abrirSelStock() {
       todosDesmont.forEach(r => {
         const origem = r._tabela === 'reboques' ? '🔗 Reboque' : '🚛 Veículo';
         const rId = r.id;
-        const rMarca = escapeJsAttr(r.marca);
-        const rMedida = escapeJsAttr(r.medida);
         // O tipo original fica intacto no registo (ver nota em
         // DESTINO_PARA_TIPO) — aqui, só para esta escolha, mostra-se e
         // usa-se o tipo "depois" do processo de oficina, já que é isso
         // que o pneu passa a ser ao ser montado de novo.
         const rTipoNovo = DESTINO_PARA_TIPO[r.destino] || r.tipo || '';
-        const rMat = escapeJsAttr(r.matricula);
         const rTab = r._tabela;
         const rCustoPronto = r.custo_pronto || 0;
-        const rFornPronto = escapeJsAttr(r.fornecedor_pronto || 'PARQUE');
-        html += '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;cursor:pointer" onclick="selecionarDesmontadoDeStock(' + rId + ',\'' + rMarca + '\',\'' + rMedida + '\',\'' + escapeJsAttr(rTipoNovo) + '\',\'' + rMat + '\',\'' + rTab + '\',' + rCustoPronto + ',\'' + rFornPronto + '\')">';
+        const rFornPronto = r.fornecedor_pronto || 'PARQUE';
+        html += '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;cursor:pointer" data-onclick="selecionarDesmontadoDeStock" ' + argsAttr(rId, r.marca, r.medida, rTipoNovo, r.matricula, rTab, rCustoPronto, rFornPronto) + '>';
         html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">';
         const rTipoHtml = rTipoNovo !== r.tipo
           ? '<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap">' + tipoBadge(r.tipo) + '<span style="color:var(--text3)">»</span>' + tipoBadge(rTipoNovo) + '</span>'

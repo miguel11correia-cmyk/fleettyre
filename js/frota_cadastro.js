@@ -143,8 +143,8 @@ async function loadFrotaCadastro() {
     <td>${escapeHtml(v.reboque_hab) || '—'}</td>
     <td>
       <div style="display:flex;gap:4px">
-        <button class="btn btn-sm btn-icon" onclick="abrirEdicaoVeiculo(${v.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
-        <button class="btn btn-sm btn-icon btn-danger" onclick="apagarVeiculo(${v.id},'${escapeJsAttr(v.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+        <button class="btn btn-sm btn-icon" data-onclick="abrirEdicaoVeiculo" ${argsAttr(v.id)} title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
+        <button class="btn btn-sm btn-icon btn-danger" data-onclick="apagarVeiculo" ${argsAttr(v.id, v.matricula)} title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
       </div>
     </td>
   </tr>`;

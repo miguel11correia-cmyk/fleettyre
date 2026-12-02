@@ -201,7 +201,7 @@ function linhaLugar(lugar, r, mat, kmAtual, aviso) {
       <td></td>
       <td>${escapeHtml(lugar)}</td>
       <td colspan="11">— vazio —</td>
-      <td><button class="btn btn-sm" onclick="montarNoLugar('${escapeJsAttr(mat)}','${escapeJsAttr(lugar)}')"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Montar</button></td>
+      <td><button class="btn btn-sm" data-onclick="montarNoLugar" ${argsAttr(mat, lugar)}><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Montar</button></td>
     </tr>`;
   }
   const kmsEfInfo = kmsEfectuados(r, kmAtual);
@@ -212,13 +212,13 @@ function linhaLugar(lugar, r, mat, kmAtual, aviso) {
   const escCls = (r.rasto_final != null && r.rasto_final <= 3) ? 'badge b-alert' : '';
   const avisoIcon = aviso ? ` <span title="Posição não reconhecida na configuração actual do veículo — edite o registo para corrigir" style="color:var(--red)">⚠</span>` : '';
   const acBtn = `<div style="display:flex;gap:4px;flex-wrap:nowrap">
-      <button class="btn btn-s btn-s-brand" onclick="abrirPainel(${r.id})"><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>
-      <button class="btn btn-sm btn-icon" onclick="abrirEdicao(${r.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
+      <button class="btn btn-s btn-s-brand" data-onclick="abrirPainel" ${argsAttr(r.id)}><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>
+      <button class="btn btn-sm btn-icon" data-onclick="abrirEdicao" ${argsAttr(r.id)} title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
       ${pdfAnexoBtnHtml('pneus', r.id, r.pdf_path, 'loadFrota')}
-      <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegisto(${r.id},'${escapeJsAttr(r.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+      <button class="btn btn-sm btn-icon btn-danger" data-onclick="apagarRegisto" ${argsAttr(r.id, r.matricula)} title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
     </div>`;
   return `<tr>
-    <td><input type="checkbox" class="frota-sel-chk" ${frotaSelecionados.has(r.id) ? 'checked' : ''} onchange="toggleFrotaSel(${r.id})"></td>
+    <td><input type="checkbox" class="frota-sel-chk" ${frotaSelecionados.has(r.id) ? 'checked' : ''} data-onchange="toggleFrotaSel" ${argsAttr(r.id)}></td>
     <td>${escapeHtml(lugar)}${avisoIcon}</td>
     <td>${escapeHtml(r.marca) || '—'}</td>
     <td>${escapeHtml(r.subtipo) || '—'}</td>
@@ -246,13 +246,13 @@ function linhaHistorico(r, kmAtual) {
   const escCls= (r.rasto_final != null && r.rasto_final <= 3) ? 'badge b-alert' : '';
   const custoTot = (r.custo_pneu || 0) + (r.custo_mo || 0);
   const acBtn = `<div style="display:flex;gap:4px;flex-wrap:nowrap">
-      ${!r.mes_desmont ? `<button class="btn btn-s btn-s-brand" onclick="abrirPainel(${r.id})"><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>` : '<span style="color:var(--text3)" title="Desmontado"><svg viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#icon-check"/></svg></span>'}
-      <button class="btn btn-sm btn-icon" onclick="abrirEdicao(${r.id})" title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
+      ${!r.mes_desmont ? `<button class="btn btn-s btn-s-brand" data-onclick="abrirPainel" ${argsAttr(r.id)}><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>` : '<span style="color:var(--text3)" title="Desmontado"><svg viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#icon-check"/></svg></span>'}
+      <button class="btn btn-sm btn-icon" data-onclick="abrirEdicao" ${argsAttr(r.id)} title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
       ${pdfAnexoBtnHtml('pneus', r.id, r.pdf_path, 'loadFrota')}
-      <button class="btn btn-sm btn-icon btn-danger" onclick="apagarRegisto(${r.id},'${escapeJsAttr(r.matricula)}')" title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
+      <button class="btn btn-sm btn-icon btn-danger" data-onclick="apagarRegisto" ${argsAttr(r.id, r.matricula)} title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
     </div>`;
   return `<tr>
-    <td>${!r.mes_desmont ? `<input type="checkbox" class="frota-sel-chk" ${frotaSelecionados.has(r.id) ? 'checked' : ''} onchange="toggleFrotaSel(${r.id})">` : ''}</td>
+    <td>${!r.mes_desmont ? `<input type="checkbox" class="frota-sel-chk" ${frotaSelecionados.has(r.id) ? 'checked' : ''} data-onchange="toggleFrotaSel" ${argsAttr(r.id)}>` : ''}</td>
     <td>${r.mes_mont || '—'}</td>
     <td>${escapeHtml(r.posicao)  || '—'}</td>
     <td>${escapeHtml(r.marca)    || '—'}</td>
@@ -356,7 +356,7 @@ async function abrirPainel(id) {
 // Desmontagem de vários pneus de uma vez (ex: toda a Direção ou todo
 // um eixo) — mesmo painel do botão "Desmontar" individual, mas com
 // mês/KMs/rasto/destino/mão de obra aplicados a todos os selecionados.
-async function abrirPainelBulk(ids) {
+async function abrirPainelBulk(ids = [...frotaSelecionados]) {
   if (!ids || ids.length === 0) return;
   const { data } = await sb.from('pneus').select('id,matricula,posicao,marca,medida,kms_mont').in('id', ids).eq('empresa_id', currentEmpresaId);
   const registos = data || [];

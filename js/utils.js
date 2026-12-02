@@ -49,6 +49,15 @@ function escapeJsAttr(valor) {
   return escapeHtml(paraJs);
 }
 
+// Gera o atributo data-args (JSON escapado para HTML) para o
+// despachante de eventos em js/acoes.js — ex.:
+//   `<button data-onclick="apagarMarca" ${argsAttr(m.id, m.nome)}>`
+// Os valores passam tal como são (sem escapeJsAttr): o JSON + o escape
+// HTML já impedem que um texto termine o atributo.
+function argsAttr(...args) {
+  return 'data-args="' + escapeHtml(JSON.stringify(args)) + '"';
+}
+
 // ── FORMATAÇÃO ────────────────────────────────────────────────────
 
 // Separador de milhares forçado a espaço — toLocaleString('pt-PT')

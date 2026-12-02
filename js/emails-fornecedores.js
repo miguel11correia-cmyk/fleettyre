@@ -63,7 +63,7 @@ async function carregarStatusEmail() {
   const resposta = await chamarFuncaoEmail('email-status');
 
   if (resposta.erro) {
-    el.innerHTML = `<p style="color:var(--red)">${escapeHtml(resposta.erro)}</p><button class="btn btn-sm" onclick="carregarStatusEmail()">Tentar novamente</button>`;
+    el.innerHTML = `<p style="color:var(--red)">${escapeHtml(resposta.erro)}</p><button class="btn btn-sm" data-onclick="carregarStatusEmail">Tentar novamente</button>`;
     return;
   }
 
@@ -79,12 +79,11 @@ function linhaIntegracaoEmail(integ) {
   const ultima = integ.ultima_sincronizacao
     ? new Date(integ.ultima_sincronizacao).toLocaleString('pt-PT')
     : 'ainda não sincronizado';
-  const conta = escapeJsAttr(integ.conta_email);
   return `<div class="card" style="margin-bottom:10px">
     <p style="margin-bottom:10px">Ligado a <strong>${escapeHtml(integ.conta_email) || '—'}</strong> · última sincronização: ${ultima}</p>
     <div style="display:flex;gap:8px">
-      <button class="btn btn-p" onclick="sincronizarEmailAgora(${integ.id}, this)">↻ Sincronizar agora</button>
-      <button class="btn" onclick="desligarEmail(${integ.id}, '${conta}')">Desligar</button>
+      <button class="btn btn-p" data-onclick="sincronizarEmailAgora" ${argsAttr(integ.id, '$this')}>↻ Sincronizar agora</button>
+      <button class="btn" data-onclick="desligarEmail" ${argsAttr(integ.id, integ.conta_email)}>Desligar</button>
     </div>
   </div>`;
 }
@@ -109,15 +108,15 @@ function blocoFornecedorEmail(fornecedor, lista) {
         <div class="frow"><label>Email</label><input type="email" id="imap-usuario" placeholder="geral@aempresa.pt"></div>
         <div class="frow"><label>Password</label><input type="password" id="imap-password"></div>
       </div>
-      <button class="btn btn-p" onclick="ligarImap()">Ligar por IMAP</button>
+      <button class="btn btn-p" data-onclick="ligarImap">Ligar por IMAP</button>
     </div>`;
   }
 
-  const onclickLigar = fornecedor === 'outlook' ? 'ligarOutlook()' : 'ligarGoogle()';
+  const fnLigar = fornecedor === 'outlook' ? 'ligarOutlook' : 'ligarGoogle';
   const textoBotao = lista.length > 0 ? `+ Ligar outra conta ${nome}` : `Ligar ${nome}`;
   return `${linhas}<div class="card" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px">
     <span>${nome}</span>
-    <button class="btn btn-brand" onclick="${onclickLigar}">${textoBotao}</button>
+    <button class="btn btn-brand" data-onclick="${fnLigar}">${textoBotao}</button>
   </div>`;
 }
 
@@ -270,9 +269,9 @@ async function carregarEmailsPendentes() {
       <td>${e.data_recebido ? new Date(e.data_recebido).toLocaleDateString('pt-PT') : '—'}</td>
       <td>${escapeHtml(e.remetente) || '—'}</td>
       <td>${escapeHtml(e.assunto) || '—'}</td>
-      <td><button class="btn btn-sm" onclick="verMensagemEmailFornecedor(${e.id})">Ver mensagem</button></td>
-      <td>${e.pdf_path ? `<button class="btn btn-sm" onclick="abrirPdfEmailFornecedor(${e.id})">Ver PDF</button>` : '—'}</td>
-      <td><button class="btn btn-sm" onclick="arquivarEmailFornecedor(${e.id})">Arquivar</button></td>
+      <td><button class="btn btn-sm" data-onclick="verMensagemEmailFornecedor" ${argsAttr(e.id)}>Ver mensagem</button></td>
+      <td>${e.pdf_path ? `<button class="btn btn-sm" data-onclick="abrirPdfEmailFornecedor" ${argsAttr(e.id)}>Ver PDF</button>` : '—'}</td>
+      <td><button class="btn btn-sm" data-onclick="arquivarEmailFornecedor" ${argsAttr(e.id)}>Arquivar</button></td>
     </tr>`).join('');
 }
 

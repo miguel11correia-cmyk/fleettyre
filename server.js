@@ -145,7 +145,7 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy': [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com",
+    "script-src 'self' https://static.cloudflareinsights.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data:",
@@ -183,6 +183,23 @@ const server = http.createServer((req, res) => {
   if (req.headers['x-forwarded-proto'] === 'http') {
     res.writeHead(301, { Location: 'https://' + req.headers.host + req.url });
     res.end();
+    return;
+  }
+
+  // Configuração pública do Supabase (URL + chave anon/publishable, que
+  // já são públicas por natureza) como script externo — antes ia num
+  // <script> inline injectado no HTML, o que obrigava a CSP a aceitar
+  // 'unsafe-inline' em script-src.
+  if (req.method === 'GET' && req.url.split('?')[0] === '/env.js') {
+    res.writeHead(200, {
+      ...SECURITY_HEADERS,
+      'Content-Type': 'application/javascript; charset=utf-8',
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+    });
+    res.end(
+      `window.__SUPABASE_URL__ = ${JSON.stringify(process.env.SUPABASE_URL || '')};\n` +
+      `window.__SUPABASE_KEY__ = ${JSON.stringify(process.env.SUPABASE_KEY || '')};\n`
+    );
     return;
   }
 
@@ -233,6 +250,15 @@ const server = http.createServer((req, res) => {
     'Expires': '0',
   };
 
+  // Bibliotecas de terceiros guardadas no repositório (assets/vendor/),
+  // com a versão no nome do ficheiro — nunca mudam, por isso podem ficar
+  // em cache (o resto continua sem cache, para cada deploy aparecer logo).
+  if (primeiroSegmento === 'assets' && relPath.split(path.sep)[1] === 'vendor') {
+    headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+    delete headers['Pragma'];
+    delete headers['Expires'];
+  }
+
   fs.readFile(filePath, (err, data) => {
     if (err) {
       fs.readFile(path.join(__dirname, 'index.html'), (err2, data2) => {
@@ -257,11 +283,7 @@ const server = http.createServer((req, res) => {
 });
 
 function injectEnv(html) {
-  const envScript = `<script>
-    window.__SUPABASE_URL__ = "${process.env.SUPABASE_URL || ''}";
-    window.__SUPABASE_KEY__ = "${process.env.SUPABASE_KEY || ''}";
-  </script>`;
-  return html.replace('</head>', envScript + '\n</head>');
+  return html.replace('</head>', '<script src="/env.js"></script>\n</head>');
 }
 
 server.listen(PORT, () => {

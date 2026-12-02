@@ -524,7 +524,7 @@
   <div class="wrap">
     <h2>Tem perguntas sobre a FleetTyre?</h2>
     <p>Escreva-nos para saber mais sobre a gestão de pneus de frotas pesadas com a FleetTyre.</p>
-    <form class="lp-contact-form" id="contacto-form" onsubmit="return enviarContacto(event)">
+    <form class="lp-contact-form" id="contacto-form">
       <input type="text" name="website" id="c-website" class="lp-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="frow"><label>Nome *</label><input type="text" id="c-nome" required></div>
       <div class="frow"><label>Empresa</label><input type="text" id="c-empresa"></div>
@@ -567,73 +567,7 @@
   </div>
 </footer>
 
-<script>
-(function () {
-  var slides = document.querySelectorAll('.lp-slide');
-  var dots = document.querySelectorAll('.lp-hero-dot');
-  if (slides.length < 2) return;
-  var i = 0;
-
-  function irPara(n) {
-    slides[i].classList.remove('active');
-    dots[i].classList.remove('active');
-    i = n;
-    slides[i].classList.add('active');
-    dots[i].classList.add('active');
-  }
-
-  dots.forEach(function (dot, n) {
-    dot.addEventListener('click', function () { irPara(n); });
-  });
-
-  setInterval(function () { irPara((i + 1) % slides.length); }, 5000);
-})();
-
-async function enviarContacto(event) {
-  event.preventDefault();
-
-  var btn      = document.getElementById('c-submit');
-  var feedback = document.getElementById('c-feedback');
-  feedback.className = 'lp-contact-feedback';
-  feedback.textContent = '';
-
-  var dados = {
-    nome:     document.getElementById('c-nome').value.trim(),
-    empresa:  document.getElementById('c-empresa').value.trim(),
-    email:    document.getElementById('c-email').value.trim(),
-    mensagem: document.getElementById('c-mensagem').value.trim(),
-    website:  document.getElementById('c-website').value.trim(),
-  };
-
-  btn.disabled = true;
-  btn.textContent = 'A enviar…';
-
-  try {
-    var resp = await fetch('/api/contacto', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(dados),
-    });
-    var resultado = await resp.json();
-
-    if (resultado.ok) {
-      feedback.className = 'lp-contact-feedback success';
-      feedback.textContent = 'Mensagem enviada! Entraremos em contacto brevemente.';
-      document.getElementById('contacto-form').reset();
-    } else {
-      feedback.className = 'lp-contact-feedback error';
-      feedback.textContent = resultado.erro || 'Erro ao enviar. Tenta novamente.';
-    }
-  } catch (e) {
-    feedback.className = 'lp-contact-feedback error';
-    feedback.textContent = 'Erro de ligação. Tenta novamente.';
-  }
-
-  btn.disabled = false;
-  btn.textContent = 'Enviar mensagem';
-  return false;
-}
-</script>
+<script src="js/landing.js"></script>
 
 </body>
 </html>

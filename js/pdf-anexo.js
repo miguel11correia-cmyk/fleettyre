@@ -19,15 +19,21 @@ let pdfMenuAberto = null; // elemento do menu atualmente aberto, se houver
 function pdfAnexoBtnHtml(tabela, id, pdfPath, onDoneFn, extraStyle) {
   const style = extraStyle ? ' style="' + extraStyle + '"' : '';
   return pdfPath
-    ? '<button class="btn btn-sm btn-icon"' + style + ' onclick="abrirMenuPdf(event,\'' + tabela + '\',' + id + ',\'' + pdfPath + '\',' + onDoneFn + ')" title="PDF anexado"><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg></button>'
-    : '<button class="btn btn-sm btn-icon"' + style + ' onclick="anexarPdf(\'' + tabela + '\',' + id + ',' + onDoneFn + ')" title="Anexar PDF"><svg viewBox="0 0 24 24"><use href="#icon-paperclip"/></svg></button>';
+    ? '<button class="btn btn-sm btn-icon"' + style + ' data-onclick="abrirMenuPdf" ' + argsAttr('$event', '$this', tabela, id, pdfPath, onDoneFn) + ' title="PDF anexado"><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg></button>'
+    : '<button class="btn btn-sm btn-icon"' + style + ' data-onclick="anexarPdf" ' + argsAttr(tabela, id, onDoneFn) + ' title="Anexar PDF"><svg viewBox="0 0 24 24"><use href="#icon-paperclip"/></svg></button>';
 }
 
-function abrirMenuPdf(event, tabela, id, pdfPath, onDone) {
+// `onDone` chega como nome de função (string, vindo de data-args) ou
+// como função — resolve sempre para uma função (ou null).
+function resolverCallbackPdf(onDone) {
+  if (typeof onDone === 'function') return onDone;
+  return typeof onDone === 'string' && typeof window[onDone] === 'function' ? window[onDone] : null;
+}
+
+function abrirMenuPdf(event, trigger, tabela, id, pdfPath, onDone) {
   event.stopPropagation();
   fecharMenuPdf();
 
-  const trigger = event.currentTarget;
   const menu = document.createElement('div');
   menu.className = 'fsel-list';
   menu.setAttribute('role', 'menu');
@@ -73,7 +79,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenu
 // oldPath (opcional) — quando é uma substituição, para apagar o
 // ficheiro antigo do Storage depois de o novo ficar gravado com sucesso.
 function anexarPdf(tabela, id, onDone, oldPath) {
-  pdfAnexoAlvo = { tabela, id, onDone, oldPath };
+  pdfAnexoAlvo = { tabela, id, onDone: resolverCallbackPdf(onDone), oldPath };
   document.getElementById('pdf-anexo-input').click();
 }
 

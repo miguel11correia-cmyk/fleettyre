@@ -33,7 +33,7 @@ test('linhaLugar — lugar vazio mostra "— vazio —" com botão Montar; preen
 
   const vazio = ctx.linhaLugar('Direção Esq', null, 'AA-00-AA', 100000);
   assert.match(vazio, /— vazio —/);
-  assert.match(vazio, /montarNoLugar\('AA-00-AA','Direção Esq'\)/);
+  assert.match(vazio, /data-onclick="montarNoLugar" data-args="\[&quot;AA-00-AA&quot;,&quot;Direção Esq&quot;\]"/);
 
   const r = { id: 7, posicao: 'Direção Esq', marca: 'MICHELIN', tipo: 'Novo', kms_mont: 10000, mes_mont: '2026-01', rasto_final: 3, custo_pneu: 500 };
   const preenchido = ctx.linhaLugar('Direção Esq', r, 'AA-00-AA', 100000);
@@ -85,7 +85,7 @@ test('linhaLugarReboque — nível de alerta por duração usa o limite do PRÓP
 
   const vazio = ctx.linhaLugarReboque('Eixo 3 Esq', null, 'R-01', hoje);
   assert.match(vazio, /— vazio —/);
-  assert.match(vazio, /montarNoLugarReboque\('R-01','Eixo 3 Esq'\)/);
+  assert.match(vazio, /data-onclick="montarNoLugarReboque" data-args="\[&quot;R-01&quot;,&quot;Eixo 3 Esq&quot;\]"/);
 });
 
 test('linhaHistoricoReboque — activo usa mesesEntre(mont, hoje); desmontado usa mesesEntre(mont, desmont), não a data de hoje', () => {
