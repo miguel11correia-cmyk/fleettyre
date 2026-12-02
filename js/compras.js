@@ -318,12 +318,10 @@ function renderResumoMarcas() {
     }
   }
 
-  const poucos = (modo === 'km' ? q.completosVeic : modo === 'mes' ? q.completosReb : q.completosVeic + q.completosReb) < 20;
-  el.innerHTML = tiposHtml + `<p style="font-size:11px;color:var(--text3);margin-bottom:10px">
-    Base de dados: ${q.completosVeic} pneus de camião e ${q.completosReb} de reboque desmontados com custo e duração registados ·
-    ${q.pctCusto}% de todos os pneus têm custo registado${q.pctRastoDesmont != null ? ` · ${q.pctRastoDesmont}% das desmontagens de camião têm rasto final` : ''}.
-    ${poucos ? '<br><strong style="color:var(--amber)">Ainda são poucos registos para um ranking fiável</strong> — registar o custo na montagem e os KMs/rasto na desmontagem melhora esta análise, a previsão de orçamento e os alertas.' : ''}
-  </p>`;
+  const nCompletos = modo === 'km' ? q.completosVeic : modo === 'mes' ? q.completosReb : q.completosVeic + q.completosReb;
+  el.innerHTML = tiposHtml + (nCompletos < 20
+    ? `<p style="font-size:11px;color:var(--amber);margin-bottom:10px">Só ${nCompletos} pneus desmontados com custo e duração registados — ranking ainda pouco fiável.</p>`
+    : '');
 }
 
 function exportarDesempenhoMarcas() {

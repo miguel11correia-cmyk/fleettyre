@@ -198,10 +198,10 @@
       <p id="user-email"></p>
     </div>
     <div class="nav">
-      <!-- CONFIGURAÇÃO — mesma dimensão do Início, por cima -->
-      <button id="btn-registos" class="nav-inicio-btn" data-onclick="toggleSecao" data-args='["registos"]'>
-        <span class="nav-inicio-icon icon-config"></span>
-        Configuração
+      <!-- REGISTOS — fornecedores, marcas, veículos e reboques (js/nav.js) -->
+      <button id="btn-registos" class="nav-inicio-btn" data-onclick="navRegistos">
+        <span class="nav-inicio-icon icon-registos"></span>
+        Registos
       </button>
       <!-- INÍCIO — comum a veículos e reboques, fora da troca de secção -->
       <button id="btn-inicio" class="nav-inicio-btn active" data-onclick="navInicio">
@@ -228,34 +228,6 @@
           <span class="icon-trailer-img" style="width:13px;height:13px"></span>
           Reboques
         </button>
-      </div>
-
-      <!-- MENU REGISTOS -->
-      <div id="menu-registos" class="hidden">
-        <div class="nav-section">Registos</div>
-        <div class="ni" data-onclick="navReg" data-args='["fornecedores-registo", "$this"]' data-page="fornecedores-registo">
-          <span class="ni-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="15" height="9" rx="1"/><path d="M2.5 8 4 3h12l1.5 5"/><line x1="7" y1="12" x2="7" y2="17"/><line x1="13" y1="12" x2="13" y2="17"/></svg></span>Fornecedores
-        </div>
-        <div class="ni" data-onclick="navReg" data-args='["marcas-registo", "$this"]' data-page="marcas-registo">
-          <span class="ni-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.5h5.5V8L8 16.5l-5.5-5.5L11 2.5Z"/><circle cx="13.3" cy="5.7" r="1"/></svg></span>Marcas
-        </div>
-        <div class="ni" data-onclick="navReg" data-args='["frota-cadastro", "$this"]' data-page="frota-cadastro">
-          <span class="ni-icon"><span class="icon-truck-img" style="width:16px;height:16px"></span></span>Registar veículo
-        </div>
-        <div class="ni" data-onclick="navReg" data-args='["frota-cadastro-r", "$this"]' data-page="frota-cadastro-r">
-          <span class="ni-icon"><span class="icon-trailer-img" style="width:16px;height:16px"></span></span>Registar reboque
-        </div>
-        <div class="nav-section">Integrações</div>
-        <div class="ni" data-onclick="navReg" data-args='["telemetria", "$this"]' data-page="telemetria">
-          <span class="ni-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5a7.5 7.5 0 1 0 7.5 7.5"/><path d="M10 5.5v5l3.5 2"/><circle cx="10" cy="10" r="1"/></svg></span>Telemetria (KMs)
-        </div>
-        <div class="ni" data-onclick="navReg" data-args='["email-integracao", "$this"]' data-page="email-integracao">
-          <span class="ni-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg></span>Email (Faturas)
-        </div>
-        <!-- Só visível para admins globais — ver mostrarApp() -->
-        <div class="ni hidden" id="ni-utilizadores" data-onclick="navReg" data-args='["utilizadores", "$this"]' data-page="utilizadores">
-          <span class="ni-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6.5" r="3"/><path d="M2.5 17c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M14.5 8.5a2.5 2.5 0 1 0 0-5"/><path d="M16 11.2c1.8.5 3 2 3 4.3"/></svg></span>Utilizadores
-        </div>
       </div>
 
       <!-- MENU VEÍCULOS -->
@@ -291,7 +263,7 @@
       </div>
     </div>
     <div class="sidebar-footer" style="display:flex;flex-direction:column;gap:6px">
-      <button class="btn-logout" data-onclick="abrirPainelPassword">A minha conta</button>
+      <button class="btn-logout btn-definicoes" id="btn-definicoes" data-onclick="navDefinicoes"><span class="nav-inicio-icon icon-config"></span>Definições</button>
       <button class="btn-logout" data-onclick="confirmarSair">Sair</button>
     </div>
   </nav>
@@ -299,25 +271,6 @@
   <input type="file" id="pdf-anexo-input" accept="application/pdf" class="hidden" data-onchange="onPdfAnexoSelecionado" data-args='["$event"]'>
 
   <!-- PAINEL MUDAR PASSWORD -->
-  <div class="panel" id="painel-password">
-    <div class="panel-head"><span>A minha conta</span><button class="btn-close" data-onclick="fecharPainelPassword">✕</button></div>
-    <div class="panel-body">
-      <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px">Password</div>
-      <p>Vamos enviar um email para <strong id="pw-email-alvo"></strong> com um link para definires uma nova password.</p>
-      <button class="btn btn-p w100" data-onclick="enviarEmailMudarPassword" style="margin-top:12px">Enviar email</button>
-      <div id="pw-feedback" class="feedback hidden"></div>
-
-      <div id="conta-resumo-bloco" class="hidden" style="margin-top:22px;padding-top:14px;border-top:0.5px solid var(--border)">
-        <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px">Notificações</div>
-        <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer">
-          <input type="checkbox" id="conta-resumo-semanal" data-onchange="alterarResumoSemanal" data-args='["$this"]' style="margin-top:2px">
-          <span>Receber o resumo semanal por email (segunda-feira de manhã): pneus críticos e previsão de trocas.</span>
-        </label>
-        <div id="conta-feedback" class="feedback hidden"></div>
-      </div>
-    </div>
-  </div>
-
   <main class="main">
     <div class="mobile-topbar">
       <button class="hamburger-btn" data-onclick="toggleMobileSidebar" aria-label="Abrir menu">
@@ -364,12 +317,12 @@
       </div>
 
       <div class="krow" id="dash-kpis">
-        <div class="kpi blue"><div class="kpi-l">Pneus ativos</div><div class="kpi-v blue" id="k-activos">—</div><div class="kpi-s">sem desmontagem</div></div>
-        <div class="kpi"><div class="kpi-l">Total registados</div><div class="kpi-v" id="k-total">—</div><div class="kpi-s">histórico completo</div></div>
+        <div class="kpi blue"><div class="kpi-l">Pneus ativos</div><div class="kpi-v blue" id="k-activos">—</div></div>
+        <div class="kpi"><div class="kpi-l">Total registados</div><div class="kpi-v" id="k-total">—</div></div>
         <div class="kpi green"><div class="kpi-l" id="k-mats-label">Matrículas</div><div class="kpi-v green" id="k-mats">—</div><div class="kpi-s" id="k-mats-sub">veículos + reboques</div></div>
         <div class="kpi red"><div class="kpi-l">Alertas ativos</div><div class="kpi-v red" id="k-alerts">—</div><div class="kpi-s" id="k-alerts-sub">críticos</div></div>
-        <div class="kpi amber"><div class="kpi-l">Custo total (€)</div><div class="kpi-v amber" id="k-custo">—</div><div class="kpi-s">com valor registado</div></div>
-        <div class="kpi"><div class="kpi-l">Custo médio/pneu</div><div class="kpi-v" id="k-med">—</div><div class="kpi-s">só com custo preenchido</div></div>
+        <div class="kpi amber"><div class="kpi-l">Custo total (€)</div><div class="kpi-v amber" id="k-custo">—</div></div>
+        <div class="kpi"><div class="kpi-l">Custo médio/pneu</div><div class="kpi-v" id="k-med">—</div></div>
       </div>
       <div class="g2">
         <div class="card">
@@ -403,7 +356,6 @@
       <div class="g2 hidden" id="inicio-analise-pos">
         <div class="card">
           <div class="ct" id="inicio-pos-titulo">Taxa de desgaste por posição (mm/1000km)</div>
-          <p style="font-size:11px;color:var(--text3);margin-bottom:8px" id="inicio-pos-sub">Direção vs. Tração: só com registos históricos completos (montagem, desmontagem e rasto final).</p>
           <div class="cw-t"><canvas id="c-posicao-eixo" aria-label="Análise por posição ou eixo"></canvas></div>
         </div>
         <div class="card">
@@ -646,7 +598,7 @@
         </div>
         <div class="card" id="frota-info-veiculo"></div>
         <div class="krow">
-          <div class="kpi green"><div class="kpi-l">Pneus activos</div><div class="kpi-v green" id="fk1">—</div><div class="kpi-s">montados agora</div></div>
+          <div class="kpi green"><div class="kpi-l">Pneus activos</div><div class="kpi-v green" id="fk1">—</div></div>
           <div class="kpi kpi-highlight">
             <div class="kpi-l">€ por km</div>
             <div style="display:flex;flex-direction:column;gap:3px;margin-top:2px">
@@ -660,8 +612,8 @@
               </div>
             </div>
           </div>
-          <div class="kpi amber"><div class="kpi-l">Custo activo (€)</div><div class="kpi-v amber" id="fk3">—</div><div class="kpi-s">pneus montados agora</div></div>
-          <div class="kpi"><div class="kpi-l">Custo histórico (€)</div><div class="kpi-v" id="fk4">—</div><div class="kpi-s">activos + substituídos</div></div>
+          <div class="kpi amber"><div class="kpi-l">Custo activo (€)</div><div class="kpi-v amber" id="fk3">—</div></div>
+          <div class="kpi"><div class="kpi-l">Custo histórico (€)</div><div class="kpi-v" id="fk4">—</div></div>
           <div class="kpi" id="fk5-card" data-onclick="irParaMaisUrgenteVeiculo"><div class="kpi-l"><span class="live-dot" id="fk5-dot"></span>Mais urgente</div><div class="kpi-v" id="fk5">—</div><div class="kpi-s" id="fk5-sub">rasto estimado mais baixo</div></div>
         </div>
         <div class="card hidden" id="frota-lugares-card">
@@ -735,7 +687,6 @@
         <button class="btn-close" data-onclick="fecharEdicao"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button>
       </div>
       <div class="panel-body">
-        <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Os custos são os mais comuns de atualizar depois.</p>
         <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:8px;padding-bottom:6px;border-bottom:0.5px solid var(--border)">Montagem</div>
         <div class="frow"><label>Matrícula *</label><input type="text" id="e-mat" data-maiusculas></div>
         <div class="frow"><label>Mês montagem * (AAAA-MM)</label><input type="text" id="e-mes" maxlength="7" data-oninput="maskMesInput" data-args='["$this"]'></div>
@@ -757,7 +708,6 @@
         <div style="font-size:12px;font-weight:500;color:var(--text2);margin:12px 0 8px;padding-bottom:6px;border-bottom:0.5px solid var(--border)">Custos</div>
         <div class="frow"><label>Custo pneu (€)</label><input type="number" id="e-custo" min="0" step="0.01"></div>
         <div class="frow"><label>Custo mão de obra (€)</label><input type="number" id="e-mo" min="0" step="0.01"></div>
-        <p style="font-size:11px;color:var(--text3);margin:4px 0 0">Para registar a saída do pneu, usa o botão "Desmontar" — este formulário já não altera esses campos.</p>
         <button class="btn btn-p w100" data-onclick="guardarEdicao" style="margin-top:12px"><svg viewBox="0 0 24 24"><use href="#icon-save"/></svg>Guardar alterações</button>
         <div id="e-feedback" class="feedback hidden"></div>
       </div>
@@ -773,7 +723,7 @@
       </div>
       <div class="panel-body">
         <div class="panel-info" id="be-info"></div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Só os campos preenchidos são aplicados a todos os registos selecionados — os que deixares em branco mantêm o valor que cada um já tinha.</p>
+        <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Campos em branco mantêm o valor que cada registo já tinha.</p>
         <div class="frow"><label>Marca</label><select id="be-marca" data-fancy data-onchange="popularSelectorSubtipo" data-args='["be-marca", "be-subtipo"]'><option value="">— manter —</option></select></div>
         <div class="frow"><label>Modelo</label><select id="be-subtipo" data-fancy><option value="">— nenhum —</option></select></div>
         <div class="frow"><label>Medida</label><input type="text" id="be-medida" placeholder="— manter —"></div>
@@ -896,7 +846,6 @@
             <button class="btn btn-sm" data-onclick="imprimirSecao" data-args='["card-orcamento"]'><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> PDF</button>
           </span>
         </div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Pneus que vão chegar ao limite (rasto crítico nos camiões, limite de meses do eixo nos reboques) e o custo estimado da troca.</p>
         <div class="krow">
           <div class="kpi kpi-highlight"><div class="kpi-l">Em atraso</div><div class="kpi-v" id="orc-atraso-v">—</div><div class="kpi-s" id="orc-atraso-s">—</div></div>
           <div class="kpi"><div class="kpi-l">Próximos 3 meses</div><div class="kpi-v" id="orc-3-v">—</div><div class="kpi-s" id="orc-3-s">—</div></div>
@@ -905,19 +854,13 @@
         </div>
         <div class="cw-t" style="margin-bottom:10px"><canvas id="c-orcamento" aria-label="Custo previsto de trocas por mês"></canvas></div>
         <p id="orc-nota" style="font-size:11px;color:var(--text3);margin-bottom:12px"></p>
-        <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px">Trocas previstas nos próximos 3 meses</div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Quando</th><th>Matrícula</th><th>Posição</th><th>Marca</th><th>Medida</th><th>Tipo</th><th>Estado</th><th style="text-align:right">Preço est.</th></tr></thead>
-            <tbody id="orc-tbody"></tbody>
-          </table>
-        </div>
-        <p style="font-size:10px;color:var(--text3);margin-top:6px">* preço por média geral (sem compras registadas desta medida).</p>
+        <!-- Lista completa: só aparece no PDF (no ecrã, a lista do que
+             trocar vive em Alertas). -->
+        <div id="orc-lista-print" class="so-print"></div>
       </div>
 
       <div class="card">
         <div class="ct">Comparação de Preços</div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Por marca e modelo, fornecedores ordenados do mais barato ao mais caro.</p>
         <div style="display:flex;gap:14px;flex-wrap:wrap">
           <div class="frow" style="max-width:260px;flex:1">
             <label>Marca</label>
@@ -963,6 +906,88 @@
     </div>
 
     <!-- REGISTOS — FORNECEDORES -->
+    <!-- REGISTOS — 4 cartões; cada um abre a gestão numa janela central
+         (as páginas de cada registo são movidas para #modal-registo — nav.js) -->
+    <div class="page hidden" id="page-registos">
+      <div class="page-header"><h2>Registos</h2></div>
+      <div class="registos-grid">
+        <button type="button" class="registo-card" data-onclick="abrirRegisto" data-args='["fornecedores-registo"]'>
+          <span class="registo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="10" rx="1.5"/><path d="M3 10 5 4h14l2 6"/><path d="M9 20v-5h6v5"/></svg></span>
+          <span class="registo-t">Fornecedores</span><span class="registo-n" id="reg-n-forn">—</span>
+        </button>
+        <button type="button" class="registo-card" data-onclick="abrirRegisto" data-args='["marcas-registo"]'>
+          <span class="registo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3h7v7L10 20l-7-7L13 3Z"/><circle cx="16.5" cy="6.5" r="1.2"/></svg></span>
+          <span class="registo-t">Marcas</span><span class="registo-n" id="reg-n-marcas">—</span>
+        </button>
+        <button type="button" class="registo-card" data-onclick="abrirRegisto" data-args='["frota-cadastro"]'>
+          <span class="registo-ico"><span class="icon-truck-img" style="width:22px;height:22px"></span></span>
+          <span class="registo-t">Veículos</span><span class="registo-n" id="reg-n-veic">—</span>
+        </button>
+        <button type="button" class="registo-card" data-onclick="abrirRegisto" data-args='["frota-cadastro-r"]'>
+          <span class="registo-ico"><span class="icon-trailer-img" style="width:22px;height:22px"></span></span>
+          <span class="registo-t">Reboques</span><span class="registo-n" id="reg-n-reb">—</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- DEFINIÇÕES — lista à esquerda (estilo Ajustes da Apple), conteúdo à
+         direita. Telemetria, Email e Utilizadores são as páginas de sempre,
+         movidas para #def-conteudo na primeira abertura (nav.js). -->
+    <div class="page hidden" id="page-definicoes">
+      <div class="page-header"><h2>Definições</h2></div>
+      <div class="def-layout" id="def-layout">
+        <nav class="def-lista">
+          <div class="def-grupo-t">Conta</div>
+          <div class="def-grupo">
+            <button type="button" class="def-item" data-sec="conta" data-onclick="abrirSecaoDefinicoes" data-args='["conta"]'>
+              <span class="def-ico" style="background:#8e8e93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+              <span class="def-item-t">A minha conta</span><span class="def-chev">›</span>
+            </button>
+          </div>
+          <div class="def-grupo-t">Integrações</div>
+          <div class="def-grupo">
+            <button type="button" class="def-item" data-sec="telemetria" data-onclick="abrirSecaoDefinicoes" data-args='["telemetria"]'>
+              <span class="def-ico" style="background:#34c759"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l4 2"/></svg></span>
+              <span class="def-item-t">Telemetria (KMs)</span><span class="def-chev">›</span>
+            </button>
+            <button type="button" class="def-item" data-sec="email" data-onclick="abrirSecaoDefinicoes" data-args='["email"]'>
+              <span class="def-ico" style="background:#007aff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+              <span class="def-item-t">Email (Faturas)</span><span class="def-chev">›</span>
+            </button>
+          </div>
+          <div class="def-grupo-t hidden" id="def-admin-t">Administração</div>
+          <div class="def-grupo hidden" id="def-admin">
+            <button type="button" class="def-item" data-sec="utilizadores" data-onclick="abrirSecaoDefinicoes" data-args='["utilizadores"]'>
+              <span class="def-ico" style="background:#ff9500"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18.5 14c1.9.7 3 2.3 3 5"/></svg></span>
+              <span class="def-item-t">Utilizadores</span><span class="def-chev">›</span>
+            </button>
+          </div>
+        </nav>
+        <div class="def-conteudo" id="def-conteudo">
+          <button type="button" class="def-voltar" data-onclick="voltarListaDefinicoes">‹ Definições</button>
+          <section class="def-sec hidden" id="def-sec-conta">
+            <div class="page-header"><h2>A minha conta</h2></div>
+            <div class="card">
+                <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px">Password</div>
+                <p>Vamos enviar um email para <strong id="pw-email-alvo"></strong> com um link para definires uma nova password.</p>
+                <button class="btn btn-p w100" data-onclick="enviarEmailMudarPassword" style="margin-top:12px">Enviar email</button>
+                <div id="pw-feedback" class="feedback hidden"></div>
+
+                <div id="conta-resumo-bloco" class="hidden" style="margin-top:22px;padding-top:14px;border-top:0.5px solid var(--border)">
+                  <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px">Notificações</div>
+                  <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer">
+                    <input type="checkbox" id="conta-resumo-semanal" data-onchange="alterarResumoSemanal" data-args='["$this"]' style="margin-top:2px">
+                    <span>Receber o resumo semanal por email (segunda-feira de manhã): pneus críticos e previsão de trocas.</span>
+                  </label>
+                  <div id="conta-feedback" class="feedback hidden"></div>
+                </div>
+              
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
     <div class="page hidden" id="page-fornecedores-registo">
       <div class="page-header">
         <h2>Fornecedores</h2>
@@ -990,7 +1015,6 @@
           <button class="btn-close" data-onclick="fecharPainelSubtipos"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button>
         </div>
         <div class="panel-body">
-          <p style="font-size:11px;color:var(--text3);margin-bottom:12px">Ex: XTRA LIFE, ENERGY, MULTIWAY, para detalhar o tipo de pneu no registo de montagem.</p>
           <div class="g3" style="gap:8px;margin-bottom:14px">
             <input type="text" id="novo-subtipo-nome" placeholder="ex: XTRA LIFE" data-maiusculas>
             <select id="novo-subtipo-posicao" data-fancy>
@@ -1026,7 +1050,6 @@
 
       <div class="card">
         <div class="ct">ROI por tipo de pneu</div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Histórico completo: só regista tipos com KMs de montagem, desmontagem e custo do pneu preenchidos.</p>
         <div class="table-wrap">
           <table>
             <thead><tr>
@@ -1040,18 +1063,18 @@
 
       <div class="ct">Comparação entre veículos — Direção</div>
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="an-dir-media-frota">—</div><div class="kpi-s">custo por km</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="an-dir-mais-eficiente">—</div><div class="kpi-s">menor custo/km</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="an-dir-menos-eficiente">—</div><div class="kpi-s">maior custo/km</div></div>
-        <div class="kpi"><div class="kpi-l">Veículos comparados</div><div class="kpi-v" id="an-dir-n-veiculos">—</div><div class="kpi-s">com dados suficientes</div></div>
+        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="an-dir-media-frota">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="an-dir-mais-eficiente">—</div></div>
+        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="an-dir-menos-eficiente">—</div></div>
+        <div class="kpi"><div class="kpi-l">Veículos comparados</div><div class="kpi-v" id="an-dir-n-veiculos">—</div></div>
       </div>
 
       <div class="ct">Comparação entre veículos — Tração</div>
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="an-tra-media-frota">—</div><div class="kpi-s">custo por km</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="an-tra-mais-eficiente">—</div><div class="kpi-s">menor custo/km</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="an-tra-menos-eficiente">—</div><div class="kpi-s">maior custo/km</div></div>
-        <div class="kpi"><div class="kpi-l">Veículos comparados</div><div class="kpi-v" id="an-tra-n-veiculos">—</div><div class="kpi-s">com dados suficientes</div></div>
+        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="an-tra-media-frota">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="an-tra-mais-eficiente">—</div></div>
+        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="an-tra-menos-eficiente">—</div></div>
+        <div class="kpi"><div class="kpi-l">Veículos comparados</div><div class="kpi-v" id="an-tra-n-veiculos">—</div></div>
       </div>
 
       <div class="card">
@@ -1087,11 +1110,11 @@
       </div>
 
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Faturas em aberto</div><div class="kpi-v blue" id="sk-faturas">—</div><div class="kpi-s">com stock disponível</div></div>
-        <div class="kpi green"><div class="kpi-l">Pneus em armazém</div><div class="kpi-v green" id="sk-pneus">—</div><div class="kpi-s">faturas + desmontados</div></div>
-        <div class="kpi amber"><div class="kpi-l">Valor em stock (€)</div><div class="kpi-v amber" id="sk-valor">—</div><div class="kpi-s">só faturas com preço</div></div>
-        <div class="kpi"><div class="kpi-l">Aguardam oficina</div><div class="kpi-v" id="sk-desmont">—</div><div class="kpi-s">Remix / Rechapar / Abrir Piso / Stock</div></div>
-        <div class="kpi"><div class="kpi-l">Envios por faturar</div><div class="kpi-v" id="sk-por-faturar">—</div><div class="kpi-s">enviados sem fatura associada</div></div>
+        <div class="kpi blue"><div class="kpi-l">Faturas em aberto</div><div class="kpi-v blue" id="sk-faturas">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Pneus em armazém</div><div class="kpi-v green" id="sk-pneus">—</div></div>
+        <div class="kpi amber"><div class="kpi-l">Valor em stock (€)</div><div class="kpi-v amber" id="sk-valor">—</div></div>
+        <div class="kpi"><div class="kpi-l">Aguardam oficina</div><div class="kpi-v" id="sk-desmont">—</div></div>
+        <div class="kpi"><div class="kpi-l">Envios por faturar</div><div class="kpi-v" id="sk-por-faturar">—</div></div>
       </div>
 
       <!-- FATURAS — antes de "Pneus desmontados" porque os cartões de
@@ -1101,14 +1124,15 @@
 
       <!-- PNEUS DESMONTADOS EM ARMAZÉM — por destino. Os de oficina podem
            ser selecionados para um envio ao fornecedor (js/oficina.js). -->
-      <div id="oficina-feedback" class="feedback hidden" style="margin:0 0 10px"></div>
-      <div id="oficina-barra" class="card hidden" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:10px;position:sticky;top:8px;z-index:5">
-        <span id="oficina-barra-n" style="font-size:12px;font-weight:500"></span>
-        <span style="display:flex;gap:6px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:34px;margin:4px 0 10px">
+        <div class="ct" style="margin:0">Aguardam oficina</div>
+        <div id="oficina-barra" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span id="oficina-barra-n" style="font-size:12px;font-weight:500"></span>
           <button class="btn btn-sm" data-onclick="limparSelOficina">Limpar</button>
           <button class="btn btn-p btn-sm" data-onclick="abrirEnvioOficina">Enviar ao fornecedor</button>
-        </span>
+        </div>
       </div>
+      <div id="oficina-feedback" class="feedback hidden" style="margin:0 0 10px"></div>
       <div class="g2" id="stock-destinos-container"></div>
 
       <!-- PRONTOS A MONTAR -->
@@ -1122,7 +1146,6 @@
       <!-- ENVIOS AO FORNECEDOR E FATURAS DE SERVIÇO (js/oficina.js) -->
       <div class="card" style="margin-bottom:14px">
         <div class="ct">Envios ao fornecedor (recauchutagem / Remix)</div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Cada envio junta os pneus que foram ao mesmo fornecedor. Quando a fatura chegar, associa-a ao envio: o valor é distribuído pelos pneus e atualizado nas montagens que já os usaram.</p>
         <div id="envios-oficina-container"><p class="empty-msg">A carregar...</p></div>
       </div>
 
@@ -1147,10 +1170,19 @@
           <div class="panel-info" id="fe-info"></div>
           <div class="frow"><label>Nº da fatura *</label><input type="text" id="fe-num" placeholder="ex: FT 2026/1234" data-maiusculas></div>
           <div class="frow"><label>Data da fatura</label><input type="date" id="fe-data"></div>
-          <div class="frow"><label>PDF da fatura (de "Faturas por email")</label><select id="fe-email"></select></div>
+          <div class="frow"><label>PDF da fatura</label>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button type="button" class="btn btn-sm btn-icon" data-onclick="escolherPdfFaturaEnvio" title="Anexar PDF"><svg viewBox="0 0 24 24"><use href="#icon-paperclip"/></svg></button>
+              <span id="fe-pdf-nome" style="font-size:12px;color:var(--text2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Nenhum ficheiro</span>
+            </div>
+            <input type="file" id="fe-pdf-input" accept="application/pdf" class="hidden" data-onchange="onPdfFaturaEnvioSelecionado" data-args='["$event"]'>
+          </div>
           <div style="font-size:12px;font-weight:500;color:var(--text2);margin:14px 0 8px;padding-bottom:6px;border-bottom:0.5px solid var(--border)">Preço por serviço</div>
           <div id="fe-precos"></div>
-          <div style="font-size:12px;font-weight:500;color:var(--text2);margin:10px 0 6px;padding-bottom:6px;border-bottom:0.5px solid var(--border)">Valor por pneu</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px;padding-bottom:6px;border-bottom:0.5px solid var(--border)">
+            <span style="font-size:12px;font-weight:500;color:var(--text2)">Valor por pneu</span>
+            <button type="button" class="btn-link" data-onclick="aplicarPrecosServicoFatura">Aplicar preços</button>
+          </div>
           <div class="table-wrap"><table><tbody id="fe-tbody"></tbody></table></div>
           <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:10px"><span>Total</span><strong id="fe-total">—</strong></div>
           <button class="btn btn-p w100" data-onclick="guardarFaturaEnvio" style="margin-top:12px"><svg viewBox="0 0 24 24"><use href="#icon-check"/></svg> Guardar fatura</button>
@@ -1196,7 +1228,6 @@
       </div>
       <div class="card">
         <div class="ct">Ligação ao sistema de telemetria/GPS</div>
-        <p style="font-size:11px;color:var(--text2);margin-bottom:12px">Preenche automaticamente o "KM actual" dos veículos (usado como referência em Por veículo e nos alertas). Não substitui os KMs manuais dos registos de pneus.</p>
         <div id="telemetria-status"><p class="empty-msg">A carregar...</p></div>
         <div id="telemetria-feedback" class="feedback hidden"></div>
       </div>
@@ -1212,7 +1243,6 @@
       </div>
       <div class="card">
         <div class="ct">Ligação à caixa de email</div>
-        <p style="font-size:11px;color:var(--text2);margin-bottom:12px">Liga a caixa de email da empresa para apanhar automaticamente as facturas de fornecedores de pneus que lá chegam — a lista fica disponível no botão "Faturas", em Início.</p>
         <div id="email-forn-status"><p class="empty-msg">A carregar...</p></div>
         <div id="email-forn-feedback" class="feedback hidden"></div>
       </div>
@@ -1227,7 +1257,6 @@
       </div>
       <div class="card">
         <div class="ct">Convidar utilizador</div>
-        <p style="font-size:11px;color:var(--text2);margin-bottom:12px">A pessoa recebe um email com um link para definir a password e entrar na app.</p>
         <div class="frow"><label>Email</label><input type="email" id="ut-email" placeholder="email@empresa.pt"></div>
         <div class="frow"><label>Empresa</label>
           <select id="ut-empresa" data-onchange="onUtEmpresaChange"></select>
@@ -1446,7 +1475,7 @@
         </div>
         <div class="card" id="frota-info-reboque"></div>
         <div class="krow">
-          <div class="kpi green"><div class="kpi-l">Pneus activos</div><div class="kpi-v green" id="rfk1">—</div><div class="kpi-s">montados agora</div></div>
+          <div class="kpi green"><div class="kpi-l">Pneus activos</div><div class="kpi-v green" id="rfk1">—</div></div>
           <div class="kpi kpi-highlight">
             <div class="kpi-l">€ por mês</div>
             <div style="display:flex;flex-direction:column;gap:2px;margin-top:2px">
@@ -1464,8 +1493,8 @@
               </div>
             </div>
           </div>
-          <div class="kpi amber"><div class="kpi-l">Custo activo (€)</div><div class="kpi-v amber" id="rfk3">—</div><div class="kpi-s">pneus montados agora</div></div>
-          <div class="kpi"><div class="kpi-l">Custo histórico (€)</div><div class="kpi-v" id="rfk4">—</div><div class="kpi-s">activos + substituídos</div></div>
+          <div class="kpi amber"><div class="kpi-l">Custo activo (€)</div><div class="kpi-v amber" id="rfk3">—</div></div>
+          <div class="kpi"><div class="kpi-l">Custo histórico (€)</div><div class="kpi-v" id="rfk4">—</div></div>
           <div class="kpi" id="rfk5-card" data-onclick="irParaMaisUrgenteReboque"><div class="kpi-l"><span class="live-dot" id="rfk5-dot"></span>Mais urgente</div><div class="kpi-v" id="rfk5">—</div><div class="kpi-s" id="rfk5-sub">duração mais perto do limite</div></div>
         </div>
         <div class="card hidden" id="rfrota-lugares-card">
@@ -1524,7 +1553,6 @@
           <div class="frow"><label>Tipo</label><select id="re-tipo" data-fancy><option>Novo</option><option>Remix</option><option>Rechapado</option><option>Piso Aberto</option></select></div>
           <div class="frow"><label>Custo pneu (€)</label><input type="number" id="re-custo" min="0" step="0.01"></div>
           <div class="frow"><label>Custo mão de obra (€)</label><input type="number" id="re-mo" min="0" step="0.01"></div>
-          <p style="font-size:11px;color:var(--text3);margin:4px 0 0">Para registar a saída do pneu, usa o botão "Desmontar" — este formulário já não altera esses campos.</p>
           <button class="btn btn-p w100" data-onclick="guardarEdicaoReboque" style="margin-top:12px"><svg viewBox="0 0 24 24"><use href="#icon-save"/></svg>Guardar alterações</button>
           <div id="re-feedback" class="feedback hidden"></div>
         </div>
@@ -1586,7 +1614,6 @@
 
       <div class="card">
         <div class="ct">ROI por tipo de pneu</div>
-        <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Histórico completo: só regista tipos com meses de duração e custo do pneu preenchidos.</p>
         <div class="table-wrap">
           <table>
             <thead><tr>
@@ -1600,26 +1627,26 @@
 
       <div class="ct">Comparação entre reboques — Eixo 1</div>
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e1-media-frota">—</div><div class="kpi-s">custo por mês</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e1-mais-eficiente">—</div><div class="kpi-s">menor custo/mês</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e1-menos-eficiente">—</div><div class="kpi-s">maior custo/mês</div></div>
-        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e1-n-veiculos">—</div><div class="kpi-s">com dados suficientes</div></div>
+        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e1-media-frota">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e1-mais-eficiente">—</div></div>
+        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e1-menos-eficiente">—</div></div>
+        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e1-n-veiculos">—</div></div>
       </div>
 
       <div class="ct">Comparação entre reboques — Eixo 2</div>
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e2-media-frota">—</div><div class="kpi-s">custo por mês</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e2-mais-eficiente">—</div><div class="kpi-s">menor custo/mês</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e2-menos-eficiente">—</div><div class="kpi-s">maior custo/mês</div></div>
-        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e2-n-veiculos">—</div><div class="kpi-s">com dados suficientes</div></div>
+        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e2-media-frota">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e2-mais-eficiente">—</div></div>
+        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e2-menos-eficiente">—</div></div>
+        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e2-n-veiculos">—</div></div>
       </div>
 
       <div class="ct">Comparação entre reboques — Eixo 3</div>
       <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e3-media-frota">—</div><div class="kpi-s">custo por mês</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e3-mais-eficiente">—</div><div class="kpi-s">menor custo/mês</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e3-menos-eficiente">—</div><div class="kpi-s">maior custo/mês</div></div>
-        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e3-n-veiculos">—</div><div class="kpi-s">com dados suficientes</div></div>
+        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e3-media-frota">—</div></div>
+        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e3-mais-eficiente">—</div></div>
+        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e3-menos-eficiente">—</div></div>
+        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e3-n-veiculos">—</div></div>
       </div>
 
       <div class="card">
@@ -1637,6 +1664,14 @@
     </div>
 
   </main>
+  <!-- Fundo dos painéis laterais/centrais: cobre o resto da app (menu
+       incluído) e fecha o painel aberto ao ser clicado — ver nav.js. -->
+  <div id="scrim-paineis" data-onclick="fecharPainelTopo" aria-hidden="true"></div>
+  <!-- Janela central dos Registos — recebe a página do registo escolhido -->
+  <div class="panel panel-center panel-registo" id="modal-registo">
+    <div class="panel-head"><span id="modal-registo-titulo"></span><button class="btn-close" data-onclick="fecharRegisto"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button></div>
+    <div class="panel-body" id="modal-registo-body"></div>
+  </div>
 </div>
 
 <!-- OVERLAY escurecido por baixo do painel -->
@@ -1649,7 +1684,6 @@
     <button class="btn-close" data-onclick="fecharSelStock"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button>
   </div>
   <div style="padding:14px 16px;flex:1">
-    <p style="font-size:12px;color:var(--text2);margin-bottom:12px">Selecione o pneu. O custo, marca e fornecedor preenchem-se automaticamente no formulário.</p>
     <div id="stock-sel-lista"></div>
   </div>
 </div>

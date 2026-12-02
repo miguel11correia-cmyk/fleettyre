@@ -240,7 +240,6 @@ function renderInicioVista() {
 // Taxa de desgaste por posição (Direção vs. Tração) — camiões.
 function renderInicioAnalisePosicao(pneusData) {
   document.getElementById('inicio-pos-titulo').textContent = 'Taxa de desgaste por posição (mm/1000km)';
-  document.getElementById('inicio-pos-sub').textContent    = 'Direção vs. Tração: só com registos históricos completos (montagem, desmontagem e rasto final).';
   document.getElementById('inicio-pos-detalhe-titulo').textContent = 'Detalhe por posição';
   document.getElementById('inicio-pos-thead').innerHTML =
     '<tr><th>Posição</th><th style="text-align:right">Taxa média (mm/1000km)</th><th style="text-align:right">KMs médios efetuados</th><th style="text-align:center">Nº registos</th></tr>';
@@ -284,7 +283,6 @@ function renderInicioAnalisePosicao(pneusData) {
 // Duração média por eixo — reboques.
 function renderInicioAnaliseEixo(reboquesData) {
   document.getElementById('inicio-pos-titulo').textContent = 'Duração média por eixo (meses)';
-  document.getElementById('inicio-pos-sub').textContent    = 'Só com desmontagens já registadas.';
   document.getElementById('inicio-pos-detalhe-titulo').textContent = 'Detalhe por eixo';
   document.getElementById('inicio-pos-thead').innerHTML =
     '<tr><th>Eixo</th><th style="text-align:right">Duração média (meses)</th><th style="text-align:center">Nº registos</th></tr>';

@@ -274,18 +274,19 @@ function renderEnviosOficina() {
   if (kpi) kpi.textContent = resumos.filter(x => x.r.porFaturar).length;
 
   if (resumos.length === 0) {
-    el.innerHTML = '<p class="empty-msg">Ainda não há envios. Seleciona pneus em Remix, Rechapar ou Abrir Piso e carrega em "Enviar ao fornecedor".</p>';
+    el.innerHTML = '<p class="empty-msg">Ainda não há envios.</p>';
     return;
   }
   el.innerHTML = '<div class="table-wrap"><table>'
-    + '<thead><tr><th>Envio</th><th>Fornecedor</th><th>Guia</th><th>Pneus</th><th>Fatura</th><th></th></tr></thead><tbody>'
+    + '<thead><tr><th>Envio</th><th>Fornecedor</th><th>Guia</th><th style="text-align:center">Pneus</th><th>Estado</th><th>Fatura</th><th></th></tr></thead><tbody>'
     + resumos.map(({ envio: e, r }) => {
+        const pl = (n, s) => n + ' ' + s + (n === 1 ? '' : 's');
         const estados = [
-          r.fornecedor ? r.fornecedor + ' no fornecedor' : '',
-          r.pronto ? r.pronto + ' pronto' + (r.pronto === 1 ? '' : 's') : '',
-          r.montado ? r.montado + ' montado' + (r.montado === 1 ? '' : 's') : '',
-          r.recusado ? r.recusado + ' recusado' + (r.recusado === 1 ? '' : 's') : '',
-        ].filter(Boolean).join(' · ');
+          r.fornecedor ? '<span class="badge b-warn">' + r.fornecedor + ' no fornecedor</span>' : '',
+          r.pronto ? '<span class="badge b-ok">' + pl(r.pronto, 'pronto') + '</span>' : '',
+          r.montado ? '<span class="badge" style="background:var(--bg);color:var(--text2)">' + pl(r.montado, 'montado') + '</span>' : '',
+          r.recusado ? '<span class="badge b-alert">' + pl(r.recusado, 'recusado') + '</span>' : '',
+        ].filter(Boolean).join('');
         const fatura = e.fatura_num
           ? '<span style="font-size:11px">' + escapeHtml(e.fatura_num) + (e.fatura_total != null ? ' · <strong>' + fmtEur(e.fatura_total) + '</strong>' : '') + '</span>'
             + (e.fatura_pdf_path ? ' <button class="btn btn-sm" data-onclick="verPdf" ' + argsAttr(e.fatura_pdf_path) + ' style="height:22px;padding:0 6px;font-size:10px">PDF</button>' : '')
@@ -294,7 +295,8 @@ function renderEnviosOficina() {
           + '<td>' + fmtDataCurta(e.data_envio) + '</td>'
           + '<td><strong>' + escapeHtml(e.fornecedor) + '</strong></td>'
           + '<td>' + (escapeHtml(e.guia) || '—') + '</td>'
-          + '<td><strong>' + r.total + '</strong> <span style="color:var(--text3);font-size:11px">' + estados + '</span></td>'
+          + '<td style="text-align:center"><strong>' + r.total + '</strong></td>'
+          + '<td><div style="display:flex;gap:4px;flex-wrap:wrap">' + estados + '</div></td>'
           + '<td>' + fatura + '</td>'
           + '<td style="text-align:right"><button class="btn btn-sm" data-onclick="abrirFaturaEnvio" ' + argsAttr(e.id) + '>' + (e.fatura_num ? 'Editar fatura' : 'Associar fatura') + '</button></td>'
           + '</tr>';
@@ -315,19 +317,12 @@ async function abrirFaturaEnvio(envioId) {
   document.getElementById('fe-num').value = envio.fatura_num || '';
   document.getElementById('fe-data').value = envio.fatura_data || hojeISO();
 
-  // Emails de fornecedores por processar — para ligar o PDF da fatura.
-  const sel = document.getElementById('fe-email');
-  sel.innerHTML = '<option value="">— nenhum —</option>';
-  const { data: emails } = await sb.from('emails_fornecedores_pendentes')
-    .select('id, data_recebido, remetente, assunto, pdf_path').eq('estado', 'pendente').eq('empresa_id', currentEmpresaId)
-    .order('data_recebido', { ascending: false }).limit(50);
-  (emails || []).filter(m => m.pdf_path).forEach(m => {
-    const o = document.createElement('option');
-    o.value = m.id;
-    o.dataset.pdf = m.pdf_path;
-    o.textContent = (m.data_recebido ? new Date(m.data_recebido).toLocaleDateString('pt-PT') + ' · ' : '') + (m.remetente || '') + ' · ' + (m.assunto || '');
-    sel.appendChild(o);
-  });
+  // PDF: mostra o que já está anexado; um ficheiro novo só é enviado ao guardar.
+  faturaEnvioAberta.ficheiro = null;
+  document.getElementById('fe-pdf-input').value = '';
+  document.getElementById('fe-pdf-nome').innerHTML = envio.fatura_pdf_path
+    ? 'PDF anexado · <a href="#" data-onclick="verPdf" ' + argsAttr(envio.fatura_pdf_path) + ' data-prevent>ver</a>'
+    : 'Nenhum ficheiro';
 
   // Preço por serviço (um campo por destino presente no envio).
   const destinos = [...new Set(pneus.filter(p => !p.recusado).map(p => p.destino))];
@@ -335,18 +330,61 @@ async function abrirFaturaEnvio(envioId) {
     const n = pneus.filter(p => p.destino === d && !p.recusado).length;
     return '<div class="frow" style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
       + '<label style="flex:1;margin:0">' + escapeHtml(d) + ' <span style="color:var(--text3)">(' + n + (n === 1 ? ' pneu' : ' pneus') + ')</span></label>'
-      + '<input type="number" class="fe-preco-servico" data-destino="' + escapeHtml(d) + '" placeholder="€ por pneu" min="0" step="0.01" style="width:110px">'
+      + '<input type="number" class="fe-preco-servico" data-destino="' + escapeHtml(d) + '" placeholder="€/pneu" min="0" step="0.01" style="width:84px;height:30px">'
       + '</div>';
-  }).join('') + (destinos.length ? '<button class="btn btn-sm" data-onclick="aplicarPrecosServicoFatura" style="margin-bottom:10px">Aplicar aos pneus</button>' : '');
+  }).join('');
 
-  document.getElementById('fe-tbody').innerHTML = pneus.map((p, i) => '<tr>'
-    + '<td><strong>' + escapeHtml(p.matricula) + '</strong><br><span style="color:var(--text3);font-size:10px">' + (escapeHtml(p.posicao) || '—') + (p.mat_pneu ? ' · ' + escapeHtml(p.mat_pneu) : '') + '</span></td>'
-    + '<td style="font-size:11px">' + (escapeHtml(p.marca) || '—') + ' ' + escapeHtml(p.medida) + '<br><span style="color:var(--text3)">' + escapeHtml(p.destino) + (p.recusado ? ' · recusado' : '') + '</span></td>'
-    + '<td style="text-align:right"><input type="number" class="fe-valor" data-i="' + i + '" data-oninput="recalcularTotalFaturaEnvio" min="0" step="0.01" style="width:90px" value="' + (p.custo_pronto != null ? p.custo_pronto : (p.recusado ? 0 : '')) + '"></td>'
-    + '</tr>').join('');
+  pneus.forEach(p => { p._recusar = !!p.recusado; });
+  document.getElementById('fe-tbody').innerHTML = ''; // não reaproveitar valores de outro envio
+  renderLinhasFaturaEnvio();
   recalcularTotalFaturaEnvio();
   document.getElementById('fe-feedback').classList.add('hidden');
   document.getElementById('painel-fatura-envio').classList.add('open');
+}
+
+// Uma linha por pneu: valor (campo pequeno) e o lixo para carcaças que o
+// fornecedor não aproveitou (recusadas → abate). Um pneu já montado
+// noutro veículo não pode ser recusado.
+function renderLinhasFaturaEnvio() {
+  const { pneus } = faturaEnvioAberta;
+  const valoresAtuais = document.querySelectorAll('.fe-valor').length ? valoresFaturaEnvio() : null;
+  document.getElementById('fe-tbody').innerHTML = pneus.map((p, i) => {
+    const valor = valoresAtuais ? valoresAtuais[i] : (p.custo_pronto != null ? p.custo_pronto : (p.recusado ? 0 : null));
+    return '<tr style="' + (p._recusar ? 'opacity:.5' : '') + '">'
+      + '<td><strong>' + escapeHtml(p.matricula) + '</strong><br><span style="color:var(--text3);font-size:10px">' + (escapeHtml(p.posicao) || '—') + (p.mat_pneu ? ' · ' + escapeHtml(p.mat_pneu) : '') + '</span></td>'
+      + '<td style="font-size:11px">' + (escapeHtml(p.marca) || '—') + ' ' + escapeHtml(p.medida) + '<br><span style="color:var(--text3)">' + escapeHtml(p.destino) + (p._recusar ? ' · carcaça recusada' : '') + '</span></td>'
+      + '<td style="text-align:right;white-space:nowrap">'
+      + '<input type="number" class="fe-valor" data-i="' + i + '" data-oninput="recalcularTotalFaturaEnvio" min="0" step="0.01" placeholder="€" style="width:72px;height:30px" value="' + (valor != null ? valor : '') + '">'
+      + (p.remontado ? '' : ' <button type="button" class="btn btn-sm btn-icon' + (p._recusar ? ' btn-danger' : '') + '" data-onclick="toggleRecusadoFaturaEnvio" ' + argsAttr(i) + ' title="' + (p._recusar ? 'Anular recusa' : 'Carcaça não aproveitada (abate)') + '" style="width:30px;height:30px;vertical-align:middle"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>')
+      + '</td></tr>';
+  }).join('');
+  recalcularTotalFaturaEnvio();
+}
+
+function toggleRecusadoFaturaEnvio(i) {
+  if (!faturaEnvioAberta) return;
+  const p = faturaEnvioAberta.pneus[i];
+  p._recusar = !p._recusar;
+  // Carcaça recusada: por omissão não se paga o serviço (editável, se o
+  // fornecedor cobrar a inspecção).
+  if (p._recusar) {
+    const inp = document.querySelector('.fe-valor[data-i="' + i + '"]');
+    if (inp) inp.value = 0;
+  }
+  renderLinhasFaturaEnvio();
+}
+
+function escolherPdfFaturaEnvio() {
+  document.getElementById('fe-pdf-input').click();
+}
+
+function onPdfFaturaEnvioSelecionado(event) {
+  const file = event.target.files[0];
+  if (!file || !faturaEnvioAberta) return;
+  if (file.type !== 'application/pdf') { showFeedback('fe-feedback', 'Só são aceites ficheiros PDF.', true); return; }
+  if (file.size > 10 * 1024 * 1024) { showFeedback('fe-feedback', 'Ficheiro demasiado grande (máx. 10MB).', true); return; }
+  faturaEnvioAberta.ficheiro = file;
+  document.getElementById('fe-pdf-nome').textContent = file.name;
 }
 
 function fecharFaturaEnvio() {
@@ -361,7 +399,7 @@ function aplicarPrecosServicoFatura() {
     const v = parseFloat(inp.value);
     if (Number.isFinite(v)) precos[inp.dataset.destino] = v;
   });
-  const valores = distribuirPrecosServico(faturaEnvioAberta.pneus, precos);
+  const valores = distribuirPrecosServico(faturaEnvioAberta.pneus.map(p => ({ ...p, recusado: p._recusar })), precos);
   document.querySelectorAll('.fe-valor').forEach(inp => {
     const v = valores[Number(inp.dataset.i)];
     if (v != null) inp.value = v;
@@ -391,12 +429,26 @@ async function guardarFaturaEnvio() {
   const dataF = document.getElementById('fe-data').value;
   if (!num) { showFeedback('fe-feedback', 'Indica o nº da fatura.', true); return; }
   const valores = valoresFaturaEnvio();
-  const emailSel = document.getElementById('fe-email');
-  const opt = emailSel.selectedOptions[0];
-  const emailId = emailSel.value ? Number(emailSel.value) : null;
 
   loading(true);
   let erros = 0, propagados = 0;
+
+  // PDF novo: envia para o Storage (mesmo bucket dos outros PDFs da app).
+  let novoPdf = null;
+  if (faturaEnvioAberta.ficheiro) {
+    const f = faturaEnvioAberta.ficheiro;
+    const caminho = currentEmpresaId + '/envio-' + envio.id + '-' + Date.now() + '-' + f.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const { error: errUp } = await sb.storage.from('faturas-pdf').upload(caminho, new Uint8Array(await f.arrayBuffer()), { contentType: 'application/pdf' });
+    if (errUp) { loading(false); showFeedback('fe-feedback', 'Erro ao enviar o PDF: ' + errUp.message, true); return; }
+    novoPdf = caminho;
+  }
+
+  // Carcaças marcadas/desmarcadas como recusadas.
+  for (const p of pneus) {
+    if (!!p._recusar === !!p.recusado) continue;
+    const { error } = await sb.from(p._tabela).update({ recusado: !!p._recusar }).eq('id', p.id).eq('empresa_id', currentEmpresaId);
+    if (error) erros++;
+  }
   for (let i = 0; i < pneus.length; i++) {
     const p = pneus[i];
     const novo = valores[i];
@@ -423,12 +475,10 @@ async function guardarFaturaEnvio() {
 
   const total = valores.reduce((s, v) => s + (v || 0), 0);
   const upd = { fatura_num: num, fatura_data: /^\d{4}-\d{2}-\d{2}$/.test(dataF) ? dataF : null, fatura_total: Math.round(total * 100) / 100 };
-  if (emailId && opt && opt.dataset.pdf) upd.fatura_pdf_path = opt.dataset.pdf;
+  if (novoPdf) upd.fatura_pdf_path = novoPdf;
   const { error: eEnv } = await sb.from('envios_oficina').update(upd).eq('id', envio.id).eq('empresa_id', currentEmpresaId);
   if (eEnv) erros++;
-  if (emailId && !eEnv) {
-    await sb.from('emails_fornecedores_pendentes').update({ estado: 'arquivado' }).eq('id', emailId).eq('empresa_id', currentEmpresaId);
-  }
+  else if (novoPdf && envio.fatura_pdf_path) sb.storage.from('faturas-pdf').remove([envio.fatura_pdf_path]).catch(() => {});
   loading(false);
 
   if (erros) { showFeedback('fe-feedback', 'Guardado com ' + erros + ' erro(s). Tenta novamente.', true); return; }
