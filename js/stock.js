@@ -11,6 +11,11 @@ let stockDesmontadosReb  = [];
 // Destinos que implicam trabalho de oficina antes de estarem prontos a montar.
 // 'Stock' está sempre pronto por definição (não precisa de confirmação).
 const DESTINOS_OFICINA = ['Abrir Piso', 'Remix', 'Rechapar'];
+// Destinos sempre feitos por um fornecedor externo: só saem por um envio
+// (js/oficina.js) — sem "Pronto" direto, para a fatura do serviço nunca
+// ficar por associar. O Abrir Piso pode ser feito na própria oficina
+// (Pronto direto) ou fora (envio), conforme a empresa.
+const DESTINOS_SO_POR_ENVIO = ['Remix', 'Rechapar'];
 
 // ── CARREGAR STOCK ────────────────────────────────────────────────
 // Página partilhada entre veículos e reboques (um fornecedor ou uma
@@ -228,13 +233,19 @@ function linhaPendenteStock(r, optsForn, selecionavel) {
     + '<div style="font-size:12px;white-space:nowrap">' + chk + '<strong>' + escapeHtml(r.matricula) + '</strong> <span style="color:var(--text3)">· ' + (escapeHtml(r.posicao) || '—') + '</span></div>'
     + '<div style="font-size:11px;color:var(--text2);text-align:right">' + (escapeHtml(r.marca) || '—') + ' ' + escapeHtml(r.medida) + (r.mat_pneu ? ' · ' + escapeHtml(r.mat_pneu) : '') + (r.rasto_final != null ? ' · ' + escStr : '') + (r.mes_desmont ? ' · ' + r.mes_desmont : '') + '</div>'
     + '</div>'
-    + '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">'
+    + (DESTINOS_SO_POR_ENVIO.includes(r.destino)
+      ? '<div style="display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:11px;color:var(--text3)">'
+        + '<span>A aguardar envio — seleciona e carrega em "Enviar ao fornecedor".</span>'
+        + pdfAnexoBtnHtml(r._tabela, r.id, r.pdf_path, 'loadStock', 'width:24px;height:24px')
+        + '</div></div>'
+      : '')
+    + (DESTINOS_SO_POR_ENVIO.includes(r.destino) ? '' : '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">'
     + '<select id="forn-pronto-' + r.id + '" style="height:24px;font-size:10px;padding:0 2px;border:0.5px solid var(--border2);border-radius:4px;flex:1;min-width:90px">' + optsForn + '</select>'
     + '<input type="number" id="custo-pronto-' + r.id + '" placeholder="€ serviço" min="0" step="0.01" style="width:76px;height:24px;font-size:10px;padding:0 4px;border:0.5px solid var(--border2);border-radius:4px">'
     + '<button class="btn btn-p" data-onclick="marcarProntoDesmontado" ' + argsAttr(r.id, r._tabela, true) + ' style="height:24px;padding:0 8px;font-size:10px;flex-shrink:0"><svg viewBox="0 0 24 24" style="width:11px;height:11px"><use href="#icon-check"/></svg> Pronto</button>'
     + pdfAnexoBtnHtml(r._tabela, r.id, r.pdf_path, 'loadStock', 'width:24px;height:24px')
     + '</div>'
-    + '</div>';
+    + '</div>');
 }
 
 // O "destino" (processo de oficina) e o "tipo" (estado do pneu) usam
