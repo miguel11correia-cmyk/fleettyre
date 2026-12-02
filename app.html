@@ -840,8 +840,13 @@
            (ver js/orcamento.js). -->
       <div class="card" id="card-orcamento">
         <div class="ct" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <span>Previsão de orçamento · próximos 12 meses</span>
-          <span class="no-print" style="display:flex;gap:6px">
+          <span>Previsão de orçamento · próximos 12 meses<span class="so-print" id="orc-print-vista" style="font-weight:400"></span></span>
+          <span class="no-print" style="display:flex;gap:6px;align-items:center">
+            <select id="orcamento-vista" data-fancy data-onchange="escolherVistaOrcamento" data-args='["$value"]' style="height:26px;font-size:11px;padding:0 24px 0 8px;max-width:150px">
+              <option value="unificada">Unificada</option>
+              <option value="camioes">Camiões</option>
+              <option value="reboques">Reboques</option>
+            </select>
             <button class="btn btn-sm" data-onclick="exportarPrevisaoOrcamento"><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> Excel</button>
             <button class="btn btn-sm" data-onclick="imprimirSecao" data-args='["card-orcamento"]'><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> PDF</button>
           </span>

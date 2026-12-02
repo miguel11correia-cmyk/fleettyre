@@ -1553,6 +1553,7 @@ tbody tr:hover td { background: var(--bg); }
   body.imprimindo .print-alvo .no-print { display: none !important; }
   .print-cabecalho { display: block; font-size: 10px; color: #666; margin-bottom: 8px; }
   .so-print { display: block; }
+  #orc-print-vista { display: inline; }
   .table-wrap { overflow: visible !important; }
 }
 

@@ -80,3 +80,28 @@ test('gerarCSV — formato para o Excel em português (; e vírgula decimal, asp
   const csv = ctx.gerarCSV(['Nome', 'Valor'], [['A; B', 12.5], ['Diz "olá"', 3], [null, undefined]]);
   assert.equal(csv, 'Nome;Valor\r\n"A; B";12,5\r\n"Diz ""olá""";3\r\n;');
 });
+
+test('previsaoParaVista — camiões/reboques recalculam os totais só com essa frota; unificada fica igual', () => {
+  const ctx = carregar();
+  const hoje = ctx.mesAtual();
+  const atras = n => ctx.somarMeses(hoje, -n);
+  const pneus = [
+    { id: 1, matricula: 'AA', posicao: 'Tração Esq', marca: 'MICHELIN', medida: '315/80 R22.5', tipo: 'Novo', mes_mont: atras(20), kms_mont: 50000, custo_pneu: 500 },
+  ];
+  const reboques = [
+    { id: 10, matricula: 'R1', eixo: 1, posicao: 'Eixo 1 Esq', marca: 'HANKOOK', medida: '385/65 R22.5', tipo: 'Novo', mes_mont: atras(10), mes_desmont: null, custo_pneu: 400 },
+  ];
+  const p = ctx.calcularPrevisaoOrcamento(pneus, reboques, { AA: 250000 }, hoje);
+
+  assert.equal(ctx.previsaoParaVista(p, 'unificada'), p);
+  const cam = ctx.previsaoParaVista(p, 'camioes');
+  const reb = ctx.previsaoParaVista(p, 'reboques');
+  assert.equal(cam.itens.length, 1);
+  assert.equal(cam.itens[0].origem, 'camiao');
+  assert.equal(Math.round(cam.ate12.valor), 500);
+  assert.equal(reb.itens[0].origem, 'reboque');
+  assert.equal(Math.round(reb.ate12.valor), 400);
+  assert.equal(cam.ate12.n + reb.ate12.n, p.ate12.n, 'as duas vistas somam a unificada');
+  assert.equal(reb.meses[4].nReboque, 1);
+  assert.equal(cam.meses[4].n, 0);
+});
