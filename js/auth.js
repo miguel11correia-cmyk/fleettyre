@@ -143,6 +143,32 @@ function abrirPainelPassword() {
   document.getElementById('pw-email-alvo').textContent = currentUser.email;
   document.getElementById('pw-feedback').classList.add('hidden');
   document.getElementById('painel-password').classList.add('open');
+  carregarPreferenciaResumo();
+}
+
+// Preferência do resumo semanal por email (membros.resumo_semanal —
+// migração 035). Se a coluna ainda não existir, ou o utilizador não
+// tiver ficha de membro (ex.: admin global), a opção fica escondida.
+async function carregarPreferenciaResumo() {
+  const bloco = document.getElementById('conta-resumo-bloco');
+  const { data, error } = await sb.from('membros').select('resumo_semanal').eq('user_id', currentUser.id).maybeSingle();
+  if (error || !data || typeof data.resumo_semanal !== 'boolean') {
+    bloco.classList.add('hidden');
+    return;
+  }
+  document.getElementById('conta-resumo-semanal').checked = data.resumo_semanal;
+  bloco.classList.remove('hidden');
+}
+
+async function alterarResumoSemanal(el) {
+  const ativo = el.checked;
+  const { error } = await sb.rpc('definir_resumo_semanal', { ativo });
+  if (error) {
+    el.checked = !ativo;
+    showFeedback('conta-feedback', 'Não foi possível guardar: ' + error.message, true);
+    return;
+  }
+  showFeedback('conta-feedback', ativo ? 'Vais receber o resumo todas as segundas-feiras.' : 'Resumo semanal desligado.', false);
 }
 
 function fecharPainelPassword() {
