@@ -19,6 +19,7 @@ App web multi-empresa de gestão de pneus para frotas pesadas. Detalhes completo
 - **Migrações e Edge Functions não têm deploy automático.** Uma Edge Function que dependa de uma migração nova (índice, coluna) parte se a migração não for corrida. No PR e na resposta ao utilizador, diz sempre explicitamente: que migrações correr no SQL Editor, que funções publicar e **por que ordem**. Cada migração nova leva no topo as instruções de deploy (ver as existentes).
 - Multi-tenancy: todas as queries filtram por `empresa_id` (além da RLS). As Edge Functions derivam a empresa do JWT, nunca de um parâmetro do pedido.
 - Texto de utilizador inserido em HTML passa sempre por `escapeHtml()`.
+- **Cálculo de desgaste/alertas/previsão existe em dois sítios**: frontend (`js/utils.js`, `js/alertas.js`, `js/reboques/alertas_r.js`, `js/orcamento.js`) e servidor (`supabase/functions/_shared/previsao-calculo.mjs`, usado pelo resumo semanal). Mudar um obriga a mudar o outro; `tests/previsao-paridade.test.js` falha se divergirem.
 
 ## Testes
 - `npm test` (node --test, sem dependências). Corre no CI em cada PR.

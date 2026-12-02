@@ -168,3 +168,21 @@ test('escolherTipoAlocacao — trocar de Camiões para Reboques limpa a pesquisa
   ctx.escolherTipoAlocacao('reboques');
   assert.equal(dom.obter('alo-resultados').innerHTML, '', 'cancelarAlocacao esvazia os resultados ao trocar de tipo');
 });
+
+test('agregarDesempenhoMarcas — "vs média" compara com a média de todos os registos da vista', () => {
+  const ctx = loadAppScripts(['js/utils.js', 'js/compras.js']);
+  const dados = [
+    // MICHELIN: 500€ / 100 000 km = 5 €/1000km
+    { marca: 'MICHELIN', tipo: 'Novo', custo_pneu: 500, kms_mont: 0, kms_desmont: 100000 },
+    // HANKOOK: 300€ / 100 000 km = 3 €/1000km
+    { marca: 'HANKOOK', tipo: 'Remix', custo_pneu: 300, kms_mont: 0, kms_desmont: 100000 },
+  ];
+  const { linhas, mediaFrota } = ctx.agregarDesempenhoMarcas(dados, 'km');
+  assert.equal(mediaFrota, 4);
+  assert.equal(linhas[0].marca, 'HANKOOK', 'mais eficiente primeiro');
+  assert.equal(linhas[0].vsMedia, -25);
+  assert.equal(linhas[1].vsMedia, 25);
+
+  const porTipo = ctx.eficienciaPorTipo(dados, 'km');
+  assert.equal(JSON.stringify(porTipo.map(t => t.tipo)), JSON.stringify(['Remix', 'Novo']));
+});

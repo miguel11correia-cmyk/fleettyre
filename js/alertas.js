@@ -136,6 +136,18 @@ const ALERTAS_NIVEL_INFO = {
 
 let alertasFiltro = 'critico';
 let alertasPorVeiculo = [];
+let alertasEstimativas = [];
+
+// Exporta para Excel todos os pneus activos com o rasto estimado,
+// do mais gasto para o menos gasto (a mesma ordem da tabela completa).
+function exportarAlertas() {
+  exportarCSV('alertas-camioes-' + mesAtual() + '.csv',
+    ['Matrícula', 'Posição', 'Marca', 'Medida', 'Tipo', 'Montado em', 'KMs efectuados', 'KMs via telemetria', 'Rasto estimado (mm)', 'Nível', 'Taxa (mm/1000km)'],
+    alertasEstimativas.map(r => [
+      r.matricula, r.posicao || '', r.marca || '', r.medida || '', r.tipo || '', r.mes_mont || '',
+      r.kmsFeitos, r.kmReal ? 'sim' : 'não', r.escEstimada, ALERTAS_NIVEL_INFO[r.nivel].label, Math.round(r.taxa * 1000) / 1000,
+    ]));
+}
 
 // Estimativa de rasto actual de cada pneu activo, pela mesma cascata
 // usada em toda a app (ver taxaEstimada/kmsReaisOuEstimados). Extraído de
@@ -183,6 +195,7 @@ async function loadAlertas() {
   (veiculosData || []).forEach(v => { if (v.km_atual != null) kmAtualPorMat[v.matricula] = v.km_atual; });
 
   const estimativas = calcularEstimativasDesgaste(data, kmAtualPorMat);
+  alertasEstimativas = estimativas;
 
   const criticos = estimativas.filter(r => r.nivel === 'critico');
   const medios   = estimativas.filter(r => r.nivel === 'medio');

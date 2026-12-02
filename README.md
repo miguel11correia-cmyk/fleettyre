@@ -325,6 +325,18 @@ Reduzido de propósito (chegou a ter 8) para as perguntas que quem gere a frota 
 
 Em **"Compras" → Desempenho por marca** (fundiu a antiga página "Marcas") o cálculo é diferente por natureza: não há uma entidade única a acumular histórico para sempre (são vários pneus independentes de vários veículos), por isso usa-se antes o **histórico completo** da marca, detalhado por Marca → Modelo (subtipo) → Tipo, só com registos desmontados completos — `€/1000km` (veículos) ou `€/mês` (reboques) é a média das razões custo/eficiência de cada registo individual, não "custo médio ÷ KMs médios"; isto já evita por construção o mesmo viés de contagem de pneus descrito acima. Ausente na vista unificada (não combinável entre as duas métricas). Tabela ordenada por ranking (mais barata/eficiente primeiro).
 
+### Previsão de orçamento (Compras)
+Trocas previstas nos próximos 12 meses e o custo estimado (`js/orcamento.js`):
+- **Camiões:** a partir do rasto estimado e da taxa de desgaste (a mesma cascata dos Alertas), `km até crítico = (rasto estimado − 3mm) ÷ taxa × 1000`; dividido pelo ritmo de km/mês do próprio pneu (km feitos ÷ meses montado, limitado a 2 000–25 000; 7 500 sem dados) dá os meses até à troca. Já crítico = "em atraso" (mês actual).
+- **Reboques:** `limite crítico do eixo − meses montado` (ver `LIMITES_EIXO`).
+- **Preço da troca:** média das últimas 10 compras registadas da mesma medida + marca + tipo → mesma medida + tipo → mesma medida → mesmo tipo → média geral. A nota do cartão diz que percentagem do valor veio de cada nível (com poucos custos registados, a maior parte é "média geral"). Só o pneu, sem mão de obra.
+
+### Resumo semanal por email
+Edge Function `resumo-semanal`, agendada por pg_cron às segundas-feiras às 07:00 UTC (`migrations/035_resumo_semanal.sql`). Para cada empresa: pneus críticos, em atenção e trocas previstas a 3 e 12 meses, enviado via Resend a cada membro com `membros.resumo_semanal = true` (cada utilizador liga/desliga em "A minha conta"). Corre com `?dry_run=1` para ver o resumo sem enviar. O cálculo no servidor é uma cópia da lógica do frontend em `supabase/functions/_shared/previsao-calculo.mjs`; `tests/previsao-paridade.test.js` garante que as duas dão os mesmos números.
+
+### Exportar (Excel/PDF)
+Botões "Excel" (CSV com `;`, vírgula decimal e BOM, que o Excel em português abre directamente) em Alertas, Alertas (Reboques), Previsão de orçamento e Desempenho por marca (`exportarCSV`, `js/utils.js`). Botões "PDF" (diálogo de impressão do browser, só com o bloco escolhido — `imprimirSecao` + `@media print` em `style.css`) na Previsão de orçamento e nas páginas de Análise.
+
 ### Comparação de preços (Compras)
 Por marca + modelo (+ filtro de tipo), fornecedores ordenados do mais barato ao mais caro, sempre com a **frota toda** (ignora o selector "Visão geral", que só se aplica ao Desempenho por marca — por isso o selector vive dentro do próprio cabeçalho desse card, não num card à parte no topo da página: pô-lo lá sugeriria que também afecta a Comparação de Preços, quando não afecta nada ali). A percentagem de cada fornecedor é sempre contra o **fornecedor mais barato actual**, nunca contra uma média histórica — decisão deliberada: uma média histórica desce sozinha à medida que mais compras vão para o fornecedor mais barato, tornando a percentagem cada vez menos informativa com o tempo; ancorar no mais barato actual mantém o sinal sempre claro ("és X% mais caro que a melhor opção disponível agora").
 
