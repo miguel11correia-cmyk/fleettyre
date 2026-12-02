@@ -1341,15 +1341,19 @@ tbody tr:hover td { background: var(--bg); }
 }
 .spinner-sm {
   display: inline-block;
+  flex-shrink: 0;
   width: 12px;
   height: 12px;
   border: 2px solid var(--border2);
   border-top-color: #71717a;
   border-radius: 50%;
-  animation: spin .7s linear infinite;
+  animation: spin .8s linear infinite;
+  will-change: transform;
   vertical-align: -2px;
-  margin-right: 6px;
 }
+/* Botão em curso (ex.: "A sincronizar..."): continua legível em vez de
+   ficar esbatido como um botão desativado normal. */
+.btn.is-loading { opacity: 1; cursor: progress; pointer-events: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ── CARD "MAIS URGENTE" — CLICÁVEL + INDICADOR "AO VIVO" ───────── */

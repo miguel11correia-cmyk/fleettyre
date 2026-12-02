@@ -473,13 +473,19 @@ function loading(show) {
   }
 }
 
-function showFeedback(id, msg, isError = false) {
+// `duracaoMs` = quanto tempo a mensagem fica visível (3,5 s por omissão;
+// 0 = fica até ser substituída). Cada chamada cancela o temporizador da
+// anterior no mesmo elemento — sem isto, o temporizador de uma mensagem
+// antiga escondia a nova antes do tempo.
+function showFeedback(id, msg, isError = false, duracaoMs = 3500) {
   const el = document.getElementById(id);
   if (!el) return;
+  clearTimeout(el._feedbackTimer);
+  if (!msg) { el.classList.add('hidden'); return; }
   el.textContent = msg;
   el.className = 'feedback ' + (isError ? 'error' : 'success');
   el.classList.remove('hidden');
-  setTimeout(() => el.classList.add('hidden'), 3500);
+  if (duracaoMs > 0) el._feedbackTimer = setTimeout(() => el.classList.add('hidden'), duracaoMs);
 }
 
 // ── GRÁFICOS ──────────────────────────────────────────────────────
