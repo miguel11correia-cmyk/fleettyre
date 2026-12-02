@@ -8,6 +8,18 @@ const LIMITES_EIXO = {
   null: { aviso: 12, critico: 14 } // fallback se eixo não definido
 };
 
+let alertasREstimativas = [];
+
+function exportarAlertasReboques() {
+  const niveis = { critico: 'crítico', medio: 'médio', ok: 'ok' };
+  exportarCSV('alertas-reboques-' + mesAtual() + '.csv',
+    ['Matrícula', 'Eixo', 'Posição', 'Marca', 'Medida', 'Tipo', 'Montado em', 'Meses montado', 'Limite aviso (meses)', 'Limite crítico (meses)', 'Nível'],
+    alertasREstimativas.map(r => [
+      r.matricula, r.eixo || '', r.posicao || '', r.marca || '', r.medida || '', r.tipo || '', r.mes_mont || '',
+      r.mesesActivo, r.lim.aviso, r.lim.critico, niveis[r.nivel] || r.nivel,
+    ]));
+}
+
 function nivelDuracao(mesesActivo, lim) {
   if (mesesActivo >= lim.critico) return 'critico';
   if (mesesActivo >= lim.aviso)   return 'medio';
@@ -45,6 +57,7 @@ async function loadAlertasReboques() {
   if (error || !data) return;
 
   const comMeses = calcularAlertasReboques(data);
+  alertasREstimativas = comMeses;
 
   const criticos = comMeses.filter(r => r.nivel === 'critico');
   const medios   = comMeses.filter(r => r.nivel === 'medio');
