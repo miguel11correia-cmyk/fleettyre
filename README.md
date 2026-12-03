@@ -19,7 +19,8 @@ Produção: [fleet-tyre.com](https://fleet-tyre.com) (landing pública) · [flee
 ## Estrutura de ficheiros
 
 ```
-index.html                        — landing page pública (marketing + formulário de contacto)
+index.html                        — landing page pública (marketing + formulário de contacto); capturas da app
+                                     em assets/landing/ (geradas com uma frota fictícia, nunca com dados de clientes)
 app.html                          — shell da app: login + todas as páginas internas (SPA de facto,
                                      páginas trocadas por JS, não por navegação real)
 style.css                         — estilos partilhados por app.html e index.html
