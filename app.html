@@ -1100,17 +1100,13 @@
     <div class="page hidden" id="page-stock">
       <div class="page-header">
         <h2>Stock de pneus</h2>
-        <button class="btn btn-p" data-onclick="abrirNovaFatura"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg>Nova fatura</button>
-      </div>
-
-      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        <div class="ct" style="margin:0">Visão geral</div>
-        <div class="frow" style="margin:0;max-width:200px;flex:1">
-          <select id="stock-vista" data-fancy data-onchange="escolherVistaStock" data-args='["$value"]'>
-            <option value="unificada">Visão unificada</option>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="stock-vista" data-fancy data-onchange="escolherVistaStock" data-args='["$value"]' style="height:34px;font-size:12px;padding:0 26px 0 10px;max-width:150px">
+            <option value="unificada">Unificada</option>
             <option value="veiculos">Camiões</option>
             <option value="reboques">Reboques</option>
           </select>
+          <button class="btn btn-p" data-onclick="abrirNovaFatura"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg>Nova fatura</button>
         </div>
       </div>
 

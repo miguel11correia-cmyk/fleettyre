@@ -1688,3 +1688,53 @@ tbody tr:hover td { background: var(--bg); }
   .def-item { padding: 11px 12px; font-size: 14px; }
   .panel-registo { width: 100%; max-height: 92vh; }
 }
+
+/* ── STOCK: FATURAS COM STOCK ──────────────────────────────────────
+   Um bloco com uma linha por fatura (resumo sempre visível; detalhe por
+   linha da fatura ao clicar). Ações (PDF/apagar) fora do <summary>, para
+   não abrirem/fecharem a linha. */
+.fat-conta { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px; border-radius: 10px; background: var(--bg2); color: var(--text2); font-size: 11px; font-weight: 500; }
+.fat-lista { display: grid; gap: 8px; }
+.fat-item { position: relative; min-width: 0; border: 0.5px solid var(--border); border-radius: 12px; background: var(--surface); transition: box-shadow .15s, border-color .15s; }
+@media (hover: hover) and (pointer: fine) {
+  .fat-item:hover { border-color: var(--border2); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+}
+.fat-resumo {
+  list-style: none; cursor: pointer;
+  display: grid; grid-template-columns: 36px minmax(150px, 1.1fr) 2fr auto 14px; align-items: center; gap: 14px;
+  padding: 12px 96px 12px 14px;
+}
+.fat-resumo::-webkit-details-marker { display: none; }
+.fat-ico { width: 36px; height: 36px; border-radius: 9px; background: #fff7ed; color: var(--amber); display: inline-flex; align-items: center; justify-content: center; }
+.fat-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.fat-id { display: flex; flex-direction: column; min-width: 0; }
+.fat-forn { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fat-meta { font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fat-ctx { display: inline-flex; align-items: center; color: var(--text3); }
+.fat-chips { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.fat-chip { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: var(--bg); color: var(--text2); white-space: nowrap; }
+.fat-chip b { color: var(--text); font-weight: 600; }
+.fat-chip-med { color: var(--text3); }
+.fat-chip-mais { color: var(--text3); }
+.fat-valor { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.fat-valor b { font-size: 15px; font-weight: 600; color: var(--text); }
+.fat-valor span { font-size: 11px; color: var(--text3); }
+.fat-chev { color: var(--text3); font-size: 18px; line-height: 1; transition: transform 200ms var(--ease-out); }
+details[open] > .fat-resumo .fat-chev { transform: rotate(90deg); }
+.fat-acoes { position: absolute; top: 14px; right: 12px; display: flex; gap: 6px; }
+.fat-detalhe { padding: 0 14px 14px; border-top: 0.5px solid var(--border); min-width: 0; }
+.fat-item details { min-width: 0; }
+.fat-detalhe .table-wrap { margin-top: 10px; }
+.fat-notas { font-size: 12px; color: var(--text2); font-style: italic; margin-top: 10px; }
+
+@media (max-width: 768px) {
+  /* Telemóvel: ícone + fornecedor na 1.ª linha (ações à direita), valor
+     por baixo do fornecedor, etiquetas em baixo a toda a largura. */
+  .fat-resumo { grid-template-columns: 36px minmax(0, 1fr); padding: 12px 84px 12px 12px; row-gap: 8px; column-gap: 12px; }
+  .fat-id { grid-column: 2; }
+  .fat-valor { grid-column: 2; align-items: flex-start; flex-direction: row; gap: 8px; align-items: baseline; }
+  .fat-chips { grid-column: 1 / -1; margin-right: -72px; }
+  .fat-chip { white-space: normal; }
+  .fat-chev { display: none; }
+  .fat-acoes { top: 12px; right: 10px; }
+}
