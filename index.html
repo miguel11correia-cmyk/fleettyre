@@ -105,41 +105,24 @@
   .lp-btn-sm { height: 36px; padding: 0 16px; font-size: 14px; border-radius: 9px; }
 
   /* ── Hero ──────────────────────────────────────────────────── */
-  .lp-hero { position: relative; overflow: hidden; padding: 72px 0 0; background:
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  .lp-banner { position: relative; height: clamp(190px, 28vw, 380px); overflow: hidden; background: var(--lp-dark); }
+  .lp-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1000ms ease; }
+  .lp-slide.active { opacity: 1; }
+  .lp-hero-dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; gap: 8px; justify-content: center; }
+  .lp-hero-dot { width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0; cursor: pointer; background: rgba(255,255,255,0.5); transition: background 200ms ease, width 200ms var(--lp-ease); }
+  .lp-hero-dot.active { background: #fff; width: 22px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { .lp-slide { transition: none; } }
+  .lp-hero { position: relative; overflow: hidden; padding: 0 0 80px; background:
       radial-gradient(1100px 500px at 85% -10%, rgba(231,16,26,0.07), transparent 60%),
       linear-gradient(#fff, #f6f6f4); }
   .lp-hero-copy { max-width: 940px; margin: 0 auto; text-align: center; }
-  .lp-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--brand-red);
-    background: rgba(231,16,26,0.07); padding: 6px 12px; border-radius: 999px; margin-bottom: 22px; }
-  .lp-eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--brand-red); }
-  .lp-hero h1 {
-    font-family: 'Archivo', -apple-system, sans-serif; font-style: italic; font-weight: 900;
-    font-size: clamp(34px, 5.4vw, 60px); line-height: 1.02; letter-spacing: -1px; text-transform: uppercase;
-    color: var(--text); margin-bottom: 22px;
-  }
-  .lp-hero h1 em { font-style: italic; color: var(--brand-red); }
-  .lp-hero .lead { font-size: clamp(16px, 1.6vw, 19px); line-height: 1.55; color: var(--text2); max-width: 620px; margin: 0 auto 30px; }
+  .lp-hero .lead { font-size: clamp(17px, 1.7vw, 20px); line-height: 1.55; color: var(--text); max-width: 680px; margin: 48px auto 30px; }
   .lp-hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .lp-hero-provas { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-top: 24px; font-size: 13px; color: var(--text2); }
   .lp-hero-provas span { display: inline-flex; align-items: center; gap: 6px; }
   .lp-hero-provas svg { width: 15px; height: 15px; color: var(--brand-red); }
 
-  .lp-hero-visual { position: relative; max-width: 1080px; margin: 56px auto 0; padding: 0 24px; }
-  .lp-browser {
-    border-radius: 14px 14px 0 0; overflow: hidden; background: #fff;
-    border: 1px solid rgba(0,0,0,0.08); border-bottom: none;
-    box-shadow: 0 30px 80px -20px rgba(16,24,40,0.28), 0 10px 30px -10px rgba(16,24,40,0.12);
-  }
-  .lp-browser-bar { height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #f3f3f1; border-bottom: 1px solid rgba(0,0,0,0.06); }
-  .lp-browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: #d8d7d2; }
-  .lp-browser img { display: block; width: 100%; height: auto; }
-  .lp-flutua {
-    position: absolute; right: -8px; bottom: 48px; width: 46%;
-    border-radius: 12px; overflow: hidden; background: #fff;
-    border: 1px solid rgba(0,0,0,0.08);
-    box-shadow: 0 24px 60px -16px rgba(16,24,40,0.35);
-  }
-  .lp-flutua img { display: block; width: 100%; height: auto; }
 
   /* ── Secções ───────────────────────────────────────────────── */
   .lp-section { padding: 104px 0; }
@@ -184,15 +167,6 @@
   .lp-mini p { font-size: 14px; color: var(--text2); }
 
   /* Como funciona (escuro) */
-  .lp-escuro { background: var(--lp-dark); color: #fff; }
-  .lp-escuro h2 { color: #fff; }
-  .lp-escuro .sub { color: rgba(255,255,255,0.65); }
-  .lp-passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 48px; counter-reset: passo; }
-  .lp-passo { padding: 28px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); }
-  .lp-passo::before { counter-increment: passo; content: counter(passo); display: inline-flex; width: 32px; height: 32px; border-radius: 50%; align-items: center; justify-content: center;
-    background: var(--brand-red); font-weight: 700; font-size: 14px; margin-bottom: 18px; }
-  .lp-passo h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
-  .lp-passo p { color: rgba(255,255,255,0.68); font-size: 15px; }
 
   /* Comparação */
   .lp-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 48px; max-width: 940px; margin-left: auto; margin-right: auto; }
@@ -254,7 +228,7 @@
     .lp-destaque { grid-template-columns: 1fr; gap: 28px; }
     .lp-destaque.inv .lp-destaque-txt { order: 0; }
     .lp-destaque + .lp-destaque { margin-top: 72px; }
-    .lp-resultados, .lp-grelha, .lp-passos { grid-template-columns: 1fr; }
+    .lp-resultados, .lp-grelha { grid-template-columns: 1fr; }
     .lp-compare, .lp-cta-grid { grid-template-columns: 1fr; }
     .lp-cta-grid { gap: 32px; }
     .lp-footer-top { grid-template-columns: 1fr 1fr; }
@@ -263,11 +237,8 @@
   @media (max-width: 600px) {
     .wrap { padding: 0 16px; }
     .lp-header-actions .entrar { display: none; }
-    .lp-hero { padding-top: 48px; }
-    .lp-hero-visual { padding: 0 16px; margin-top: 40px; }
-    .lp-flutua { position: static; width: auto; margin: -24px 12px 0; position: relative; }
-    .lp-browser-bar { height: 24px; }
-    .lp-browser-bar i { width: 7px; height: 7px; }
+    .lp-hero { padding-bottom: 56px; }
+    .lp-hero .lead { margin-top: 32px; }
     .lp-hero-actions .lp-btn { width: 100%; }
     .lp-footer-top { grid-template-columns: 1fr; }
   }
@@ -280,7 +251,6 @@
     <a class="lp-header-logo" href="/"><img src="assets/logo-horizontal.png" alt="FleetTyre"></a>
     <nav class="lp-nav">
       <a href="#funcionalidades">Funcionalidades</a>
-      <a href="#como-funciona">Como funciona</a>
       <a href="#faq">Perguntas</a>
     </nav>
     <div class="lp-header-actions">
@@ -291,10 +261,19 @@
 </header>
 
 <section class="lp-hero">
+  <div class="lp-banner" aria-label="Imagens de frotas pesadas e pneus">
+    <img class="lp-slide active" src="assets/login-hero.jpg" alt="Camião de frota pesada em estrada">
+    <img class="lp-slide" src="assets/hero-2.jpeg" alt="Pormenor de pneu de camião" loading="lazy">
+    <img class="lp-slide" src="assets/hero-3.png" alt="Pneus armazenados em armazém" loading="lazy">
+    <div class="lp-hero-dots">
+      <button class="lp-hero-dot active" aria-label="Imagem 1"></button>
+      <button class="lp-hero-dot" aria-label="Imagem 2"></button>
+      <button class="lp-hero-dot" aria-label="Imagem 3"></button>
+    </div>
+  </div>
   <div class="wrap">
     <div class="lp-hero-copy">
-      <span class="lp-eyebrow"><i></i>Gestão de pneus para frotas pesadas</span>
-      <h1>Saiba que pneus trocar e quanto vai gastar, <em>antes de acontecer</em></h1>
+      <h1 class="sr-only">FleetTyre: gestão de pneus para frotas pesadas</h1>
       <p class="lead">A FleetTyre junta o desgaste, os custos, o stock e a recauchutagem dos pneus de camiões e reboques numa só plataforma. Alertas automáticos, orçamento previsto a 12 meses e cada fatura no sítio certo.</p>
       <div class="lp-hero-actions">
         <a class="lp-btn lp-btn-red" href="#contacto">Pedir demonstração</a>
@@ -305,15 +284,6 @@
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Camiões e reboques</span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Funciona no telemóvel</span>
       </div>
-    </div>
-  </div>
-  <div class="lp-hero-visual">
-    <div class="lp-browser">
-      <div class="lp-browser-bar"><i></i><i></i><i></i></div>
-      <img src="assets/landing/app-inicio.webp" width="1800" height="1125" alt="Painel inicial da FleetTyre com pneus críticos, KPIs da frota e gráficos de custos">
-    </div>
-    <div class="lp-flutua">
-      <img src="assets/landing/app-orcamento.webp" width="1400" height="521" alt="Previsão de orçamento de pneus para os próximos 12 meses" loading="lazy">
     </div>
   </div>
 </section>
@@ -348,6 +318,20 @@
   <div class="wrap">
     <div class="lp-destaque revela">
       <div class="lp-destaque-txt">
+        <div class="lp-kicker">Por veículo</div>
+        <h3>Cada camião e cada reboque, pneu a pneu</h3>
+        <p>Tudo o que está montado em cada matrícula, numa só página.</p>
+        <ul class="lp-lista">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Posições fixas por configuração de eixos, com o que está montado em cada uma</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Custo por km de direção e de tração, e o pneu mais urgente do veículo</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Histórico completo: montagens, desmontagens, quilómetros e destino de cada pneu</li>
+        </ul>
+      </div>
+      <div class="lp-shot"><img src="assets/landing/app-frota.webp" width="1400" height="967" alt="Página Por veículo com as posições, custo por km e pneu mais urgente" loading="lazy"></div>
+    </div>
+
+    <div class="lp-destaque inv revela">
+      <div class="lp-destaque-txt">
         <div class="lp-kicker">Alertas</div>
         <h3>Os pneus críticos aparecem primeiro</h3>
         <p>Deixe de descobrir um pneu gasto na inspeção ou na berma da estrada.</p>
@@ -360,7 +344,7 @@
       <div class="lp-shot"><img src="assets/landing/app-alertas.webp" width="1400" height="853" alt="Página de alertas com veículos e pneus em nível crítico" loading="lazy"></div>
     </div>
 
-    <div class="lp-destaque inv revela">
+    <div class="lp-destaque revela">
       <div class="lp-destaque-txt">
         <div class="lp-kicker">Previsão de orçamento</div>
         <h3>O orçamento de pneus para os próximos 12 meses, calculado sozinho</h3>
@@ -374,7 +358,7 @@
       <div class="lp-shot"><img src="assets/landing/app-orcamento.webp" width="1400" height="521" alt="Previsão de orçamento com valores a 3, 6 e 12 meses e gráfico mensal" loading="lazy"></div>
     </div>
 
-    <div class="lp-destaque revela">
+    <div class="lp-destaque inv revela">
       <div class="lp-destaque-txt">
         <div class="lp-kicker">Recauchutagem e Remix</div>
         <h3>Recauchutagem sem pneus nem faturas perdidas</h3>
@@ -391,7 +375,7 @@
       </div>
     </div>
 
-    <div class="lp-destaque inv revela">
+    <div class="lp-destaque revela">
       <div class="lp-destaque-txt">
         <div class="lp-kicker">Análise de custos</div>
         <h3>Saiba que marca e que fornecedor compensam</h3>
@@ -443,29 +427,6 @@
         <div class="lp-mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></div>
         <h4>Dados seguros e isolados</h4>
         <p>Cada empresa só vê os seus dados. Ligações encriptadas e acesso por utilizador.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="lp-section lp-escuro" id="como-funciona">
-  <div class="wrap">
-    <div class="lp-centro revela">
-      <h2>A funcionar em dias, não em meses</h2>
-      <p class="sub">Sem sensores, sem instalações e sem mudar a forma como a oficina trabalha.</p>
-    </div>
-    <div class="lp-passos">
-      <div class="lp-passo revela">
-        <h3>Registe a frota</h3>
-        <p>Camiões, reboques e pneus montados. Ajudamos na configuração inicial.</p>
-      </div>
-      <div class="lp-passo revela">
-        <h3>Ligue o GPS e o email</h3>
-        <p>Opcional, mas recomendado: os quilómetros e as faturas passam a chegar sozinhos.</p>
-      </div>
-      <div class="lp-passo revela">
-        <h3>Decida com dados</h3>
-        <p>Alertas, previsão de orçamento e o resumo semanal mostram onde agir primeiro.</p>
       </div>
     </div>
   </div>
@@ -564,8 +525,7 @@
       <div class="lp-footer-col">
         <h4>Produto</h4>
         <a href="#funcionalidades">Funcionalidades</a>
-        <a href="#como-funciona">Como funciona</a>
-        <a href="#faq">Perguntas</a>
+          <a href="#faq">Perguntas</a>
       </div>
       <div class="lp-footer-col">
         <h4>Empresa</h4>
