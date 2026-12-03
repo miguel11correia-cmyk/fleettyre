@@ -96,24 +96,32 @@ function renderStockVista() {
   renderStockDesmontados(desmontados);
   if (typeof renderEnviosOficina === 'function') { renderEnviosOficina(); atualizarBarraOficina(); }
 
-  // Faturas
+  // Faturas — um só bloco "Faturas com stock"; cada fatura é uma linha
+  // (fornecedor em destaque, resumo dos pneus em etiquetas, valor em
+  // stock) que abre o detalhe por linha da fatura ao clicar.
   const container = document.getElementById('stock-faturas-container');
   if (faturasAtivas.length === 0) {
-    container.innerHTML = '<div class="card"><p class="empty-msg">Sem faturas com stock disponível. Clique em "+ Nova fatura" para registar.</p></div>';
+    container.innerHTML = '<div class="card"><div class="ct">Faturas com stock</div><p class="empty-msg">Sem faturas com stock disponível. Clique em "+ Nova fatura" para registar.</p></div>';
     return;
   }
 
-  let html = '';
+  let html = '<div class="card fat-bloco"><div class="ct">Faturas com stock <span class="fat-conta">' + faturasAtivas.length + '</span></div><div class="fat-lista">';
   faturasAtivas.forEach(f => {
     const linhasDisp = f.stock_linhas.filter(l => l.quantidade_disp > 0);
     const totalFat   = linhasDisp.reduce((s, l) => s + l.quantidade_disp * (l.preco_unitario || 0), 0);
+    const nPneus     = linhasDisp.reduce((s, l) => s + l.quantidade_disp, 0);
     const fId        = f.id;
     // Só mostra a etiqueta de tipo quando os dois podem aparecer juntos.
     // Ícones reais (os mesmos de "Por veículo"/"Por reboque", ver
     // ICON_VEICULO/ICON_REBOQUE), não emojis.
     const ctxBadge = stockVista === 'unificada'
-      ? '<span style="color:var(--text3);font-size:11px;margin-left:8px;display:inline-flex;align-items:center">' + (f.contexto === 'reboques' ? ICON_REBOQUE + 'Reboque' : ICON_VEICULO + 'Camião') + '</span>'
+      ? '<span class="fat-ctx">' + (f.contexto === 'reboques' ? ICON_REBOQUE + 'Reboque' : ICON_VEICULO + 'Camião') + '</span>'
       : '';
+
+    const MAX_ETIQUETAS = 3;
+    const etiquetas = linhasDisp.slice(0, MAX_ETIQUETAS).map(l =>
+      '<span class="fat-chip">' + (escapeHtml(l.marca) || '—') + (l.subtipo ? ' ' + escapeHtml(l.subtipo) : '') + ' <span class="fat-chip-med">' + (escapeHtml(l.medida) || '') + '</span> <b>×' + l.quantidade_disp + '</b></span>'
+    ).join('') + (linhasDisp.length > MAX_ETIQUETAS ? '<span class="fat-chip fat-chip-mais">+' + (linhasDisp.length - MAX_ETIQUETAS) + '</span>' : '');
 
     let linhasHTML = '';
     linhasDisp.forEach(l => {
@@ -130,24 +138,30 @@ function renderStockVista() {
         + '</tr>';
     });
 
-    html += '<div class="card" style="margin-bottom:14px">';
-    html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">';
-    html += '<div>';
-    html += '<span style="font-size:14px;font-weight:500">📄 ' + escapeHtml(f.num_fatura) + '</span>';
-    html += '<span style="color:var(--text2);font-size:12px;margin-left:10px">' + escapeHtml(f.fornecedor) + '</span>';
-    if (f.data_fatura) html += '<span style="color:var(--text3);font-size:11px;margin-left:8px">' + escapeHtml(f.data_fatura) + '</span>';
-    html += ctxBadge;
-    html += '</div>';
-    html += '<div style="display:flex;align-items:center;gap:10px">';
-    html += '<span style="font-size:12px;font-weight:500;color:var(--amber)">' + fmtEur(totalFat) + ' em stock</span>';
-    html += pdfAnexoBtnHtml('stock_faturas', fId, f.pdf_path, 'loadStock');
-    html += '<button class="btn btn-sm btn-danger" data-onclick="apagarFatura" ' + argsAttr(fId) + '><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg> Apagar</button>';
-    html += '</div></div>';
-    if (f.notas) html += '<p style="font-size:11px;color:var(--text3);margin-bottom:10px;font-style:italic">' + escapeHtml(f.notas) + '</p>';
-    html += '<div class="table-wrap"><table>';
-    html += '<thead><tr><th>Marca</th><th>Modelo</th><th>Medida</th><th>Tipo</th><th style="text-align:center">Disponível / Total</th><th style="text-align:right">Preço unit. (€)</th><th style="text-align:right">Valor disp. (€)</th></tr></thead>';
-    html += '<tbody>' + linhasHTML + '</tbody></table></div></div>';
+    html += '<div class="fat-item">'
+      + '<details>'
+      + '<summary class="fat-resumo">'
+      +   '<span class="fat-ico"><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg></span>'
+      +   '<span class="fat-id"><span class="fat-forn">' + (escapeHtml(f.fornecedor) || '—') + '</span>'
+      +     '<span class="fat-meta">' + escapeHtml(f.num_fatura) + (f.data_fatura ? ' · ' + escapeHtml(f.data_fatura) : '') + ctxBadge + '</span></span>'
+      +   '<span class="fat-chips">' + etiquetas + '</span>'
+      +   '<span class="fat-valor"><b>' + fmtEur(totalFat) + '</b><span>' + nPneus + (nPneus === 1 ? ' pneu' : ' pneus') + ' em stock</span></span>'
+      +   '<span class="fat-chev" aria-hidden="true">›</span>'
+      + '</summary>'
+      + '<div class="fat-detalhe">'
+      +   (f.notas ? '<p class="fat-notas">' + escapeHtml(f.notas) + '</p>' : '')
+      +   '<div class="table-wrap"><table>'
+      +   '<thead><tr><th>Marca</th><th>Modelo</th><th>Medida</th><th>Tipo</th><th style="text-align:center">Disponível / Total</th><th style="text-align:right">Preço unit. (€)</th><th style="text-align:right">Valor disp. (€)</th></tr></thead>'
+      +   '<tbody>' + linhasHTML + '</tbody></table></div>'
+      + '</div>'
+      + '</details>'
+      + '<span class="fat-acoes">'
+      +   pdfAnexoBtnHtml('stock_faturas', fId, f.pdf_path, 'loadStock')
+      +   '<button class="btn btn-sm btn-icon btn-danger" data-onclick="apagarFatura" ' + argsAttr(fId) + ' title="Apagar fatura"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>'
+      + '</span>'
+      + '</div>';
   });
+  html += '</div></div>';
 
   container.innerHTML = html;
 }
