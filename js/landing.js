@@ -23,6 +23,27 @@
   setInterval(function () { irPara((i + 1) % slides.length); }, 5000);
 })();
 
+// Secções abaixo da dobra aparecem suavemente ao entrar no ecrã. A
+// classe .js só é posta aqui, por isso sem JavaScript o conteúdo fica
+// sempre visível (ver .js .revela no <style> de index.html).
+(function () {
+  var els = document.querySelectorAll('.revela');
+  if (!els.length) return;
+  if (!('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js');
+  var io = new IntersectionObserver(function (entradas) {
+    entradas.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  els.forEach(function (el) {
+    // O que já está no ecrã ao carregar aparece logo, sem animação.
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight) el.classList.add('visivel');
+    else io.observe(el);
+  });
+})();
+
 document.getElementById('contacto-form').addEventListener('submit', enviarContacto);
 
 async function enviarContacto(event) {
