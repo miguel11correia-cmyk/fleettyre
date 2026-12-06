@@ -259,7 +259,7 @@ function renderDesempenhoMarcasDetalhe(thead, tbody, dados, modo) {
   thead.innerHTML = `<tr>
     ${modo ? '<th>#</th>' : ''}
     <th>Marca</th><th>Modelo</th><th>Tipo</th>
-    <th style="text-align:center">Nº registos</th><th style="text-align:right">Custo médio (€)</th>
+    <th style="text-align:center">Nº registos</th><th style="text-align:right">Custo médio</th>
     ${efLabel ? `<th style="text-align:right">${efLabel}</th><th style="text-align:right">vs média</th>` : ''}
   </tr>`;
 

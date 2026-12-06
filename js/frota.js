@@ -51,8 +51,10 @@ function eurKmPorCategoria(data, activosArr0, categoria, kmAtual) {
   return (custoMed && custoMed > 0 && kmsMed && kmsMed > 0) ? custoMed / kmsMed : null;
 }
 
+// €/km mostrado por 1000 km ("€ 2,70" em vez de "€ 0.0027"), a mesma
+// unidade do Desempenho por marca (Compras).
 function fmtEurKm(v) {
-  return v == null ? '—' : '€ ' + v.toFixed(4);
+  return v == null ? '—' : fmtEur(v * 1000);
 }
 
 // Clique no card "Mais urgente" — vai direto a Alertas já filtrado pelo
@@ -183,10 +185,13 @@ async function loadFrota() {
       semLugar.map(r => linhaLugar(r.posicao || '(sem posição)', r, mat, kmAtual, true)).join('');
 
     document.getElementById('frota-tbody').innerHTML = historicoArr.map(r => linhaHistorico(r, kmAtual)).join('');
+    ajustarColunaMaoObra('frota-lugares-tbody', activosArr);
+    ajustarColunaMaoObra('frota-tbody', historicoArr);
   } else {
     lugaresCard.classList.add('hidden');
     historicoCt.textContent = 'Histórico de pneus: clique em "Desmontar" para registar saída';
     document.getElementById('frota-tbody').innerHTML = data.map(r => linhaHistorico(r, kmAtual)).join('');
+    ajustarColunaMaoObra('frota-tbody', data);
   }
 }
 
@@ -212,7 +217,7 @@ function linhaLugar(lugar, r, mat, kmAtual, aviso) {
   const escCls = (r.rasto_final != null && r.rasto_final <= 3) ? 'badge b-alert' : '';
   const avisoIcon = aviso ? ` <span title="Posição não reconhecida na configuração actual do veículo — edite o registo para corrigir" style="color:var(--red)">⚠</span>` : '';
   const acBtn = `<div style="display:flex;gap:4px;flex-wrap:nowrap">
-      <button class="btn btn-s btn-s-brand" data-onclick="abrirPainel" ${argsAttr(r.id)}><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>
+      <button class="btn btn-sm btn-icon btn-s-brand" data-onclick="abrirPainel" ${argsAttr(r.id)} title="Desmontar"><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg></button>
       <button class="btn btn-sm btn-icon" data-onclick="abrirEdicao" ${argsAttr(r.id)} title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
       ${pdfAnexoBtnHtml('pneus', r.id, r.pdf_path, 'loadFrota')}
       <button class="btn btn-sm btn-icon btn-danger" data-onclick="apagarRegisto" ${argsAttr(r.id, r.matricula)} title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
@@ -230,7 +235,7 @@ function linhaLugar(lugar, r, mat, kmAtual, aviso) {
     <td style="text-align:right">${kmsEf}</td>
     <td><span class="${escCls}">${esc}</span></td>
     <td style="text-align:right">${r.custo_pneu != null ? fmtEur(r.custo_pneu) : '—'}</td>
-    <td style="text-align:right">${r.custo_mo != null ? fmtEur(r.custo_mo) : '—'}</td>
+    <td class="col-mo" style="text-align:right">${r.custo_mo != null ? fmtEur(r.custo_mo) : '—'}</td>
     <td>${acBtn}</td>
   </tr>`;
 }
@@ -246,7 +251,7 @@ function linhaHistorico(r, kmAtual) {
   const escCls= (r.rasto_final != null && r.rasto_final <= 3) ? 'badge b-alert' : '';
   const custoTot = (r.custo_pneu || 0) + (r.custo_mo || 0);
   const acBtn = `<div style="display:flex;gap:4px;flex-wrap:nowrap">
-      ${!r.mes_desmont ? `<button class="btn btn-s btn-s-brand" data-onclick="abrirPainel" ${argsAttr(r.id)}><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg> Desmontar</button>` : '<span style="color:var(--text3)" title="Desmontado"><svg viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#icon-check"/></svg></span>'}
+      ${!r.mes_desmont ? `<button class="btn btn-sm btn-icon btn-s-brand" data-onclick="abrirPainel" ${argsAttr(r.id)} title="Desmontar"><svg viewBox="0 0 24 24"><use href="#icon-wrench"/></svg></button>` : '<span style="color:var(--text3)" title="Desmontado"><svg viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#icon-check"/></svg></span>'}
       <button class="btn btn-sm btn-icon" data-onclick="abrirEdicao" ${argsAttr(r.id)} title="Editar"><svg viewBox="0 0 24 24"><use href="#icon-edit"/></svg></button>
       ${pdfAnexoBtnHtml('pneus', r.id, r.pdf_path, 'loadFrota')}
       <button class="btn btn-sm btn-icon btn-danger" data-onclick="apagarRegisto" ${argsAttr(r.id, r.matricula)} title="Apagar"><svg viewBox="0 0 24 24"><use href="#icon-trash"/></svg></button>
@@ -267,7 +272,7 @@ function linhaHistorico(r, kmAtual) {
     <td><span class="${escCls}">${esc}</span></td>
     <td>${escapeHtml(r.destino)  || '—'}</td>
     <td style="text-align:right">${r.custo_pneu != null ? fmtEur(r.custo_pneu) : '—'}</td>
-    <td style="text-align:right">${r.custo_mo   != null ? fmtEur(r.custo_mo)   : '—'}</td>
+    <td class="col-mo" style="text-align:right">${r.custo_mo   != null ? fmtEur(r.custo_mo)   : '—'}</td>
     <td style="text-align:right">${custoTot > 0 ? fmtEur(custoTot) : '—'}</td>
     <td>${acBtn}</td>
   </tr>`;

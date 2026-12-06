@@ -501,29 +501,11 @@ body {
   margin-bottom: 16px;
   flex-wrap: wrap;
 }
-.dash-panel-eyebrow {
-  display: flex;
-  align-items: center;
-  font-size: 18px;
+.dash-panel-titulo {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--text);
-}
-/* Ícone fornecido tal como está (assets/icon-dashboard.png) — nunca
-   redesenhado; a cor vem de o usar como máscara, não de o editar. */
-.dash-panel-icon {
-  display: inline-block;
-  width: 24px;
-  height: 24px;
-  margin-right: 8px;
-  flex-shrink: 0;
-  background-color: var(--text);
-  -webkit-mask-image: url('assets/icon-dashboard.png');
-  mask-image: url('assets/icon-dashboard.png');
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
 }
 
 /* ── CARDS ────────────────────────────────────────────────────── */
@@ -1738,3 +1720,31 @@ details[open] > .fat-resumo .fat-chev { transform: rotate(90deg); }
   .fat-chev { display: none; }
   .fat-acoes { top: 12px; right: 10px; }
 }
+
+/* Coluna de mão de obra escondida quando nenhum registo a tem preenchida */
+.sem-mo .col-mo { display: none; }
+
+/* Explicações de cálculo, fechadas por defeito no fim das páginas de alertas */
+.card-saber > summary {
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-saber > summary::-webkit-details-marker { display: none; }
+.card-saber > summary::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .2s cubic-bezier(.2,.8,.2,1);
+  flex-shrink: 0;
+}
+.card-saber[open] > summary::before { transform: rotate(45deg); }
+.card-saber[open] > summary { margin-bottom: 12px; }
+@media (prefers-reduced-motion: reduce) { .card-saber > summary::before { transition: none; } }

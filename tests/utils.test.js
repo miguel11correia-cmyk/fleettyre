@@ -7,16 +7,17 @@ const { criarDomStub } = require('./helpers/dom-stub');
 
 test('fmtEur — formata em euros com 2 casas decimais, espaço fino antes do valor', () => {
   const ctx = loadAppScripts(['js/utils.js']);
-  // Só valores sem separador de milhares, para o teste não depender dos
-  // dados de locale do motor a correr (ver nota em "Testes", README —
-  // fmtEur ainda usa toLocaleString, ao contrário de fmt(); o próprio
-  // valor deste teste já mostra a inconsistência: 1234,50 sai sem
-  // nenhum separador de milhares neste Node, mesmo passando de 1000).
+  // fmtEur formata à mão (como fmt): não depende dos dados de locale do
+  // motor, por isso o separador de milhares sai igual em qualquer Node.
   assert.equal(ctx.fmtEur(45), '€ 45,00');
   assert.equal(ctx.fmtEur(9.5), '€ 9,50');
   assert.equal(ctx.fmtEur(0), '€ 0,00', '0 é um valor válido (diferente de null/vazio)');
   assert.equal(ctx.fmtEur(null), '—');
   assert.equal(ctx.fmtEur(''), '—');
+  assert.equal(ctx.fmtEur(1234.5), '€\u202f1 234,50', 'milhares separados por espaço');
+  assert.equal(ctx.fmtEur(1250000), '€\u202f1 250 000,00');
+  assert.equal(ctx.fmtEur(-980.4), '€\u202f-980,40');
+  assert.equal(ctx.fmtEur('abc'), '—');
 });
 
 test('tipoBadge — devolve um badge com a classe certa por tipo', () => {

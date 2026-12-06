@@ -6,7 +6,7 @@
 // com o mesmo truque de globalThis.__set... usado em compras.test.js/
 // stock.test.js/inicio.test.js) e, para os reboques, de LIMITES_EIXO
 // (const de alertas_r.js, visível por partilhar o mesmo vm.Context —
-// mesmo mecanismo de TIPOS_ORDEM em analytics-reboques.test.js).
+// mesmo mecanismo usado noutros testes para variáveis de topo).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');

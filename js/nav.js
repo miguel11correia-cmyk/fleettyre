@@ -186,7 +186,6 @@ function nav(id, el) {
 
   if      (id === 'frota')         initFrotaSelect();
   else if (id === 'alertas')       loadAlertas();
-  else if (id === 'analytics')     loadAnalytics();
 }
 
 function navR(id, el) {
@@ -208,7 +207,6 @@ function navR(id, el) {
 
   if      (id === 'frota-r')        initFrotaSelectReboques();
   else if (id === 'alertas-r')      loadAlertasReboques();
-  else if (id === 'analytics-r')    loadAnalyticsReboques();
 }
 
 
