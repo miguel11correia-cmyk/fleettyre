@@ -205,7 +205,7 @@ function linhaLugar(lugar, r, mat, kmAtual, aviso) {
     return `<tr style="color:var(--text3)">
       <td></td>
       <td>${escapeHtml(lugar)}</td>
-      <td colspan="11">— vazio —</td>
+      <td colspan="11" data-colspan-base="11">— vazio —</td>
       <td><button class="btn btn-sm" data-onclick="montarNoLugar" ${argsAttr(mat, lugar)}><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Montar</button></td>
     </tr>`;
   }

@@ -183,7 +183,7 @@ function linhaLugarReboque(lugar, r, mat, hoje, aviso) {
     return `<tr style="color:var(--text3)">
       <td></td>
       <td>${escapeHtml(lugar)}</td>
-      <td colspan="10">— vazio —</td>
+      <td colspan="10" data-colspan-base="10">— vazio —</td>
       <td><button class="btn btn-sm" data-onclick="montarNoLugarReboque" ${argsAttr(mat, lugar)}><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Montar</button></td>
     </tr>`;
   }

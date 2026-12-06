@@ -19,7 +19,7 @@
 export function escIni(tipo) {
   if (tipo === 'Remix')       return 14;
   if (tipo === 'Rechapado')   return 14;
-  if (tipo === 'Piso Aberto') return 10;
+  if (tipo === 'Piso Aberto') return 8;
   return 16;
 }
 
