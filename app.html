@@ -240,10 +240,6 @@
           <span class="ni-icon"><span class="ni-icon-img"></span></span>Alertas
           <span class="badge-n hidden" id="badge-alertas">0</span>
         </div>
-        <div class="nav-section">Análise</div>
-        <div class="ni" data-onclick="nav" data-args='["analytics", "$this"]' data-page="analytics">
-          <span class="ni-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14.5 7.5 9l3.5 3 6-7"/><path d="M13.5 5h3.5v3.5"/></svg></span>Análise
-        </div>
       </div>
 
       <!-- MENU REBOQUES -->
@@ -255,10 +251,6 @@
         <div class="ni" data-onclick="navR" data-args='["alertas-r", "$this"]' data-page="alertas-r">
           <span class="ni-icon"><span class="ni-icon-img"></span></span>Alertas
           <span class="badge-n hidden" id="badge-alertas-r">0</span>
-        </div>
-        <div class="nav-section">Análise</div>
-        <div class="ni" data-onclick="navR" data-args='["analytics-r", "$this"]' data-page="analytics-r">
-          <span class="ni-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14.5 7.5 9l3.5 3 6-7"/><path d="M13.5 5h3.5v3.5"/></svg></span>Análise
         </div>
       </div>
     </div>
@@ -1043,58 +1035,6 @@
       </div>
     </div>
 
-    <!-- ANALYTICS -->
-    <div class="page hidden" id="page-analytics">
-      <div class="page-header">
-        <h2>Análise</h2>
-        <div style="display:flex;gap:8px">
-          <button class="btn btn-sm" data-onclick="imprimirSecao" data-args='["page-analytics"]'><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> PDF</button>
-          <button class="btn btn-sm" data-onclick="loadAnalytics"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Atualizar</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="ct">ROI por tipo de pneu</div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th>Tipo</th><th style="text-align:right">Duração média (km)</th><th style="text-align:right">Custo médio (€)</th>
-              <th style="text-align:right">€ por 1000 km</th><th style="text-align:center">Nº registos</th>
-            </tr></thead>
-            <tbody id="roi-tipo-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="ct">Comparação entre veículos — Direção</div>
-      <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="an-dir-media-frota">—</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="an-dir-mais-eficiente">—</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="an-dir-menos-eficiente">—</div></div>
-        <div class="kpi"><div class="kpi-l">Veículos comparados</div><div class="kpi-v" id="an-dir-n-veiculos">—</div></div>
-      </div>
-
-      <div class="ct">Comparação entre veículos — Tração</div>
-      <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="an-tra-media-frota">—</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="an-tra-mais-eficiente">—</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="an-tra-menos-eficiente">—</div></div>
-        <div class="kpi"><div class="kpi-l">Veículos comparados</div><div class="kpi-v" id="an-tra-n-veiculos">—</div></div>
-      </div>
-
-      <div class="card">
-        <div class="ct">Detalhe por veículo — Direção e Tração</div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th>Matrícula</th><th>Posição</th><th style="text-align:center">Nº pneus</th><th style="text-align:right">KMs médios/pneu</th>
-              <th style="text-align:right">Custo ativos (€)</th><th style="text-align:right">€/km</th><th>Estado</th>
-            </tr></thead>
-            <tbody id="an-veiculos-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
 
     <!-- STOCK -->
     <div class="page hidden" id="page-stock">
@@ -1603,66 +1543,6 @@
 
     <!-- REBOQUES — FORNECEDORES -->
     <!-- REBOQUES — MARCAS -->
-    <!-- REBOQUES — ANALYTICS -->
-    <div class="page hidden" id="page-analytics-r">
-      <div class="page-header">
-        <h2>Análise (Reboques)</h2>
-        <div style="display:flex;gap:8px">
-          <button class="btn btn-sm" data-onclick="imprimirSecao" data-args='["page-analytics-r"]'><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> PDF</button>
-          <button class="btn btn-sm" data-onclick="loadAnalyticsReboques"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Atualizar</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="ct">ROI por tipo de pneu</div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th>Tipo</th><th style="text-align:right">Duração média</th><th style="text-align:right">Custo médio (€)</th>
-              <th style="text-align:right">Meses por €</th><th style="text-align:center">Nº registos</th>
-            </tr></thead>
-            <tbody id="rroi-tipo-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="ct">Comparação entre reboques — Eixo 1</div>
-      <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e1-media-frota">—</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e1-mais-eficiente">—</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e1-menos-eficiente">—</div></div>
-        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e1-n-veiculos">—</div></div>
-      </div>
-
-      <div class="ct">Comparação entre reboques — Eixo 2</div>
-      <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e2-media-frota">—</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e2-mais-eficiente">—</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e2-menos-eficiente">—</div></div>
-        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e2-n-veiculos">—</div></div>
-      </div>
-
-      <div class="ct">Comparação entre reboques — Eixo 3</div>
-      <div class="krow">
-        <div class="kpi blue"><div class="kpi-l">Média da frota</div><div class="kpi-v blue" id="ran-e3-media-frota">—</div></div>
-        <div class="kpi green"><div class="kpi-l">Mais eficiente</div><div class="kpi-v green" id="ran-e3-mais-eficiente">—</div></div>
-        <div class="kpi red"><div class="kpi-l">Menos eficiente</div><div class="kpi-v red" id="ran-e3-menos-eficiente">—</div></div>
-        <div class="kpi"><div class="kpi-l">Reboques comparados</div><div class="kpi-v" id="ran-e3-n-veiculos">—</div></div>
-      </div>
-
-      <div class="card">
-        <div class="ct">Detalhe por reboque — Eixo 1, 2 e 3</div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th>Matrícula</th><th>Eixo</th><th style="text-align:center">Nº pneus</th><th style="text-align:right">Duração média</th>
-              <th style="text-align:right">Custo ativos (€)</th><th style="text-align:right">€/mês</th><th>Estado</th>
-            </tr></thead>
-            <tbody id="ran-veiculos-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
 
   </main>
   <!-- Fundo dos painéis laterais/centrais: cobre o resto da app (menu
@@ -1721,7 +1601,6 @@
 <script src="js/emails-fornecedores.js"></script>
 <script src="js/telemetria.js"></script>
 <script src="js/utilizadores.js"></script>
-<script src="js/analytics.js"></script>
 <script src="js/stock.js"></script>
 <script src="js/oficina.js"></script>
 <script src="js/pdf-anexo.js"></script>
@@ -1730,7 +1609,6 @@
 <script src="js/reboques/frota_cadastro_r.js"></script>
 <script src="js/reboques/alertas_r.js"></script>
 <script src="js/orcamento.js"></script>
-<script src="js/reboques/analytics_r.js"></script>
 <!-- Navegação -->
 <script src="js/nav.js"></script>
 <!-- Autenticação (último — depende de tudo o resto) -->

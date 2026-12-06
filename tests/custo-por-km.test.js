@@ -39,26 +39,6 @@ test('eurKmPorCategoria — sem pneus activos na categoria devolve null (mostra 
   assert.equal(ctx.eurKmPorCategoria(data, data, 'Tração', 5000), null);
 });
 
-test('calcularComparacaoCategoria (analytics.js) — mesma correção na página Análise', () => {
-  const ctx = loadAppScripts(['js/utils.js', 'js/alertas.js', 'js/analytics.js']);
-  const mat = 'AA-00-AA';
-  const base = { matricula: mat, mes_mont: '2026-01', kms_mont: 100000, mes_desmont: null, marca: 'MICHELIN' };
-  const data = [
-    { ...base, id: 1, posicao: 'Direção Esq', custo_pneu: 500 },
-    { ...base, id: 2, posicao: 'Direção Drt', custo_pneu: 500 },
-    { ...base, id: 3, posicao: 'Tração Esq Int', custo_pneu: 300 },
-    { ...base, id: 4, posicao: 'Tração Esq Ext', custo_pneu: 300 },
-  ];
-  const kmAtualPorMat = { [mat]: 150000 };
-
-  const dir = ctx.calcularComparacaoCategoria(data, kmAtualPorMat, 'Direção');
-  const tra = ctx.calcularComparacaoCategoria(data, kmAtualPorMat, 'Tração');
-
-  assert.equal(dir.linhas.length, 1);
-  assert.equal(tra.linhas.length, 1);
-  assert.ok(tra.linhas[0].eurKm < dir.linhas[0].eurKm, 'Tração (pneus mais baratos) tem de sair mais barata por km que Direção');
-});
-
 test('eurMesPorEixo (reboques/frota_r.js) — mesma correção para reboques', () => {
   const ctx = loadAppScripts(['js/utils.js', 'js/reboques/frota_r.js']);
   const hoje = '2026-11';
