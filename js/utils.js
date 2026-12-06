@@ -94,11 +94,22 @@ function setKmsInputValue(elOuId, n) {
   el.value = (n == null || n === '') ? '' : String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
+// Mesmo agrupamento de milhares do fmt() (espaço sempre, também nos
+// valores de 4 dígitos — o toLocaleString('pt-PT') não os agrupava:
+// "€ 3903,00" ao lado de "€ 147 031,00").
 function fmtEur(n) {
   if (n == null || n === '') return '—';
-  return '€\u202f' + Number(n).toLocaleString('pt-PT', {
-    minimumFractionDigits: 2, maximumFractionDigits: 2
-  });
+  const v = Number(n);
+  if (!Number.isFinite(v)) return '—';
+  const [inteiro, dec] = Math.abs(v).toFixed(2).split('.');
+  return '€\u202f' + (v < 0 ? '-' : '') + inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + dec;
+}
+
+// Esconde a coluna de mão de obra (células .col-mo) de uma tabela quando
+// nenhum dos registos mostrados a tem preenchida — é quase sempre vazia.
+function ajustarColunaMaoObra(tbodyId, registos) {
+  const tabela = document.getElementById(tbodyId)?.closest('table');
+  if (tabela) tabela.classList.toggle('sem-mo', !registos.some(r => Number(r.custo_mo) > 0));
 }
 
 function tipoBadge(t) {
@@ -637,10 +648,13 @@ function mkChart(id, type, labels, data, colors, extraOpts = {}) {
   // Barras que substituem gráficos circulares: rótulo em cima de cada
   // barra em vez de eixo X + legenda à parte.
   if (type === 'bar' && extraOpts.topLabels) {
-    opts.layout = { padding: { top: 34, left: 22 } };
+    // Os rótulos sobem na diagonal a partir do topo da barra: a folga no
+    // eixo (grace) e à direita evita que os nomes fiquem cortados na barra
+    // mais alta e na última barra.
+    opts.layout = { padding: { top: 24, left: 22, right: 56 } };
     opts.scales = {
       x: { grid: { display: false }, ticks: { display: false } },
-      y: { grid: { color: gridC }, ticks: { color: tickC, font: { size: 10 } } },
+      y: { grid: { color: gridC }, ticks: { color: tickC, font: { size: 10 } }, grace: '45%', beginAtZero: true },
     };
   }
 

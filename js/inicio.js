@@ -78,7 +78,7 @@ function renderInicioAtencao(criticosVeic, criticosReb) {
   if (total === 0) {
     icon.className = 'live-dot green';
     tit.textContent  = 'Nenhum alerta crítico';
-    sub.textContent  = 'Todos os pneus activos estão em bom estado.';
+    sub.textContent  = 'Todos os pneus ativos estão em bom estado.';
     btnV.classList.add('hidden');
     btnR.classList.add('hidden');
     return;

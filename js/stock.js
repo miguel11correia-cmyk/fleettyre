@@ -151,7 +151,7 @@ function renderStockVista() {
       + '<div class="fat-detalhe">'
       +   (f.notas ? '<p class="fat-notas">' + escapeHtml(f.notas) + '</p>' : '')
       +   '<div class="table-wrap"><table>'
-      +   '<thead><tr><th>Marca</th><th>Modelo</th><th>Medida</th><th>Tipo</th><th style="text-align:center">Disponível / Total</th><th style="text-align:right">Preço unit. (€)</th><th style="text-align:right">Valor disp. (€)</th></tr></thead>'
+      +   '<thead><tr><th>Marca</th><th>Modelo</th><th>Medida</th><th>Tipo</th><th style="text-align:center">Disponível / Total</th><th style="text-align:right">Preço unit.</th><th style="text-align:right">Valor disp.</th></tr></thead>'
       +   '<tbody>' + linhasHTML + '</tbody></table></div>'
       + '</div>'
       + '</details>'

@@ -298,7 +298,7 @@
 
       <div class="dash-panel">
       <div class="dash-panel-head">
-        <div class="dash-panel-eyebrow font-display"><span class="dash-panel-icon"></span>Dashboard</div>
+        <div class="dash-panel-titulo">Visão geral da frota</div>
         <div class="frow" style="margin:0;max-width:200px;flex:1">
           <select id="inicio-vista" data-fancy data-onchange="escolherVistaInicio" data-args='["$value"]'>
             <option value="unificada">Visão unificada</option>
@@ -313,7 +313,7 @@
         <div class="kpi"><div class="kpi-l">Total registados</div><div class="kpi-v" id="k-total">—</div></div>
         <div class="kpi green"><div class="kpi-l" id="k-mats-label">Matrículas</div><div class="kpi-v green" id="k-mats">—</div><div class="kpi-s" id="k-mats-sub">veículos + reboques</div></div>
         <div class="kpi red"><div class="kpi-l">Alertas ativos</div><div class="kpi-v red" id="k-alerts">—</div><div class="kpi-s" id="k-alerts-sub">críticos</div></div>
-        <div class="kpi amber"><div class="kpi-l">Custo total (€)</div><div class="kpi-v amber" id="k-custo">—</div></div>
+        <div class="kpi amber"><div class="kpi-l">Custo total</div><div class="kpi-v amber" id="k-custo">—</div></div>
         <div class="kpi"><div class="kpi-l">Custo médio/pneu</div><div class="kpi-v" id="k-med">—</div></div>
       </div>
       <div class="g2">
@@ -335,7 +335,7 @@
           <div class="ct">Gasto anual em pneus</div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Ano</th><th style="text-align:center">Pneus</th><th style="text-align:right">Custo total (€)</th><th style="text-align:right">Custo médio/pneu (€)</th></tr></thead>
+              <thead><tr><th>Ano</th><th style="text-align:center">Pneus</th><th style="text-align:right">Custo total</th><th style="text-align:right">Custo médio/pneu</th></tr></thead>
               <tbody id="tabela-anual-tbody"></tbody>
             </table>
           </div>
@@ -371,7 +371,7 @@
       </div>
       <div class="panel-body">
         <div class="card">
-          <div class="ct">Registar pneu</div>
+          <div class="ct">Veículo e montagem</div>
           <div class="g2">
             <div class="frow">
               <label>Tipo de veículo *</label>
@@ -590,9 +590,9 @@
         </div>
         <div class="card" id="frota-info-veiculo"></div>
         <div class="krow">
-          <div class="kpi green"><div class="kpi-l">Pneus activos</div><div class="kpi-v green" id="fk1">—</div></div>
+          <div class="kpi green"><div class="kpi-l">Pneus ativos</div><div class="kpi-v green" id="fk1">—</div></div>
           <div class="kpi kpi-highlight">
-            <div class="kpi-l">€ por km</div>
+            <div class="kpi-l">€ por 1000 km</div>
             <div style="display:flex;flex-direction:column;gap:3px;margin-top:2px">
               <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px">
                 <span style="font-size:10px;color:var(--text3)">Direção</span>
@@ -604,8 +604,8 @@
               </div>
             </div>
           </div>
-          <div class="kpi amber"><div class="kpi-l">Custo activo (€)</div><div class="kpi-v amber" id="fk3">—</div></div>
-          <div class="kpi"><div class="kpi-l">Custo histórico (€)</div><div class="kpi-v" id="fk4">—</div></div>
+          <div class="kpi amber"><div class="kpi-l">Custo ativo</div><div class="kpi-v amber" id="fk3">—</div></div>
+          <div class="kpi"><div class="kpi-l">Custo histórico</div><div class="kpi-v" id="fk4">—</div></div>
           <div class="kpi" id="fk5-card" data-onclick="irParaMaisUrgenteVeiculo"><div class="kpi-l"><span class="live-dot" id="fk5-dot"></span>Mais urgente</div><div class="kpi-v" id="fk5">—</div><div class="kpi-s" id="fk5-sub">rasto estimado mais baixo</div></div>
         </div>
         <div class="card hidden" id="frota-lugares-card">
@@ -623,7 +623,7 @@
               <thead><tr>
                 <th></th><th>Posição</th><th>Marca</th><th>Modelo</th><th>Medida</th><th>Fornecedor</th><th>Tipo</th>
                 <th>KMs Mont.</th><th>Mês Mont.</th><th>KMs Efect.</th><th>Rasto</th>
-                <th>Custo €</th><th>M.Obra €</th><th>Ação</th>
+                <th>Custo</th><th class="col-mo">M.Obra</th><th>Ação</th>
               </tr></thead>
               <tbody id="frota-lugares-tbody"></tbody>
             </table>
@@ -640,7 +640,7 @@
                 <th></th><th>Mês Mont.</th><th>Posição</th><th>Marca</th><th>Modelo</th><th>Medida</th><th>Fornecedor</th><th>Tipo</th>
                 <th>KMs Mont.</th><th>Mês Desmont.</th><th>KMs Desmont.</th>
                 <th>KMs Efect.</th><th>Rasto</th><th>Destino</th>
-                <th>Custo €</th><th>M.Obra €</th><th>Total €</th><th>Ação</th>
+                <th>Custo</th><th class="col-mo">M.Obra</th><th>Total</th><th>Ação</th>
               </tr></thead>
               <tbody id="frota-tbody"></tbody>
             </table>
@@ -761,15 +761,6 @@
         <div id="alertas-veiculos"><p class="empty-msg">A carregar...</p></div>
       </div>
       <div class="card">
-        <div class="ct">📐 Como o sistema calcula o desgaste</div>
-        <div class="info-box">
-          <p>A taxa de desgaste é calculada a partir dos registos de desmontagem já existentes:</p>
-          <p class="formula">Taxa (mm/1000km) = (Rasto inicial − Rasto final) ÷ KMs efetuados × 1000</p>
-          <p>Rasto inicial assumida: <strong>16mm</strong> para pneus Novos · <strong>14mm</strong> para Remix/Rechapado · <strong>10mm</strong> para Piso Aberto.</p>
-          <p>À medida que forem registadas mais desmontagens com rasto, o sistema fica mais preciso.</p>
-        </div>
-      </div>
-      <div class="card">
         <div data-onclick="toggleTabelaDesgaste" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer">
           <div class="ct" style="margin:0">Taxa de desgaste calculada por registo (tabela completa)</div>
           <span style="font-size:11px;color:var(--text3)" id="tabela-desgaste-toggle">▸ Expandir</span>
@@ -784,6 +775,15 @@
           </table>
         </div>
       </div>
+      <details class="card card-saber">
+        <summary>Como é calculado o desgaste?</summary>
+        <div class="info-box">
+          <p>A taxa de desgaste é calculada a partir dos registos de desmontagem já existentes:</p>
+          <p class="formula">Taxa (mm/1000km) = (Rasto inicial − Rasto final) ÷ KMs efetuados × 1000</p>
+          <p>Rasto inicial assumida: <strong>16mm</strong> para pneus Novos · <strong>14mm</strong> para Remix/Rechapado · <strong>10mm</strong> para Piso Aberto.</p>
+          <p>À medida que forem registadas mais desmontagens com rasto, o sistema fica mais preciso.</p>
+        </div>
+      </details>
     </div>
 
     <!-- FORNECEDORES -->
@@ -1053,7 +1053,7 @@
       <div class="krow">
         <div class="kpi blue"><div class="kpi-l">Faturas em aberto</div><div class="kpi-v blue" id="sk-faturas">—</div></div>
         <div class="kpi green"><div class="kpi-l">Pneus em armazém</div><div class="kpi-v green" id="sk-pneus">—</div></div>
-        <div class="kpi amber"><div class="kpi-l">Valor em stock (€)</div><div class="kpi-v amber" id="sk-valor">—</div></div>
+        <div class="kpi amber"><div class="kpi-l">Valor em stock</div><div class="kpi-v amber" id="sk-valor">—</div></div>
         <div class="kpi"><div class="kpi-l">Aguardam oficina</div><div class="kpi-v" id="sk-desmont">—</div></div>
         <div class="kpi"><div class="kpi-l">Envios por faturar</div><div class="kpi-v" id="sk-por-faturar">—</div></div>
       </div>
@@ -1416,7 +1416,7 @@
         </div>
         <div class="card" id="frota-info-reboque"></div>
         <div class="krow">
-          <div class="kpi green"><div class="kpi-l">Pneus activos</div><div class="kpi-v green" id="rfk1">—</div></div>
+          <div class="kpi green"><div class="kpi-l">Pneus ativos</div><div class="kpi-v green" id="rfk1">—</div></div>
           <div class="kpi kpi-highlight">
             <div class="kpi-l">€ por mês</div>
             <div style="display:flex;flex-direction:column;gap:2px;margin-top:2px">
@@ -1434,8 +1434,8 @@
               </div>
             </div>
           </div>
-          <div class="kpi amber"><div class="kpi-l">Custo activo (€)</div><div class="kpi-v amber" id="rfk3">—</div></div>
-          <div class="kpi"><div class="kpi-l">Custo histórico (€)</div><div class="kpi-v" id="rfk4">—</div></div>
+          <div class="kpi amber"><div class="kpi-l">Custo ativo</div><div class="kpi-v amber" id="rfk3">—</div></div>
+          <div class="kpi"><div class="kpi-l">Custo histórico</div><div class="kpi-v" id="rfk4">—</div></div>
           <div class="kpi" id="rfk5-card" data-onclick="irParaMaisUrgenteReboque"><div class="kpi-l"><span class="live-dot" id="rfk5-dot"></span>Mais urgente</div><div class="kpi-v" id="rfk5">—</div><div class="kpi-s" id="rfk5-sub">duração mais perto do limite</div></div>
         </div>
         <div class="card hidden" id="rfrota-lugares-card">
@@ -1449,7 +1449,7 @@
             </div>
           </div>
           <div class="table-wrap"><table>
-            <thead><tr><th></th><th>Posição</th><th>Marca</th><th>Modelo</th><th>Medida</th><th>Fornecedor</th><th>Tipo</th><th>Mês Mont.</th><th>Meses ativo</th><th>Rasto</th><th>Custo €</th><th>M.Obra €</th><th>Ação</th></tr></thead>
+            <thead><tr><th></th><th>Posição</th><th>Marca</th><th>Modelo</th><th>Medida</th><th>Fornecedor</th><th>Tipo</th><th>Mês Mont.</th><th>Meses ativo</th><th>Rasto</th><th>Custo</th><th class="col-mo">M.Obra</th><th>Ação</th></tr></thead>
             <tbody id="rfrota-lugares-tbody"></tbody>
           </table></div>
         </div>
@@ -1459,7 +1459,7 @@
             <span id="rfrota-historico-seta" style="font-size:11px;color:var(--text3);font-weight:400;flex-shrink:0;margin-left:8px">▸ Expandir</span>
           </div>
           <div class="table-wrap hidden" id="rfrota-historico-wrap"><table class="table-compact">
-            <thead><tr><th></th><th>Mês Mont.</th><th>Eixo</th><th>Marca</th><th>Modelo</th><th>Medida</th><th>Fornecedor</th><th>Tipo</th><th>Meses ativo</th><th>Mês Desmont.</th><th>Rasto</th><th>Destino</th><th>Custo €</th><th>M.Obra €</th><th>Total €</th><th>Ação</th></tr></thead>
+            <thead><tr><th></th><th>Mês Mont.</th><th>Eixo</th><th>Marca</th><th>Modelo</th><th>Medida</th><th>Fornecedor</th><th>Tipo</th><th>Meses ativo</th><th>Mês Desmont.</th><th>Rasto</th><th>Destino</th><th>Custo</th><th class="col-mo">M.Obra</th><th>Total</th><th>Ação</th></tr></thead>
             <tbody id="rfrota-tbody"></tbody>
           </table></div>
         </div>
@@ -1503,14 +1503,6 @@
     <!-- REBOQUES — ALERTAS -->
     <div class="page hidden" id="page-alertas-r">
       <div class="page-header"><h2>Alertas (Reboques)</h2><div style="display:flex;gap:8px"><button class="btn btn-sm" data-onclick="exportarAlertasReboques"><svg viewBox="0 0 24 24"><use href="#icon-file"/></svg> Excel</button><button class="btn btn-sm" data-onclick="loadAlertasReboques"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Atualizar</button></div></div>
-      <div class="card">
-        <div class="ct">📐 Limites por eixo (Semirreboque 3 eixos c/ suspensão pneumática)</div>
-        <div class="info-box">
-          <p><strong>Eixo 1 (dianteiro):</strong> Aviso: 12 meses · Crítico: 14 meses</p>
-          <p><strong>Eixo 2 (meio):</strong> Aviso: 20 meses · Crítico: 24 meses</p>
-          <p><strong>Eixo 3 (traseiro):</strong> Aviso: 12 meses · Crítico: 14 meses</p>
-        </div>
-      </div>
       <div class="alertas-stats">
         <div class="alertas-stat" data-nivel="critico" data-onclick="filtrarAlertasReboques" data-args='["critico"]'>
           <div class="alertas-stat-l">🔴 Crítico</div>
@@ -1539,6 +1531,14 @@
           <tbody id="r-hist-tbody"></tbody>
         </table></div>
       </div>
+      <details class="card card-saber">
+        <summary>Limites por eixo (semirreboque de 3 eixos com suspensão pneumática)</summary>
+        <div class="info-box">
+          <p><strong>Eixo 1 (dianteiro):</strong> Aviso: 12 meses · Crítico: 14 meses</p>
+          <p><strong>Eixo 2 (meio):</strong> Aviso: 20 meses · Crítico: 24 meses</p>
+          <p><strong>Eixo 3 (traseiro):</strong> Aviso: 12 meses · Crítico: 14 meses</p>
+        </div>
+      </details>
     </div>
 
     <!-- REBOQUES — FORNECEDORES -->

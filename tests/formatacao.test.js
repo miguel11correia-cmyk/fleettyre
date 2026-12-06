@@ -18,7 +18,7 @@ test('fmt — separador de milhares é sempre espaço', () => {
 
 test('fmtEurKm (frota.js) — formata com símbolo € e travessão para null', () => {
   const ctx = loadAppScripts(['js/utils.js', 'js/alertas.js', 'js/frota.js']);
-  assert.equal(ctx.fmtEurKm(0.0236), '€ 0.0236');
+  assert.equal(ctx.fmtEurKm(0.0236), '€\u202f23,60', 'mostrado por cada 1000 km');
   assert.equal(ctx.fmtEurKm(null), '—');
 });
 
