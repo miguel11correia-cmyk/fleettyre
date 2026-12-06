@@ -44,7 +44,7 @@ test('escIni — rasto inicial assumido por tipo de pneu', () => {
   assert.equal(ctx.escIni('Novo'), 16);
   assert.equal(ctx.escIni('Remix'), 14);
   assert.equal(ctx.escIni('Rechapado'), 14);
-  assert.equal(ctx.escIni('Piso Aberto'), 10);
+  assert.equal(ctx.escIni('Piso Aberto'), 8);
   assert.equal(ctx.escIni(undefined), 16, 'sem tipo definido, assume Novo');
 });
 

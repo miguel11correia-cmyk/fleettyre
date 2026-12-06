@@ -109,7 +109,14 @@ function fmtEur(n) {
 // nenhum dos registos mostrados a tem preenchida — é quase sempre vazia.
 function ajustarColunaMaoObra(tbodyId, registos) {
   const tabela = document.getElementById(tbodyId)?.closest('table');
-  if (tabela) tabela.classList.toggle('sem-mo', !registos.some(r => Number(r.custo_mo) > 0));
+  if (!tabela) return;
+  const semMo = !registos.some(r => Number(r.custo_mo) > 0);
+  tabela.classList.toggle('sem-mo', semMo);
+  // Linhas de lugar vazio: a célula "— vazio —" ocupa uma coluna a menos
+  // quando a M.Obra está escondida, para o botão Montar ficar em "Ação".
+  tabela.querySelectorAll('td[data-colspan-base]').forEach(td => {
+    td.colSpan = Number(td.dataset.colspanBase) - (semMo ? 1 : 0);
+  });
 }
 
 function tipoBadge(t) {
@@ -143,7 +150,7 @@ function countBy(arr, key) {
 function escIni(tipo) {
   if (tipo === 'Remix')       return 14;
   if (tipo === 'Rechapado')   return 14;
-  if (tipo === 'Piso Aberto') return 10;
+  if (tipo === 'Piso Aberto') return 8;
   return 16;
 }
 
