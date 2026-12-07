@@ -86,40 +86,51 @@ function kmsReaisOuEstimados(pneu, todosDoCamiao, kmAtualVeiculo) {
     return kmAtualVeiculo - pneu.kms_mont;
   }
 
-  // 1. Usar KMs máximos conhecidos do camião (registo mais recente com KMs)
-  const kmsMax = todosDoCamiao
-    .filter(r => r.kms_mont && r.kms_mont > 0)
-    .reduce((max, r) => Math.max(max, r.kms_mont), 0);
-
-  if (kmsMax > pneu.kms_mont) {
-    // Sabemos que o camião já andou pelo menos esta diferença
-    return kmsMax - pneu.kms_mont;
+  // 1. Sem km atual: estima-se o km atual do camião a partir das leituras
+  // registadas (KMs de montagem e de desmontagem, com o mês). Parte-se da
+  // leitura mais recente e somam-se os meses desde então ao ritmo
+  // km/mês do camião. Antes usava-se essa leitura como se fosse o km de
+  // hoje (os pneus montados antes dela ficavam com poucos km) e os pneus
+  // da última montagem eram extrapolados pelo ritmo de só duas leituras
+  // (podiam chegar a 0 mm) — o mesmo camião dava valores incoerentes.
+  const leituras = leiturasKmCamiao(todosDoCamiao);
+  const kmsMes = kmsMesCamiao(leituras);
+  const mesesDesde = mes => Math.max(0, mesesEntre(mes, mesAtual()));
+  if (pneu.kms_mont && leituras.length > 0) {
+    const ultima = leituras[leituras.length - 1];
+    const kmEstimado = ultima.km + mesesDesde(ultima.mes) * kmsMes;
+    return Math.max(0, Math.round(kmEstimado - pneu.kms_mont));
   }
 
-  // 2. Fallback: estimar por média mensal entre montagens conhecidas
-  const ordenados = todosDoCamiao
-    .filter(r => r.kms_mont && r.mes_mont)
-    .sort((a, b) => a.kms_mont - b.kms_mont);
+  // 2. Sem KMs de montagem: meses montado × ritmo do camião.
+  return Math.round(mesesDesde(pneu.mes_mont) * kmsMes);
+}
 
-  if (ordenados.length >= 2) {
-    const taxas = [];
-    for (let i = 1; i < ordenados.length; i++) {
-      const kmsDif = ordenados[i].kms_mont - ordenados[i-1].kms_mont;
-      const mesesDif = mesesEntre(ordenados[i-1].mes_mont, ordenados[i].mes_mont);
-      if (kmsDif > 0 && mesesDif > 0 && kmsDif/mesesDif <= 25000) {
-        taxas.push(kmsDif / mesesDif);
-      }
-    }
-    if (taxas.length > 0) {
-      const kmsMes = taxas.reduce((s, v) => s + v, 0) / taxas.length;
-      const meses = mesesEntre(pneu.mes_mont, mesAtual());
-      return Math.round(meses * kmsMes);
-    }
-  }
+// Leituras de conta-quilómetros conhecidas de um camião, por ordem de km.
+function leiturasKmCamiao(registos) {
+  const leituras = [];
+  registos.forEach(r => {
+    if (r.kms_mont > 0 && r.mes_mont) leituras.push({ km: r.kms_mont, mes: r.mes_mont });
+    if (r.kms_desmont > 0 && r.mes_desmont) leituras.push({ km: r.kms_desmont, mes: r.mes_desmont });
+  });
+  return leituras.sort((a, b) => a.km - b.km);
+}
 
-  // 3. Último fallback: 7500 km/mês (mais conservador)
-  const meses = mesesEntre(pneu.mes_mont, mesAtual());
-  return Math.round(meses * 7500);
+// Ritmo km/mês do camião entre a primeira e a última leitura. Com pouco
+// tempo de histórico o ritmo medido é pouco fiável (ex.: duas montagens
+// com 1-2 meses de diferença), por isso mistura-se com o valor de
+// referência (KM_MES_REFERENCIA) — tanto mais quanto mais curto o período.
+const KM_MES_REFERENCIA = 7500;
+const KM_MES_MAXIMO = 25000;
+const MESES_CREDIBILIDADE_KM_MES = 12;
+function kmsMesCamiao(leituras) {
+  if (leituras.length < 2) return KM_MES_REFERENCIA;
+  const primeira = leituras[0], ultima = leituras[leituras.length - 1];
+  const meses = mesesEntre(primeira.mes, ultima.mes);
+  const kms = ultima.km - primeira.km;
+  if (!(meses > 0) || !(kms > 0) || kms / meses > KM_MES_MAXIMO) return KM_MES_REFERENCIA;
+  const peso = meses / (meses + MESES_CREDIBILIDADE_KM_MES);
+  return peso * (kms / meses) + (1 - peso) * KM_MES_REFERENCIA;
 }
 
 function nivelDesgaste(escEstimada) {

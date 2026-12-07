@@ -793,7 +793,7 @@
           </ol>
           <p>Os níveis não saltam de um para o outro: cada média mistura-se com a do nível mais geral, conforme o número de registos que tem. Com poucos registos pesa mais a média geral; com muitos, pesa mais a média própria. Por exemplo: com <strong>2 registos</strong> a média própria conta 29%; com <strong>5</strong>, conta 50%; com <strong>20</strong>, conta 80%. Assim, um único pneu fora do normal não muda a previsão de toda a marca.</p>
 
-          <p><strong>3. Quantos KMs já fez.</strong> Usa os KMs atuais do camião (telemetria ou registo). Se não existirem, usa os KMs da montagem mais recente desse camião; se nem isso houver, estima pelos KMs por mês do camião e, em último caso, assume 7 500 km por mês. Os valores estimados aparecem com "~".</p>
+          <p><strong>3. Quantos KMs já fez.</strong> Usa os KMs atuais do camião (telemetria ou registo). Sem esse valor, estima-os: parte da última leitura de KMs registada nesse camião (numa montagem ou desmontagem) e soma os meses que passaram desde então ao ritmo de km/mês do camião. Com pouco histórico, esse ritmo é misturado com uma referência de 7 500 km por mês. Os valores estimados aparecem com "~".</p>
 
           <p><strong>4. Rasto estimado e alerta.</strong> Rasto estimado = rasto inicial − KMs feitos × taxa. Com <strong>5 mm ou menos</strong> fica em atenção; com <strong>3 mm ou menos</strong> fica crítico.</p>
 
