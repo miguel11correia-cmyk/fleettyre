@@ -1748,3 +1748,7 @@ details[open] > .fat-resumo .fat-chev { transform: rotate(90deg); }
 .card-saber[open] > summary::before { transform: rotate(45deg); }
 .card-saber[open] > summary { margin-bottom: 12px; }
 @media (prefers-reduced-motion: reduce) { .card-saber > summary::before { transition: none; } }
+
+.card-saber .info-box ol { margin: 6px 0 10px; padding-left: 20px; }
+.card-saber .info-box li { margin: 3px 0; }
+.card-saber .info-box p + p { margin-top: 8px; }
