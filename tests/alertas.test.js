@@ -95,20 +95,21 @@ test('taxaEstimada — um ÚNICO registo no nível mais específico (marca+tipo+
   assert.ok(resultado - 0.15 < 0.22 - resultado, 'fica mais perto dos 0.15 (marca, fiável) do que dos 0.22 (1 registo só)');
 });
 
-test('kmsReaisOuEstimados — cascata: telemetria real > KMs máx. conhecidos > média mensal > 7500km/mês fixo', () => {
+test('kmsReaisOuEstimados — cascata: telemetria real > última leitura + ritmo do camião > 7500km/mês fixo', () => {
   const ctx = loadAppScripts(['js/utils.js', 'js/alertas.js']);
 
   // 1) Telemetria real disponível e maior que kms_mont -> usa-a sempre primeiro.
   const comTelemetria = ctx.kmsReaisOuEstimados({ kms_mont: 1000, mes_mont: '2026-01' }, [], 9000);
   assert.equal(comTelemetria, 8000);
 
-  // 2) Sem telemetria, mas outro pneu do mesmo camião já reporta mais KMs -> usa esse mínimo garantido.
-  const comKmsMax = ctx.kmsReaisOuEstimados(
+  // 2) Sem telemetria: parte da leitura mais recente do camião (outro pneu
+  // montado este mês aos 50 000 km) e soma o ritmo desde então (0 meses).
+  const comLeitura = ctx.kmsReaisOuEstimados(
     { kms_mont: 1000, mes_mont: '2026-01' },
-    [{ kms_mont: 1000 }, { kms_mont: 50000 }],
+    [{ kms_mont: 1000, mes_mont: '2026-01' }, { kms_mont: 50000, mes_mont: ctx.mesAtual() }],
     null
   );
-  assert.equal(comKmsMax, 49000);
+  assert.equal(comLeitura, 49000);
 
   // 3) Sem nenhum dos dois, mas há pelo menos 2 montagens passadas para estimar uma média mensal.
   const comMediaMensal = ctx.kmsReaisOuEstimados(
