@@ -86,7 +86,24 @@ export async function sincronizarIntegracao(sb: any, integ: IntegracaoEmail) {
     .eq("empresa_id", integ.empresa_id);
   const nomesFornecedores: string[] = (todosFornecedores ?? []).map((f: any) => f.nome).filter(Boolean);
 
-  const { mensagens, completo, ateData, totalNaJanela, examinadas } = await adaptador.listarMensagensRecentes(tokens, desde, dominiosConhecidos, nomesFornecedores);
+  // O fornecedor pode recusar um token que ainda não "expirou" pela nossa
+  // conta (revogado, ou trocado ao voltar a ligar a conta): com OAuth,
+  // renova-se uma vez e tenta-se de novo, em vez de falhar logo.
+  let listagem;
+  try {
+    listagem = await adaptador.listarMensagensRecentes(tokens, desde, dominiosConhecidos, nomesFornecedores);
+  } catch (e) {
+    if (!/\b401\b/.test(String(e)) || !tokens.refresh_token) throw e;
+    try {
+      tokens = await adaptador.atualizarToken(tokens);
+      await sb.from("integracoes_email").update({ tokens: await encriptarCredenciais(tokens) }).eq("id", integ.id);
+    } catch (e2) {
+      await sb.from("integracoes_email").update({ ativo: false }).eq("id", integ.id);
+      return { empresa_id: integ.empresa_id, fornecedor: integ.fornecedor, ok: false, erro: `A ligação à caixa de email expirou: desliga e volta a ligar a conta. (${String(e2)})` };
+    }
+    listagem = await adaptador.listarMensagensRecentes(tokens, desde, dominiosConhecidos, nomesFornecedores);
+  }
+  const { mensagens, completo, ateData, totalNaJanela, examinadas } = listagem;
 
   // Quando o adaptador não conseguiu cobrir a janela toda numa só chamada
   // (ex: limite de segurança de CPU no IMAP, ver imap.ts), NÃO avança

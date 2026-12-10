@@ -57,6 +57,13 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ ok: false, erro: "Credenciais ilegíveis — desliga e reconecta a integração." }), { status: 400, headers: corsHeaders(req) });
   }
 
-  const resultado = await sincronizarIntegracao(sb, integ);
-  return new Response(JSON.stringify(resultado), { headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+  // Qualquer erro inesperado volta como JSON (com CORS): sem isto, o
+  // browser só via "Failed to fetch" em vez da mensagem real.
+  try {
+    const resultado = await sincronizarIntegracao(sb, integ);
+    return new Response(JSON.stringify(resultado), { headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+  } catch (e) {
+    console.error("Erro ao sincronizar integração", integ.id, e);
+    return new Response(JSON.stringify({ ok: false, erro: "Erro ao sincronizar: " + String(e).slice(0, 300) }), { status: 500, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+  }
 });
