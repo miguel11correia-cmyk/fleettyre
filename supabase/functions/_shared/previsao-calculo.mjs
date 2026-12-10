@@ -2,7 +2,7 @@
 // Cópia FIEL da lógica do frontend, para o resumo semanal por email
 // (Edge Function resumo-semanal) dar exactamente os mesmos números que
 // a app. Origem de cada função:
-//   js/utils.js            — escIni, taxaDesgaste, mesesEntre, categoriaPosicao
+//   js/utils.js            — escIni, rastoInicial, taxaDesgaste, mesesEntre, categoriaPosicao
 //   js/alertas.js          — calcularTaxasPor, misturarTaxa, taxaEstimada,
 //                            kmsReaisOuEstimados, nivelDesgaste,
 //                            calcularEstimativasDesgaste
@@ -23,6 +23,11 @@ export function escIni(tipo) {
   return 16;
 }
 
+export function rastoInicial(r) {
+  const v = Number(r.rasto_inicial);
+  return (r.rasto_inicial != null && r.rasto_inicial !== '' && v > 0 && v <= 25) ? v : escIni(r.tipo);
+}
+
 const TAXA_DESGASTE_MAX = 0.26;
 
 export function taxaDesgaste(r) {
@@ -30,7 +35,7 @@ export function taxaDesgaste(r) {
   if (kmsEf <= 0) return null;
   const efinal = r.rasto_final;
   if (efinal == null || efinal < 0 || efinal > 20) return null;
-  const desgaste = escIni(r.tipo) - efinal;
+  const desgaste = rastoInicial(r) - efinal;
   if (desgaste < 0) return null;
   const taxa = (desgaste / kmsEf) * 1000;
   if (taxa > TAXA_DESGASTE_MAX) return null;
@@ -164,7 +169,7 @@ export function calcularEstimativasDesgaste(data, kmAtualPorMat, hoje) {
     const kmsFeitos = kmsReaisOuEstimados(r, porMat[r.matricula] || [r], kmAtualV, hoje);
     const kmReal    = kmAtualV != null && r.kms_mont && kmAtualV > r.kms_mont;
     const taxa      = taxaEstimada(r, taxasPorMTP, taxasPorMT, taxasPorM, todasTaxas);
-    const escEstimada = Math.max(0, Math.round((escIni(r.tipo) - (kmsFeitos / 1000 * taxa)) * 10) / 10);
+    const escEstimada = Math.max(0, Math.round((rastoInicial(r) - (kmsFeitos / 1000 * taxa)) * 10) / 10);
     return { ...r, kmsFeitos, kmReal, taxa, escEstimada, nivel: nivelDesgaste(escEstimada) };
   });
   estimativas.sort((a, b) => a.escEstimada - b.escEstimada);

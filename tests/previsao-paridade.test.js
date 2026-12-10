@@ -50,6 +50,13 @@ function gerarFrota(hoje, somarMeses) {
     pneus.push({ id: id++, matricula: 'DOIS-' + v, posicao: 'Direção Dir', marca: 'MICHELIN', tipo: 'Novo', medida: medidas[0],
       mes_mont: somarMeses(hoje, -(10 + v)), kms_mont: 300000 + 90000 * (v + 1), custo_pneu: null, mes_desmont: null });
   }
+  // Pneus que voltaram do stock com rasto registado à montagem (e um
+  // deles já desmontado de novo, para entrar no cálculo da taxa).
+  pneus.push({ id: id++, matricula: 'AA-01-ZZ', posicao: 'Tração Esq', marca: 'MICHELIN', tipo: 'Novo', medida: medidas[0],
+    mes_mont: somarMeses(hoje, -6), kms_mont: 500000, rasto_inicial: 8, custo_pneu: null, mes_desmont: null });
+  pneus.push({ id: id++, matricula: 'AA-02-ZZ', posicao: 'Direção Esq', marca: 'HANKOOK', tipo: 'Novo', medida: medidas[0],
+    mes_mont: somarMeses(hoje, -12), kms_mont: 200000, rasto_inicial: 9.5, custo_pneu: 450,
+    mes_desmont: somarMeses(hoje, -2), kms_desmont: 280000, rasto_final: 3 });
   const reboques = [];
   for (let v = 0; v < 8; v++) {
     for (let k = 0; k < 6; k++) {

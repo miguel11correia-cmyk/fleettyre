@@ -154,6 +154,13 @@ function escIni(tipo) {
   return 16;
 }
 
+// Rasto com que o pneu foi montado: o registado na montagem (ex.: pneu
+// que voltou do stock com 8 mm) ou, sem registo, o valor do tipo.
+function rastoInicial(r) {
+  const v = Number(r.rasto_inicial);
+  return (r.rasto_inicial != null && r.rasto_inicial !== '' && v > 0 && v <= 25) ? v : escIni(r.tipo);
+}
+
 // Acima disto, um "Novo" (16mm) chegaria a crítico (3mm, 13mm de
 // desgaste) em menos de 50 000km — mínimo aceitável para desgaste
 // normal de pneus de pesados. Quase sempre é um erro de registo (ex:
@@ -170,7 +177,7 @@ function taxaDesgaste(r) {
   if (kmsEf <= 0) return null;
   const efinal = r.rasto_final;
   if (efinal == null || efinal < 0 || efinal > 20) return null;
-  const eini = escIni(r.tipo);
+  const eini = rastoInicial(r);
   const desgaste = eini - efinal;
   if (desgaste < 0) return null;
   const taxa = (desgaste / kmsEf) * 1000;
