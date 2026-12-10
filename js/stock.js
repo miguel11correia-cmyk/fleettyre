@@ -530,8 +530,6 @@ function fecharSelStock() {
 }
 
 function selecionarDeStock(linhaId, marca, medida, tipo, fornecedor, preco, subtipo) {
-  const inpRasto = document.getElementById('g-rasto');
-  if (inpRasto) inpRasto.value = '';
   document.getElementById('g-marca').value = marca;
   document.getElementById('g-medida').value = medida;
   document.getElementById('g-tipo').value = tipo;
@@ -548,8 +546,7 @@ function selecionarDeStock(linhaId, marca, medida, tipo, fornecedor, preco, subt
 }
 
 function selecionarDesmontadoDeStock(id, marca, medida, tipo, matriculaOrigem, tabela, custoPronto, fornecedorPronto, matPneu, rastoSaida) {
-  const inpRasto = document.getElementById('g-rasto');
-  if (inpRasto) inpRasto.value = rastoSaida != null ? String(rastoSaida).replace('.', ',') : '';
+
   document.getElementById('g-marca').value = marca;
   document.getElementById('g-medida').value = medida;
   document.getElementById('g-tipo').value = tipo;
@@ -557,7 +554,7 @@ function selecionarDesmontadoDeStock(id, marca, medida, tipo, matriculaOrigem, t
   document.getElementById('g-custo').value = custoPronto > 0 ? custoPronto : '';
   popularSelectorSubtipo('g-marca', 'g-subtipo');
   stockLinhaSelId      = null;
-  stockDesmontadoSelId = { id, tabela, matPneu: matPneu || null };
+  stockDesmontadoSelId = { id, tabela, matPneu: matPneu || null, rastoSaida: rastoSaida != null && Number(rastoSaida) > 0 && Number(rastoSaida) <= 25 ? Number(rastoSaida) : null };
   const msg = '✓ Pneu de armazém: ' + marca + ' ' + medida + ' ' + tipo + (custoPronto > 0 ? ' · ' + fmtEur(custoPronto) : '') + (rastoSaida != null ? ' · saiu com ' + rastoSaida + ' mm' : '') + ' · ' + (tabela === 'reboques' ? 'reboque' : 'veículo') + ' ' + matriculaOrigem;
   document.getElementById('g-stock-info').textContent = msg;
   document.getElementById('g-stock-info').classList.remove('hidden');

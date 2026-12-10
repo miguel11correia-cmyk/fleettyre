@@ -42,13 +42,20 @@ function abrirEdicaoBulkFrota() {
 // pneu, não soma: Tração tem o dobro dos pneus de Direção, por isso
 // somar o custo de todos inflava sempre o €/km de Tração, mesmo quando
 // cada pneu de Tração é mais barato por km do que um de Direção.
+//
+// Só entram pneus com custo E com pelo menos KMS_MIN_EUR_KM feitos: um
+// pneu acabado de montar (ex.: 189 km) dava "€ 2 587 por 1000 km" — a
+// conta está certa, mas não diz nada sobre o custo real do pneu.
+const KMS_MIN_EUR_KM = 10000;
 function eurKmPorCategoria(data, activosArr0, categoria, kmAtual) {
-  const ativosCat = activosArr0.filter(r => categoriaPosicao(r.posicao) === categoria);
-  const kmsArr = ativosCat.filter(r => r.mes_mont && r.kms_mont).map(r => kmsReaisOuEstimados(r, data, kmAtual));
-  const kmsMed = kmsArr.length > 0 ? kmsArr.reduce((s, v) => s + v, 0) / kmsArr.length : null;
-  const comCusto = ativosCat.filter(r => r.custo_pneu != null && r.custo_pneu > 0);
-  const custoMed = comCusto.length > 0 ? comCusto.reduce((s, r) => s + Number(r.custo_pneu), 0) / comCusto.length : null;
-  return (custoMed && custoMed > 0 && kmsMed && kmsMed > 0) ? custoMed / kmsMed : null;
+  const validos = activosArr0
+    .filter(r => categoriaPosicao(r.posicao) === categoria && Number(r.custo_pneu) > 0 && r.mes_mont && r.kms_mont)
+    .map(r => ({ custo: Number(r.custo_pneu), kms: kmsReaisOuEstimados(r, data, kmAtual) }))
+    .filter(x => x.kms >= KMS_MIN_EUR_KM);
+  if (validos.length === 0) return null;
+  const custoMed = validos.reduce((s, x) => s + x.custo, 0) / validos.length;
+  const kmsMed = validos.reduce((s, x) => s + x.kms, 0) / validos.length;
+  return custoMed / kmsMed;
 }
 
 // €/km mostrado por 1000 km ("€ 2,70" em vez de "€ 0.0027"), a mesma

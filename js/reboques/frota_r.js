@@ -40,13 +40,18 @@ function abrirEdicaoBulkReboque() {
 // pneu (meses desde a montagem até hoje). Tem de ser média por pneu, não
 // soma: configurações de rodado duplo têm o dobro dos pneus por eixo,
 // por isso somar o custo de todos inflava sempre o €/mês desses eixos.
+// Só entram pneus com custo e pelo menos MESES_MIN_EUR_MES de uso: um
+// pneu montado há 1 mês mostrava o custo inteiro como "€/mês".
+const MESES_MIN_EUR_MES = 3;
 function eurMesPorEixo(activos, eixo, hoje) {
-  const ativosEixo = activos.filter(r => r.eixo === eixo);
-  const mesesArr = ativosEixo.filter(r => r.mes_mont).map(r => mesesEntre(r.mes_mont, hoje));
-  const mesesMed = mesesArr.length > 0 ? mesesArr.reduce((s, v) => s + v, 0) / mesesArr.length : null;
-  const comCusto = ativosEixo.filter(r => r.custo_pneu > 0);
-  const custoMed = comCusto.length > 0 ? comCusto.reduce((s, r) => s + Number(r.custo_pneu), 0) / comCusto.length : null;
-  return (custoMed && custoMed > 0 && mesesMed && mesesMed > 0) ? fmtEur(custoMed / mesesMed) : '—';
+  const validos = activos
+    .filter(r => r.eixo === eixo && Number(r.custo_pneu) > 0 && r.mes_mont)
+    .map(r => ({ custo: Number(r.custo_pneu), meses: mesesEntre(r.mes_mont, hoje) }))
+    .filter(x => x.meses >= MESES_MIN_EUR_MES);
+  if (validos.length === 0) return '—';
+  const custoMed = validos.reduce((s, x) => s + x.custo, 0) / validos.length;
+  const mesesMed = validos.reduce((s, x) => s + x.meses, 0) / validos.length;
+  return fmtEur(custoMed / mesesMed);
 }
 
 // Clique no card "Mais urgente" — vai direto a Alertas (Reboques) já

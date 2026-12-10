@@ -490,12 +490,9 @@ async function _guardarRegistoGeralUnico(pos) {
     if (!kms || kms <= 0) { showFeedback('g-feedback', 'KMs do conta-quilómetros é obrigatório.', true); return false; }
     registo.kms_mont    = kms;
     registo.kms_desmont = null;
-    // Rasto à montagem: só quando o pneu não vem com o rasto de fábrica do
-    // tipo (ex.: voltou do stock com 8 mm). Vazio = valor do tipo.
-    const rastoStr = document.getElementById('g-rasto').value.trim().replace(',', '.');
-    const rasto = rastoStr !== '' ? parseFloat(rastoStr) : null;
-    if (rasto != null && !(rasto > 0 && rasto <= 25)) { showFeedback('g-feedback', 'Rasto à montagem inválido (entre 0 e 25 mm).', true); return false; }
-    registo.rasto_inicial = rasto;
+    // Pneu que volta do stock sem passar pela oficina: o desgaste conta a
+    // partir do rasto com que saiu (ver selecionarDesmontadoDeStock).
+    registo.rasto_inicial = stockDesmontadoSelId?.rastoSaida ?? null;
   } else {
     registo.eixo = eixoDoLugar(pos);
   }
@@ -509,7 +506,7 @@ async function _guardarRegistoGeralUnico(pos) {
 }
 
 function limparFormGeral() {
-  ['g-mat', 'g-mes', 'g-pos', 'g-eixo', 'g-kms', 'g-rasto', 'g-marca', 'g-medida', 'g-subtipo', 'g-forn', 'g-matpneu', 'g-custo', 'g-mo']
+  ['g-mat', 'g-mes', 'g-pos', 'g-eixo', 'g-kms', 'g-marca', 'g-medida', 'g-subtipo', 'g-forn', 'g-matpneu', 'g-custo', 'g-mo']
     .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   document.getElementById('g-tipo').value = 'Novo';
   document.getElementById('g-quantidade').value = 1;
