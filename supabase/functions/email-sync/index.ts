@@ -47,7 +47,13 @@ Deno.serve(async (req) => {
       resultados.push({ empresa_id: integ.empresa_id, fornecedor: integ.fornecedor, ok: false, erro: "Credenciais ilegíveis — reconecta a integração." });
       continue;
     }
-    resultados.push(await sincronizarIntegracao(sb, integ));
+    // Um erro numa caixa não pode impedir a sincronização das outras.
+    try {
+      resultados.push(await sincronizarIntegracao(sb, integ));
+    } catch (e) {
+      console.error("Erro ao sincronizar integração", integ.id, e);
+      resultados.push({ empresa_id: integ.empresa_id, fornecedor: integ.fornecedor, ok: false, erro: String(e).slice(0, 300) });
+    }
   }
 
   return new Response(JSON.stringify({ integracoes: resultados }, null, 2), {
