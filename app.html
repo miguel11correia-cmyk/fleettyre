@@ -403,7 +403,10 @@
               </div>
             </div>
           </div>
-          <div class="frow" id="g-kms-row"><label>KMs no conta-quilómetros *</label><input type="text" inputmode="numeric" id="g-kms" placeholder="ex: 638 591" data-oninput="maskKmsInput" data-args='["$this"]'></div>
+          <div class="g2" id="g-kms-row">
+            <div class="frow"><label>KMs no conta-quilómetros *</label><input type="text" inputmode="numeric" id="g-kms" placeholder="ex: 638 591" data-oninput="maskKmsInput" data-args='["$this"]'></div>
+            <div class="frow"><label>Rasto à montagem (mm)</label><input type="text" inputmode="decimal" id="g-rasto" placeholder="Vazio: o do tipo (Novo 16 mm)"></div>
+          </div>
         </div>
         <div class="card">
           <div class="ct">Pneu</div>
@@ -780,7 +783,7 @@
         <div class="info-box">
           <p><strong>1. Quanto gasta cada pneu.</strong> Sempre que um pneu é desmontado com o rasto medido, o sistema calcula quantos milímetros perdeu por cada 1000 km:</p>
           <p class="formula">Taxa (mm/1000 km) = (Rasto inicial − Rasto final) ÷ KMs efetuados × 1000</p>
-          <p>Rasto inicial assumido: <strong>16 mm</strong> para Novos · <strong>14 mm</strong> para Remix/Rechapado · <strong>8 mm</strong> para Piso Aberto.</p>
+          <p>Rasto inicial assumido: <strong>16 mm</strong> para Novos · <strong>14 mm</strong> para Remix/Rechapado · <strong>8 mm</strong> para Piso Aberto. Se o pneu foi montado com outro rasto (ex.: voltou do stock com 8 mm), usa-se o rasto registado na montagem.</p>
           <p>Registos com erros evidentes ficam de fora: rasto final fora de 0 a 20 mm, ou uma taxa acima de 0,26 mm/1000 km (um pneu novo chegaria a crítico em menos de 50 000 km, o que quase sempre é um engano nos KMs ou um rebentamento).</p>
 
           <p><strong>2. Que taxa usar em cada pneu montado (sistema em cascata).</strong> Para cada pneu na frota, o sistema procura a média das desmontagens mais parecidas, do mais específico para o mais geral:</p>

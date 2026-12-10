@@ -183,7 +183,7 @@ function calcularEstimativasDesgaste(data, kmAtualPorMat) {
     const kmsFeitos = kmsReaisOuEstimados(r, porMat[r.matricula] || [r], kmAtualV);
     const kmReal    = kmAtualV != null && r.kms_mont && kmAtualV > r.kms_mont;
     const taxa      = taxaEstimada(r, taxasPorMTP, taxasPorMT, taxasPorM, todasTaxas);
-    const escInicial = escIni(r.tipo);
+    const escInicial = rastoInicial(r);
     const escEstimada = Math.max(0, Math.round((escInicial - (kmsFeitos / 1000 * taxa)) * 10) / 10);
     const nivel = nivelDesgaste(escEstimada);
     return { ...r, kmsFeitos, kmReal, taxa, escEstimada, nivel };
