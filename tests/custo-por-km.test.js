@@ -57,3 +57,16 @@ test('eurMesPorEixo (reboques/frota_r.js) — mesma correção para reboques', (
   const paraNumero = (texto) => Number(texto.replace('€', '').replace(',', '.').trim());
   assert.ok(paraNumero(e2) < paraNumero(e1), `Eixo 2 (${e2}) devia ser mais barato que Eixo 1 (${e1})`);
 });
+
+test('eurKmPorCategoria — pneus acabados de montar (poucos km) não entram na conta', () => {
+  // Caso real: 4 pneus de tração montados este mês com ~189 km davam
+  // "€ 2 587 por 1000 km".
+  const ctx = loadAppScripts(['js/utils.js', 'js/alertas.js', 'js/frota.js']);
+  const p = (id, kms_mont) => ({ id, matricula: 'AC-01-NA', posicao: 'Tração Esq Int', mes_mont: ctx.mesAtual(), kms_mont, custo_pneu: 488.97, mes_desmont: null });
+  const recentes = [p(1, 605491), p(2, 605491)];
+  assert.equal(ctx.eurKmPorCategoria(recentes, recentes, 'Tração', 605680), null);
+  // Com um pneu já rodado ao lado, só esse conta: 500 € ÷ 50 000 km.
+  const rodado = { ...p(3, 555680), custo_pneu: 500 };
+  const todos = [...recentes, rodado];
+  assert.ok(Math.abs(ctx.eurKmPorCategoria(todos, todos, 'Tração', 605680) - 0.01) < 1e-9);
+});
