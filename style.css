@@ -460,7 +460,10 @@ body {
    pelo rótulo, não pela cor. Border-top uniforme para todos. */
 .kpi.blue, .kpi.green, .kpi.amber, .kpi.red { border-top-color: var(--border2); }
 .kpi-l { font-size: 11px; color: var(--text2); margin-bottom: 5px; }
-.kpi-v { font-size: 22px; font-weight: 500; line-height: 1.1; color: var(--text); letter-spacing: -0.01em; }
+/* O valor nunca parte em duas linhas: se não couber, a letra encolhe só
+   nesse cartão (ver encaixarValoresKpi, js/utils.js). */
+.kpi { min-width: 0; }
+.kpi-v { font-size: 22px; font-weight: 500; line-height: 1.1; color: var(--text); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kpi-s { font-size: 10px; color: var(--text3); margin-top: 3px; letter-spacing: 0.1px; }
 .kpi-v.blue, .kpi-v.green, .kpi-v.amber, .kpi-v.red { color: var(--text); }
 
