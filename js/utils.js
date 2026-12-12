@@ -739,3 +739,51 @@ function prepararCanvasBarras(canvas, numCategorias, limiarScroll, pxPorBarra) {
   outer.classList.toggle('bar-scroll-outer', precisaScroll);
   inner.style.width = precisaScroll ? (numCategorias * pxPorBarra) + 'px' : '100%';
 }
+
+// ── VALORES DOS CARTÕES (KPI) ─────────────────────────────────────
+// Um valor grande (ex.: "€ 105 144,28") partia em duas linhas no cartão.
+// Agora fica sempre numa linha: se não couber, a letra desse valor
+// encolhe o necessário (até um mínimo legível); os que cabem ficam no
+// tamanho normal. Reage a mudanças de texto e de largura da janela.
+const KPI_FONTE_MIN = 13;
+function encaixarValorKpi(el) {
+  if (!el || el.style.fontSize && !el.dataset.kpiAuto) return; // tamanho fixo definido à mão no HTML
+  el.style.fontSize = '';
+  delete el.dataset.kpiAuto;
+  if (!el.clientWidth) return; // escondido: volta a medir quando aparecer
+  // Largura real do texto (com fração de píxel): scrollWidth arredonda e
+  // deixava passar textos meio píxel maiores, que apareciam com "…".
+  const larguraTexto = () => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    return r.getBoundingClientRect().width;
+  };
+  let tam = parseFloat(getComputedStyle(el).fontSize);
+  while (larguraTexto() > el.clientWidth - 1 && tam > KPI_FONTE_MIN) {
+    tam -= 1;
+    el.style.fontSize = tam + 'px';
+    el.dataset.kpiAuto = '1';
+  }
+}
+function encaixarValoresKpi() {
+  document.querySelectorAll('.kpi-v').forEach(encaixarValorKpi);
+}
+if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined' && document.addEventListener) {
+  document.addEventListener('DOMContentLoaded', () => {
+    const obs = new MutationObserver(muts => {
+      const alvos = new Set();
+      muts.forEach(m => {
+        const n = m.target.nodeType === 3 ? m.target.parentElement : m.target;
+        const kv = n && n.closest && n.closest('.kpi-v');
+        if (kv) alvos.add(kv);
+        else if (m.type === 'attributes' && n && n.classList) n.querySelectorAll('.kpi-v').forEach(e => alvos.add(e));
+      });
+      alvos.forEach(encaixarValorKpi);
+    });
+    obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+    let t;
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(encaixarValoresKpi, 120); });
+    // A fonte da app (Inter) chega depois do primeiro desenho e é mais larga.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(encaixarValoresKpi);
+  });
+}

@@ -146,7 +146,9 @@ function abrirPainelPassword() {
 
 function abrirContaDefinicoes() {
   document.getElementById('pw-email-alvo').textContent = currentUser.email;
+  document.getElementById('conta-email').textContent = currentUser.email;
   document.getElementById('pw-feedback').classList.add('hidden');
+  esconderConfirmacaoPassword();
   carregarPreferenciaResumo();
 }
 
@@ -181,6 +183,16 @@ function fecharPainelPassword() {
 
 // Mesma via do "Esqueci-me da password": envia um link de recuperação por
 // email em vez de mudar a password logo ali — a pessoa prossegue pelo link.
+// "Alterar password" primeiro; só depois se mostra o envio do email.
+function mostrarConfirmacaoPassword() {
+  document.getElementById('pw-confirmar').classList.remove('hidden');
+  document.getElementById('pw-btn-alterar').classList.add('hidden');
+}
+function esconderConfirmacaoPassword() {
+  document.getElementById('pw-confirmar').classList.add('hidden');
+  document.getElementById('pw-btn-alterar').classList.remove('hidden');
+}
+
 async function enviarEmailMudarPassword() {
   loading(true);
   const { error } = await sb.auth.resetPasswordForEmail(currentUser.email, {
@@ -192,6 +204,7 @@ async function enviarEmailMudarPassword() {
     showFeedback('pw-feedback', 'Erro: ' + error.message, true);
     return;
   }
+  esconderConfirmacaoPassword();
   showFeedback('pw-feedback', 'Email enviado. Verifica a tua caixa de correio para definires a nova password.');
 }
 

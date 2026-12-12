@@ -460,7 +460,10 @@ body {
    pelo rótulo, não pela cor. Border-top uniforme para todos. */
 .kpi.blue, .kpi.green, .kpi.amber, .kpi.red { border-top-color: var(--border2); }
 .kpi-l { font-size: 11px; color: var(--text2); margin-bottom: 5px; }
-.kpi-v { font-size: 22px; font-weight: 500; line-height: 1.1; color: var(--text); letter-spacing: -0.01em; }
+/* O valor nunca parte em duas linhas: se não couber, a letra encolhe só
+   nesse cartão (ver encaixarValoresKpi, js/utils.js). */
+.kpi { min-width: 0; }
+.kpi-v { font-size: 22px; font-weight: 500; line-height: 1.1; color: var(--text); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kpi-s { font-size: 10px; color: var(--text3); margin-top: 3px; letter-spacing: 0.1px; }
 .kpi-v.blue, .kpi-v.green, .kpi-v.amber, .kpi-v.red { color: var(--text); }
 
@@ -1752,3 +1755,77 @@ details[open] > .fat-resumo .fat-chev { transform: rotate(90deg); }
 .card-saber .info-box ol { margin: 6px 0 10px; padding-left: 20px; }
 .card-saber .info-box li { margin: 3px 0; }
 .card-saber .info-box p + p { margin-top: 8px; }
+
+/* ── Definições › Email: listas agrupadas (caixas ligadas / ligar nova) ── */
+#page-email-integracao .def-grupo-t:first-of-type { margin-top: 0; }
+.eml-grupo { margin-bottom: 4px; }
+.eml-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  position: relative;
+  min-width: 0;
+}
+.eml-grupo > .eml-linha + .eml-linha::before,
+.eml-grupo > .eml-linha + .eml-imap::before,
+.eml-grupo > .eml-linha + details > summary::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 54px; right: 0;
+  border-top: 0.5px solid var(--border);
+}
+.eml-imap { position: relative; }
+.eml-txt { flex: 1; min-width: 0; }
+.eml-conta {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.eml-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.eml-acoes { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.btn-link-perigo { background: none; border-color: transparent; color: var(--red); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-link-perigo:hover { background: var(--red-bg, #fdecec); }
+}
+.eml-vazio { padding: 14px; font-size: 13px; color: var(--text2); }
+.eml-imap > summary { list-style: none; cursor: pointer; }
+.eml-imap > summary::-webkit-details-marker { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .eml-imap > summary:hover { background: var(--bg); }
+}
+.eml-chev { font-size: 20px; transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.eml-imap[open] .eml-chev { transform: rotate(90deg); }
+.eml-form { padding: 4px 14px 14px 54px; }
+.eml-form .g2 { margin-bottom: 10px; }
+.eml-nota { font-size: 11px; color: var(--text3); margin: 8px 14px 0; }
+@media (max-width: 600px) {
+  .eml-ligada { flex-wrap: wrap; }
+  .eml-ligada .eml-acoes { width: 100%; padding-left: 40px; }
+  .eml-form { padding-left: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .eml-chev { transition: none; } }
+
+/* Interruptor (estilo iOS) para opções ligado/desligado */
+.interruptor {
+  appearance: none; -webkit-appearance: none;
+  width: 44px; height: 26px; flex-shrink: 0;
+  border-radius: 13px;
+  background: var(--border2, #d1d1d6);
+  position: relative; cursor: pointer; margin: 0;
+  transition: background .2s cubic-bezier(.2,.8,.2,1);
+}
+.interruptor::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  transition: transform .2s cubic-bezier(.2,.8,.2,1);
+}
+.interruptor:checked { background: #34c759; }
+.interruptor:checked::after { transform: translateX(18px); }
+.interruptor:focus-visible { outline: 2px solid var(--blue, #007aff); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .interruptor, .interruptor::after { transition: none; } }
+#def-sec-conta .feedback { margin: 8px 0 0; }

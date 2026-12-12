@@ -54,7 +54,6 @@ const NOME_FORNECEDOR = { outlook: 'Outlook', google: 'Google', imap: 'IMAP' };
 // já ligadas) e continua sempre a oferecer "ligar mais uma", nunca um
 // estado binário ligado/desligado. Cada linha identifica-se sempre
 // pelo `id` da integração (fornecedor deixou de ser único por empresa).
-const FORNECEDORES_EMAIL = ['outlook', 'google', 'imap'];
 
 async function carregarStatusEmail() {
   const el = document.getElementById('email-forn-status');
@@ -67,57 +66,86 @@ async function carregarStatusEmail() {
     return;
   }
 
-  const porFornecedor = { outlook: [], google: [], imap: [] };
-  (resposta.integracoes || []).forEach(i => { (porFornecedor[i.fornecedor] || (porFornecedor[i.fornecedor] = [])).push(i); });
-
-  el.innerHTML = FORNECEDORES_EMAIL.map(f => blocoFornecedorEmail(f, porFornecedor[f] || [])).join('');
+  el.innerHTML = htmlPaginaEmail(resposta.integracoes || []);
 }
 
-// Uma linha por integração já ligada (conta/última sincronização +
-// Sincronizar/Desligar, identificada sempre pelo id).
+// Página em listas agrupadas (como o resto das Definições): primeiro as
+// caixas já ligadas, depois as formas de ligar uma nova. O IMAP precisa
+// de servidor e credenciais, por isso abre um pequeno formulário.
+const SVG_EMAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>';
+const SVG_SERVIDOR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>';
+const ESTILO_FORNECEDOR_EMAIL = {
+  google:  { cor: '#ea4335', nome: 'Gmail / Google Workspace', svg: SVG_EMAIL },
+  outlook: { cor: '#0a64c2', nome: 'Outlook / Microsoft 365', svg: SVG_EMAIL },
+  imap:    { cor: '#8e8e93', nome: 'Outro email (IMAP)', svg: SVG_SERVIDOR },
+};
+
+function icoFornecedorEmail(fornecedor) {
+  const e = ESTILO_FORNECEDOR_EMAIL[fornecedor] || ESTILO_FORNECEDOR_EMAIL.imap;
+  return `<span class="def-ico" style="background:${e.cor}">${e.svg}</span>`;
+}
+
 function linhaIntegracaoEmail(integ) {
-  const ultima = integ.ultima_sincronizacao
-    ? new Date(integ.ultima_sincronizacao).toLocaleString('pt-PT')
+  const e = ESTILO_FORNECEDOR_EMAIL[integ.fornecedor] || ESTILO_FORNECEDOR_EMAIL.imap;
+  const quando = integ.ultima_sincronizacao
+    ? 'sincronizado ' + relativo(integ.ultima_sincronizacao)
     : 'ainda não sincronizado';
-  return `<div class="card" style="margin-bottom:10px">
-    <p style="margin-bottom:10px">Ligado a <strong>${escapeHtml(integ.conta_email) || '—'}</strong> · última sincronização: ${ultima}</p>
-    <div style="display:flex;gap:8px">
-      <button class="btn btn-p" data-onclick="sincronizarEmailAgora" ${argsAttr(integ.id, '$this')}>↻ Sincronizar agora</button>
-      <button class="btn" data-onclick="desligarEmail" ${argsAttr(integ.id, integ.conta_email)}>Desligar</button>
+  return `<div class="eml-linha eml-ligada">
+    ${icoFornecedorEmail(integ.fornecedor)}
+    <div class="eml-txt">
+      <div class="eml-conta">${escapeHtml(integ.conta_email) || '—'}</div>
+      <div class="eml-sub">${escapeHtml(e.nome.split(' / ')[0])} · ${quando}</div>
+    </div>
+    <div class="eml-acoes">
+      <button class="btn btn-sm" data-onclick="sincronizarEmailAgora" ${argsAttr(integ.id, '$this')} title="Sincronizar agora"><svg viewBox="0 0 24 24"><use href="#icon-refresh"/></svg> Sincronizar</button>
+      <button class="btn btn-sm btn-link-perigo" data-onclick="desligarEmail" ${argsAttr(integ.id, integ.conta_email)}>Desligar</button>
     </div>
   </div>`;
 }
 
-// Bloco de um fornecedor: as linhas já ligadas (0 a N), seguidas sempre
-// do botão (Outlook/Google) ou formulário (IMAP, precisa de servidor/
-// credenciais, não é só OAuth) para ligar mais uma — nunca escondido
-// só porque já há uma ligação desse fornecedor.
-function blocoFornecedorEmail(fornecedor, lista) {
-  const nome = NOME_FORNECEDOR[fornecedor] || fornecedor;
-  const linhas = lista.map(linhaIntegracaoEmail).join('');
+function htmlPaginaEmail(integracoes) {
+  const ligadas = integracoes.length
+    ? integracoes.map(linhaIntegracaoEmail).join('')
+    : '<div class="eml-vazio">Ainda não há nenhuma caixa ligada. As faturas dos fornecedores que chegam por email aparecem em Início › Faturas.</div>';
 
-  if (fornecedor === 'imap') {
-    const rotulo = lista.length > 0 ? 'Ligar outra caixa por IMAP' : 'Ligar por IMAP';
-    return `${linhas}<div class="card" style="margin-bottom:10px">
-      <p style="font-size:11px;color:var(--text2);margin-bottom:8px">${rotulo} (email de alojamento normal, sem ser Microsoft 365/Google Workspace):</p>
-      <div class="g2">
-        <div class="frow"><label>Servidor IMAP</label><input type="text" id="imap-host" placeholder="ex: mail.aempresa.pt"></div>
-        <div class="frow"><label>Porta</label><input type="number" id="imap-port" value="993"></div>
-      </div>
-      <div class="g2">
-        <div class="frow"><label>Email</label><input type="email" id="imap-usuario" placeholder="geral@aempresa.pt"></div>
-        <div class="frow"><label>Password</label><input type="password" id="imap-password"></div>
-      </div>
-      <button class="btn btn-p" data-onclick="ligarImap">Ligar por IMAP</button>
-    </div>`;
-  }
-
-  const fnLigar = fornecedor === 'outlook' ? 'ligarOutlook' : 'ligarGoogle';
-  const textoBotao = lista.length > 0 ? `+ Ligar outra conta ${nome}` : `Ligar ${nome}`;
-  return `${linhas}<div class="card" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-    <span>${nome}</span>
-    <button class="btn btn-brand" data-onclick="${fnLigar}">${textoBotao}</button>
+  const opcao = (forn, fn, sub) => `<div class="eml-linha">
+    ${icoFornecedorEmail(forn)}
+    <div class="eml-txt">
+      <div class="eml-conta">${ESTILO_FORNECEDOR_EMAIL[forn].nome}</div>
+      <div class="eml-sub">${sub}</div>
+    </div>
+    <div class="eml-acoes"><button class="btn btn-sm" data-onclick="${fn}">Ligar</button></div>
   </div>`;
+
+  return `<div class="def-grupo-t">Caixas ligadas</div>
+    <div class="def-grupo eml-grupo">${ligadas}</div>
+    <div class="def-grupo-t">Ligar uma caixa</div>
+    <div class="def-grupo eml-grupo">
+      ${opcao('google', 'ligarGoogle', 'Entra com a conta Google')}
+      ${opcao('outlook', 'ligarOutlook', 'Entra com a conta Microsoft')}
+      <details class="eml-imap">
+        <summary class="eml-linha">
+          ${icoFornecedorEmail('imap')}
+          <div class="eml-txt">
+            <div class="eml-conta">${ESTILO_FORNECEDOR_EMAIL.imap.nome}</div>
+            <div class="eml-sub">Email do alojamento do domínio (ex.: geral@aempresa.pt)</div>
+          </div>
+          <span class="def-chev eml-chev">›</span>
+        </summary>
+        <div class="eml-form">
+          <div class="g2">
+            <div class="frow"><label>Servidor IMAP</label><input type="text" id="imap-host" placeholder="ex: mail.aempresa.pt" autocomplete="off"></div>
+            <div class="frow"><label>Porta</label><input type="number" id="imap-port" value="993"></div>
+          </div>
+          <div class="g2">
+            <div class="frow"><label>Email</label><input type="email" id="imap-usuario" placeholder="geral@aempresa.pt" autocomplete="off"></div>
+            <div class="frow"><label>Password</label><input type="password" id="imap-password" autocomplete="new-password"></div>
+          </div>
+          <button class="btn btn-brand" data-onclick="ligarImap">Ligar caixa</button>
+        </div>
+      </details>
+    </div>
+    <p class="eml-nota">A app só lê os emails com PDF de fornecedores de pneus; nunca envia nem apaga nada. A sincronização é automática a cada 15 minutos.</p>`;
 }
 
 async function ligarOutlook() {
