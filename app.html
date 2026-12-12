@@ -980,21 +980,46 @@
           <button type="button" class="def-voltar" data-onclick="voltarListaDefinicoes">‹ Definições</button>
           <section class="def-sec hidden" id="def-sec-conta">
             <div class="page-header"><h2>A minha conta</h2></div>
-            <div class="card">
-                <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px">Password</div>
-                <p>Vamos enviar um email para <strong id="pw-email-alvo"></strong> com um link para definires uma nova password.</p>
-                <button class="btn btn-p w100" data-onclick="enviarEmailMudarPassword" style="margin-top:12px">Enviar email</button>
-                <div id="pw-feedback" class="feedback hidden"></div>
-
-                <div id="conta-resumo-bloco" class="hidden" style="margin-top:22px;padding-top:14px;border-top:0.5px solid var(--border)">
-                  <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px">Notificações</div>
-                  <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer">
-                    <input type="checkbox" id="conta-resumo-semanal" data-onchange="alterarResumoSemanal" data-args='["$this"]' style="margin-top:2px">
-                    <span>Receber o resumo semanal por email (segunda-feira de manhã): pneus críticos e previsão de trocas.</span>
-                  </label>
-                  <div id="conta-feedback" class="feedback hidden"></div>
+            <div class="def-grupo-t">Conta</div>
+            <div class="def-grupo eml-grupo">
+              <div class="eml-linha">
+                <span class="def-ico" style="background:#8e8e93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+                <div class="eml-txt">
+                  <div class="eml-conta" id="conta-email"></div>
+                  <div class="eml-sub">Email com que entras na app</div>
                 </div>
-              
+              </div>
+              <div class="eml-linha" id="pw-linha">
+                <span class="def-ico" style="background:#5856d6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                <div class="eml-txt">
+                  <div class="eml-conta">Password</div>
+                  <div class="eml-sub">Para mudar, enviamos-te um link por email</div>
+                </div>
+                <div class="eml-acoes"><button class="btn btn-sm" id="pw-btn-alterar" data-onclick="mostrarConfirmacaoPassword">Alterar password</button></div>
+              </div>
+              <div class="eml-form hidden" id="pw-confirmar">
+                <p class="eml-sub" style="font-size:13px;margin:0 0 10px">Vamos enviar um email para <strong id="pw-email-alvo"></strong> com um link para definires a nova password.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn btn-brand" data-onclick="enviarEmailMudarPassword">Enviar email</button>
+                  <button class="btn" data-onclick="esconderConfirmacaoPassword">Cancelar</button>
+                </div>
+              </div>
+            </div>
+            <div id="pw-feedback" class="feedback hidden"></div>
+
+            <div id="conta-resumo-bloco" class="hidden">
+              <div class="def-grupo-t">Notificações</div>
+              <div class="def-grupo eml-grupo">
+                <label class="eml-linha" style="cursor:pointer">
+                  <span class="def-ico" style="background:#ff3b30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+                  <div class="eml-txt">
+                    <div class="eml-conta">Resumo semanal por email</div>
+                    <div class="eml-sub">Segunda-feira de manhã: pneus críticos e previsão de trocas</div>
+                  </div>
+                  <input type="checkbox" class="interruptor" id="conta-resumo-semanal" data-onchange="alterarResumoSemanal" data-args='["$this"]'>
+                </label>
+              </div>
+              <div id="conta-feedback" class="feedback hidden"></div>
             </div>
           </section>
         </div>

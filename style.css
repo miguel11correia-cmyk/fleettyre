@@ -1808,3 +1808,24 @@ details[open] > .fat-resumo .fat-chev { transform: rotate(90deg); }
   .eml-form { padding-left: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .eml-chev { transition: none; } }
+
+/* Interruptor (estilo iOS) para opções ligado/desligado */
+.interruptor {
+  appearance: none; -webkit-appearance: none;
+  width: 44px; height: 26px; flex-shrink: 0;
+  border-radius: 13px;
+  background: var(--border2, #d1d1d6);
+  position: relative; cursor: pointer; margin: 0;
+  transition: background .2s cubic-bezier(.2,.8,.2,1);
+}
+.interruptor::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  transition: transform .2s cubic-bezier(.2,.8,.2,1);
+}
+.interruptor:checked { background: #34c759; }
+.interruptor:checked::after { transform: translateX(18px); }
+.interruptor:focus-visible { outline: 2px solid var(--blue, #007aff); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .interruptor, .interruptor::after { transition: none; } }
+#def-sec-conta .feedback { margin: 8px 0 0; }
