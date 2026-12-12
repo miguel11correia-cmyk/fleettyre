@@ -4,7 +4,7 @@
 // js/compras.js. Este ficheiro fica só com a gestão (Configuração >
 // Marcas): lista de marcas e os seus subtipos/modelos.
 
-let marcGestaoExpandida = false;
+let marcGestaoExpandida = true; // página inteira: lista aberta por omissão
 let listaSubtipos       = [];
 let subtipoMarcaId      = null;
 
@@ -18,16 +18,16 @@ async function renderGestaoMarcas() {
     : '01';
 
   container.innerHTML = `
-    <div style="display:flex;gap:8px;margin-bottom:12px;align-items:flex-end">
-      <div class="frow" style="margin:0;flex:0 0 80px">
+    <div class="form-adicionar">
+      <div class="frow fa-cod">
         <label>Código</label>
         <input type="text" id="nova-marc-cod" value="${proximoCodigo}" style="width:80px" maxlength="3">
       </div>
-      <div class="frow" style="margin:0;flex:1">
+      <div class="frow fa-campo">
         <label>Nome da marca</label>
         <input type="text" id="nova-marc-nome" placeholder="ex: MICHELIN" data-maiusculas>
       </div>
-      <button class="btn btn-p" data-onclick="adicionarMarca" style="flex-shrink:0"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Adicionar</button>
+      <button class="btn btn-p fa-btn" data-onclick="adicionarMarca"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Adicionar</button>
     </div>
     <div data-onclick="toggleGestaoMarcas" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:6px 0;border-top:0.5px solid var(--border)">
       <span style="font-size:11px;color:var(--text2);font-weight:500">Lista de marcas (${(data || []).length})</span>

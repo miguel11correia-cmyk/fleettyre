@@ -919,8 +919,8 @@
     </div>
 
     <!-- REGISTOS — FORNECEDORES -->
-    <!-- REGISTOS — 4 cartões; cada um abre a gestão numa janela central
-         (as páginas de cada registo são movidas para #modal-registo — nav.js) -->
+    <!-- REGISTOS — 4 cartões; cada um abre a gestão numa página inteira
+         (abrirRegisto, nav.js) -->
     <div class="page hidden" id="page-registos">
       <div class="page-header"><h2>Registos</h2></div>
       <div class="registos-grid">
@@ -1587,10 +1587,6 @@
        incluído) e fecha o painel aberto ao ser clicado — ver nav.js. -->
   <div id="scrim-paineis" data-onclick="fecharPainelTopo" aria-hidden="true"></div>
   <!-- Janela central dos Registos — recebe a página do registo escolhido -->
-  <div class="panel panel-center panel-registo" id="modal-registo">
-    <div class="panel-head"><span id="modal-registo-titulo"></span><button class="btn-close" data-onclick="fecharRegisto"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button></div>
-    <div class="panel-body" id="modal-registo-body"></div>
-  </div>
 </div>
 
 <!-- OVERLAY escurecido por baixo do painel -->

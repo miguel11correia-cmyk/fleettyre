@@ -1582,15 +1582,8 @@ tbody tr:hover td { background: var(--bg); }
 .registo-t { font-size: 14px; font-weight: 500; }
 .registo-n { font-size: 18px; font-weight: 500; color: var(--text2); }
 
-.panel-registo { width: 960px; max-height: 88vh; }
-.panel-registo .panel-body { padding: 14px 18px 18px; }
 /* Páginas de registo dentro da janela: sem margens de página nem título
    repetido (o título está no cabeçalho da janela). */
-.registo-embutido { padding: 0 !important; }
-.registo-embutido > .page-header { justify-content: flex-end; margin-bottom: 10px; }
-.registo-embutido > .page-header h2 { display: none; }
-.registo-embutido > .page-header:not(:has(button)) { display: none; }
-.registo-embutido > .card:last-child { margin-bottom: 0; }
 
 /* ── DEFINIÇÕES (estilo Ajustes da Apple) ───────────────────────── */
 .btn-definicoes { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -1671,7 +1664,6 @@ tbody tr:hover td { background: var(--bg); }
     font: inherit; font-size: 14px; color: var(--brand-red); cursor: pointer;
   }
   .def-item { padding: 11px 12px; font-size: 14px; }
-  .panel-registo { width: 100%; max-height: 92vh; }
 }
 
 /* ── STOCK: FATURAS COM STOCK ──────────────────────────────────────
@@ -1829,3 +1821,24 @@ details[open] > .fat-resumo .fat-chev { transform: rotate(90deg); }
 .interruptor:focus-visible { outline: 2px solid var(--blue, #007aff); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .interruptor, .interruptor::after { transition: none; } }
 #def-sec-conta .feedback { margin: 8px 0 0; }
+
+/* "‹ Registos" por cima do título das páginas de cada registo */
+.voltar-registos {
+  background: none; border: none; padding: 0; margin: 0 0 6px;
+  font: inherit; font-size: 13px; color: var(--brand-red); cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .voltar-registos:hover { text-decoration: underline; } }
+
+/* Linha "adicionar" de Fornecedores/Marcas: numa linha em ecrã largo;
+   no telemóvel, código + nome em cima e o botão a toda a largura. */
+.form-adicionar { display: flex; gap: 8px; margin-bottom: 12px; align-items: flex-end; flex-wrap: wrap; }
+.form-adicionar .frow { margin: 0; min-width: 0; }
+.form-adicionar .fa-cod { flex: 0 0 80px; }
+.form-adicionar .fa-cod input { width: 80px; }
+.form-adicionar .fa-campo { flex: 1 1 200px; }
+.form-adicionar .fa-btn { flex-shrink: 0; }
+@media (max-width: 600px) {
+  .form-adicionar .fa-campo { flex-basis: calc(100% - 88px); }
+  .form-adicionar .fa-cod + .fa-campo ~ .fa-campo { flex-basis: 100%; }
+  .form-adicionar .fa-btn { flex-basis: 100%; justify-content: center; }
+}
