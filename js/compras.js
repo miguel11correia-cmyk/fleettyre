@@ -499,7 +499,7 @@ async function aplicarPrecoAosSelecionados() {
 
 let listaFornecedores = [];
 let listaMarcas = [];
-let fornGestaoExpandida = false;
+let fornGestaoExpandida = true; // página inteira: lista aberta por omissão
 
 // Carregar fornecedores e marcas para os selectores
 async function carregarListasFornMarca() {
@@ -548,20 +548,20 @@ async function renderGestaoFornecedores() {
     : '01';
 
   container.innerHTML = `
-    <div style="display:flex;gap:8px;margin-bottom:12px;align-items:flex-end">
-      <div class="frow" style="margin:0;flex:0 0 80px">
+    <div class="form-adicionar">
+      <div class="frow fa-cod">
         <label>Código</label>
         <input type="text" id="novo-forn-cod" value="${proximoCodigo}" style="width:80px" maxlength="3">
       </div>
-      <div class="frow" style="margin:0;flex:1">
+      <div class="frow fa-campo">
         <label>Nome do fornecedor</label>
         <input type="text" id="novo-forn-nome" placeholder="ex: JOSE LOURENCO" data-maiusculas>
       </div>
-      <div class="frow" style="margin:0;flex:1">
+      <div class="frow fa-campo">
         <label>Domínios/emails (opcional)</label>
         <input type="text" id="novo-forn-dominio" placeholder="ex: fornecedor.pt ou jose@gmail.com">
       </div>
-      <button class="btn btn-p" data-onclick="adicionarFornecedor" style="flex-shrink:0"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Adicionar</button>
+      <button class="btn btn-p fa-btn" data-onclick="adicionarFornecedor"><svg viewBox="0 0 24 24"><use href="#icon-plus"/></svg> Adicionar</button>
     </div>
     <div data-onclick="toggleGestaoFornecedores" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:6px 0;border-top:0.5px solid var(--border)">
       <span style="font-size:11px;color:var(--text2);font-weight:500">Lista de fornecedores (${(data || []).length})</span>

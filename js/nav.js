@@ -230,25 +230,6 @@ const REGISTOS = {
   'frota-cadastro':       { titulo: 'Veículos',     init: () => initFrotaCadastro() },
   'frota-cadastro-r':     { titulo: 'Reboques',     init: () => initFrotaCadastroReboques() },
 };
-let registosPreparados = false;
-
-// Na primeira vez, move as páginas de cada registo para dentro da janela
-// central, e os painéis que elas tinham lá dentro (ex.: "Editar veículo")
-// para a raiz da app — um elemento fixo dentro de uma janela com
-// transform ficaria preso a ela.
-function prepararRegistos() {
-  if (registosPreparados) return;
-  registosPreparados = true;
-  const corpo = document.getElementById('modal-registo-body');
-  const app = document.getElementById('app');
-  Object.keys(REGISTOS).forEach(id => {
-    const pg = document.getElementById('page-' + id);
-    if (!pg) return;
-    pg.querySelectorAll('.panel').forEach(painel => app.appendChild(painel));
-    pg.classList.add('hidden', 'registo-embutido');
-    corpo.appendChild(pg);
-  });
-}
 
 function atualizarContagensRegistos() {
   const set = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n; };
@@ -259,25 +240,36 @@ function atualizarContagensRegistos() {
 }
 
 function navRegistos() {
-  prepararRegistos();
   mostrarPaginaSolta('page-registos', 'btn-registos');
   atualizarContagensRegistos();
 }
 
+// Cada cartão abre a gestão numa página inteira (o menu continua ao lado),
+// com "‹ Registos" por cima do título para voltar aos cartões.
 function abrirRegisto(id) {
   const reg = REGISTOS[id];
-  if (!reg) return;
-  prepararRegistos();
-  Object.keys(REGISTOS).forEach(k => document.getElementById('page-' + k)?.classList.toggle('hidden', k !== id));
-  document.getElementById('modal-registo-titulo').textContent = reg.titulo;
-  document.getElementById('modal-registo').classList.add('open');
+  const pg = document.getElementById('page-' + id);
+  if (!reg || !pg) return;
+  const cab = pg.querySelector('.page-header');
+  if (cab && !pg.querySelector('.voltar-registos')) {
+    const voltar = document.createElement('button');
+    voltar.type = 'button';
+    voltar.className = 'voltar-registos';
+    voltar.dataset.onclick = 'voltarRegistos';
+    voltar.textContent = '‹ Registos';
+    pg.insertBefore(voltar, cab);
+    const h2 = cab.querySelector('h2');
+    if (h2) h2.textContent = reg.titulo;
+  }
+  mostrarPaginaSolta('page-' + id, 'btn-registos');
+  document.querySelector('.main')?.scrollTo(0, 0);
   reg.init();
 }
 
-async function fecharRegisto() {
-  document.getElementById('modal-registo').classList.remove('open');
-  // O que se acrescentou/apagou lá dentro reflecte-se nas contagens
-  // dos cartões e nas listas usadas no resto da app.
+// O que se acrescentou/apagou reflecte-se nas contagens dos cartões e
+// nas listas usadas no resto da app.
+async function voltarRegistos() {
+  navRegistos();
   await Promise.all([carregarListasFornMarca(), carregarListaVeiculos(), carregarListaReboquesFrota()]);
   atualizarContagensRegistos();
 }
