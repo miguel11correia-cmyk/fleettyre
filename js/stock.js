@@ -171,95 +171,10 @@ function renderStockVista() {
 // (fornecedor/custo opcionais, mesmo para Stock, que não implica
 // trabalho de oficina mas passa pela mesma confirmação explícita),
 // o pneu sai daqui e aparece na secção "Prontos a montar" em baixo.
-const DESTINOS_CARTAO = [
-  { destino: 'Remix',      icone: '<svg viewBox="0 0 1792 1728" style="width:14px;height:14px;vertical-align:-2px"><use href="#icon-recycle"/></svg>', cls: 'b-remix' },
-  { destino: 'Rechapar',   icone: '<svg viewBox="0 0 1792 1728" style="width:14px;height:14px;vertical-align:-2px"><use href="#icon-recycle"/></svg>', cls: 'b-rechapado' },
-  { destino: 'Abrir Piso', icone: '<svg viewBox="0 0 256 256" style="width:14px;height:14px;vertical-align:-2px"><use href="#icon-tire"/></svg>', cls: 'b-piso' },
-  { destino: 'Stock',      icone: '<svg viewBox="0 0 640 640" style="width:14px;height:14px;vertical-align:-2px"><use href="#icon-warehouse"/></svg>', cls: 'b-novo' },
-];
-
+// Pneus desmontados em armazém: desenhados por js/oficina-lista.js
+// (separadores Por tratar · No fornecedor · Prontos a montar).
 function renderStockDesmontados(pneus) {
-  const destinos  = document.getElementById('stock-destinos-container');
-  const prontosEl = document.getElementById('stock-prontos-container');
-  if (!destinos || !prontosEl) return;
-
-  const pendentes = pneus.filter(r => !r.pronto);
-  const prontos   = pneus.filter(r => r.pronto);
-  const optsForn = '<option value="">Fornecedor</option>' + (listaFornecedores || []).map(f => '<option value="' + escapeHtml(f.nome) + '">' + escapeHtml(f.nome) + '</option>').join('');
-
-  destinos.innerHTML = DESTINOS_CARTAO.map(d => {
-    const doDestino = pendentes.filter(r => r.destino === d.destino);
-    const linhas = doDestino.length === 0
-      ? '<p class="empty-msg" style="padding:8px 0">Nada pendente.</p>'
-      : doDestino.map(r => r.envio_id && typeof linhaNoFornecedorHtml === 'function'
-          ? linhaNoFornecedorHtml(r)
-          : linhaPendenteStock(r, optsForn, DESTINOS_OFICINA.includes(d.destino))).join('');
-    return '<div class="card" style="margin-bottom:0">'
-      + '<div class="ct">' + d.icone + ' ' + d.destino + ' <span class="badge ' + d.cls + '" style="margin-left:4px">' + doDestino.length + '</span></div>'
-      + linhas
-      + '</div>';
-  }).join('');
-
-  if (prontos.length === 0) {
-    prontosEl.innerHTML = '<p class="empty-msg">Nenhum pneu pronto a montar.</p>';
-    return;
-  }
-
-  let html = '<div class="table-wrap"><table style="min-width:1200px">';
-  html += '<thead><tr><th>Matrícula</th><th>Mês desmont.</th><th>Posição</th><th>Marca</th><th>Medida</th><th>Tipo</th><th>Destino</th><th>Fornecedor / Custo</th><th>Duração</th><th>Ação</th></tr></thead><tbody>';
-  prontos.forEach(r => {
-    const duracao = r._tabela === 'pneus'
-      ? (r.kms_desmont && r.kms_mont ? fmt(r.kms_desmont - r.kms_mont) + ' km' : '—')
-      : (r.mes_desmont && r.mes_mont ? mesesEntre(r.mes_mont, r.mes_desmont) + ' meses' : '—');
-    const destCls = (DESTINOS_CARTAO.find(d => d.destino === r.destino) || {}).cls || 'b-remix';
-    const fornCusto = escapeHtml(r.fornecedor_pronto || '—') + (r.custo_pronto > 0 ? ' · ' + fmtEur(r.custo_pronto) : '');
-
-    html += '<tr>'
-      + '<td><strong>' + escapeHtml(r.matricula) + '</strong></td>'
-      + '<td>' + (r.mes_desmont || '—') + '</td>'
-      + '<td>' + (escapeHtml(r.posicao) || '—') + '</td>'
-      + '<td>' + (escapeHtml(r.marca) || '—') + '</td>'
-      + '<td>' + (escapeHtml(r.medida) || '—') + '</td>'
-      + '<td>' + tipoBadge(r.tipo) + '</td>'
-      + '<td><span class="badge ' + destCls + '">' + escapeHtml(r.destino) + '</span></td>'
-      + '<td style="font-size:11px;color:var(--text2)">' + fornCusto + '</td>'
-      + '<td>' + duracao + '</td>'
-      + '<td style="white-space:nowrap">'
-      + '<button class="btn btn-sm" data-onclick="marcarProntoDesmontado" ' + argsAttr(r.id, r._tabela, false) + ' style="height:22px;padding:0 6px;font-size:10px">Desfazer</button> '
-      + pdfAnexoBtnHtml(r._tabela, r.id, r.pdf_path, 'loadStock', 'width:22px;height:22px;vertical-align:middle')
-      + '</td>'
-      + '</tr>';
-  });
-  html += '</tbody></table></div>';
-  prontosEl.innerHTML = html;
-}
-
-// `selecionavel`: destinos de oficina (Remix/Rechapar/Abrir Piso) têm
-// uma caixa para entrar num envio ao fornecedor (js/oficina.js); o
-// "Pronto" direto continua para serviços feitos na própria oficina.
-function linhaPendenteStock(r, optsForn, selecionavel) {
-  const escStr = r.rasto_final != null ? r.rasto_final + ' mm' : '—';
-  const chk = selecionavel
-    ? '<input type="checkbox" class="oficina-chk" title="Selecionar para enviar ao fornecedor" data-onchange="toggleSelOficina" ' + argsAttr(r._tabela, r.id, '$this') + (typeof oficinaSel !== 'undefined' && oficinaSel.has(r._tabela + ':' + r.id) ? ' checked' : '') + ' style="margin-right:6px;vertical-align:-2px">'
-    : '';
-  return '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 10px;margin-bottom:6px">'
-    + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px">'
-    + '<div style="font-size:12px;white-space:nowrap">' + chk + '<strong>' + escapeHtml(r.matricula) + '</strong> <span style="color:var(--text3)">· ' + (escapeHtml(r.posicao) || '—') + '</span></div>'
-    + '<div style="font-size:11px;color:var(--text2);text-align:right">' + (escapeHtml(r.marca) || '—') + ' ' + escapeHtml(r.medida) + (r.mat_pneu ? ' · ' + escapeHtml(r.mat_pneu) : '') + (r.rasto_final != null ? ' · ' + escStr : '') + (r.mes_desmont ? ' · ' + r.mes_desmont : '') + '</div>'
-    + '</div>'
-    + (DESTINOS_SO_POR_ENVIO.includes(r.destino)
-      ? '<div style="display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:11px;color:var(--text3)">'
-        + '<span>A aguardar envio — seleciona e carrega em "Enviar ao fornecedor".</span>'
-        + pdfAnexoBtnHtml(r._tabela, r.id, r.pdf_path, 'loadStock', 'width:24px;height:24px')
-        + '</div></div>'
-      : '')
-    + (DESTINOS_SO_POR_ENVIO.includes(r.destino) ? '' : '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">'
-    + '<select id="forn-pronto-' + r.id + '" style="height:24px;font-size:10px;padding:0 2px;border:0.5px solid var(--border2);border-radius:4px;flex:1;min-width:90px">' + optsForn + '</select>'
-    + '<input type="number" id="custo-pronto-' + r.id + '" placeholder="€ serviço" min="0" step="0.01" style="width:76px;height:24px;font-size:10px;padding:0 4px;border:0.5px solid var(--border2);border-radius:4px">'
-    + '<button class="btn btn-p" data-onclick="marcarProntoDesmontado" ' + argsAttr(r.id, r._tabela, true) + ' style="height:24px;padding:0 8px;font-size:10px;flex-shrink:0"><svg viewBox="0 0 24 24" style="width:11px;height:11px"><use href="#icon-check"/></svg> Pronto</button>'
-    + pdfAnexoBtnHtml(r._tabela, r.id, r.pdf_path, 'loadStock', 'width:24px;height:24px')
-    + '</div>'
-    + '</div>');
+  if (typeof renderOficina === 'function') renderOficina(pneus);
 }
 
 // O "destino" (processo de oficina) e o "tipo" (estado do pneu) usam
@@ -506,7 +421,7 @@ async function abrirSelStock() {
           + '<span style="font-weight:500;font-size:13px;white-space:nowrap">' + (escapeHtml(r.marca)||'—') + ' ' + escapeHtml(r.medida) + '</span>'
           + rTipoHtml
           + '</div>';
-        const rDestCls = (DESTINOS_CARTAO.find(d => d.destino === r.destino) || {}).cls || 'b-remix';
+        const rDestCls = ({ Remix: 'b-remix', Rechapar: 'b-rechapado', 'Abrir Piso': 'b-piso', Stock: 'b-novo' })[r.destino] || 'b-remix';
         html += '<span class="badge ' + rDestCls + '" style="flex-shrink:0">' + escapeHtml(r.destino) + '</span>';
         html += '</div>';
         html += '<div style="font-size:11px;color:var(--text2);margin-top:4px">' + origem + ' ' + escapeHtml(r.matricula) + ' · ' + (escapeHtml(r.posicao)||'—') + ' · Desmont.: ' + (r.mes_desmont||'—') + (r.rasto_final!=null?' · '+r.rasto_final+'mm':'') + (r.fornecedor_pronto ? ' · ' + escapeHtml(r.fornecedor_pronto) : '') + (rCustoPronto>0?' · <span style="color:var(--amber);font-weight:500">'+fmtEur(rCustoPronto)+'</span>':'') + '</div>';

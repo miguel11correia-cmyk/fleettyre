@@ -1842,3 +1842,106 @@ details[open] > .fat-resumo .fat-chev { transform: rotate(90deg); }
   .form-adicionar .fa-cod + .fa-campo ~ .fa-campo { flex-basis: 100%; }
   .form-adicionar .fa-btn { flex-basis: 100%; justify-content: center; }
 }
+
+/* ── OFICINA (Stock): pneus desmontados por etapa ─────────────────── */
+.ofi { margin-bottom: 14px; }
+.ofi-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.ofi-tabs { display: inline-flex; background: var(--bg2); border-radius: 9px; padding: 2px; gap: 2px; max-width: 100%; overflow-x: auto; }
+.ofi-tab {
+  border: none; background: none; font: inherit; font-size: 12px; font-weight: 500;
+  color: var(--text2); padding: 6px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.ofi-tab span { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums; }
+.ofi-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.ofi-tab.active span { color: var(--text2); }
+.ofi-filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.ofi-filtros input, .ofi-filtros select { height: 32px; font-size: 12px; }
+.ofi-filtros input[type="search"] {
+  border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--surface);
+  padding: 0 10px; color: var(--text); font-family: inherit; outline: none;
+}
+.ofi-filtros input[type="search"]:focus { border-color: var(--text3); }
+.ofi-filtros input { flex: 2 1 220px; min-width: 0; }
+.ofi-filtros select { flex: 1 1 140px; min-width: 0; }
+.ofi-grupos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+.ofi-grupos-t { font-size: 11px; color: var(--text3); margin-right: 2px; }
+.ofi-grupo {
+  border: 0.5px solid var(--border2); background: var(--surface); border-radius: 999px;
+  font: inherit; font-size: 11px; color: var(--text2); padding: 4px 10px; cursor: pointer;
+}
+.ofi-grupo b { color: var(--text); margin-left: 2px; }
+@media (hover: hover) and (pointer: fine) { .ofi-grupo:hover { background: var(--bg); color: var(--text); } }
+
+/* Linhas: checkbox · veículo · pneu · rasto · data/fornecedor · destino · ações */
+.ofi-linha {
+  display: grid;
+  grid-template-columns: 22px minmax(110px, 1.1fr) minmax(140px, 1.6fr) 60px minmax(70px, .8fr) 92px 124px;
+  align-items: center; gap: 10px;
+  padding: 7px 4px; border-bottom: 0.5px solid var(--border);
+  font-size: 12px; min-width: 0;
+}
+.ofi-linha > * { min-width: 0; }
+.ofi-linha.sel { background: var(--bg); }
+.ofi-cab-linha { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .3px; padding-top: 0; }
+.ofi-forn { grid-template-columns: 22px minmax(110px, 1.1fr) minmax(140px, 1.6fr) 60px 92px 220px; }
+.ofi-veic b, .ofi-pneu { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ofi-veic b { display: block; font-weight: 600; }
+.ofi-veic small, .ofi-pneu small { display: block; font-size: 11px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ofi-rasto, .ofi-data { color: var(--text2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ofi-acoes { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+.ofi-chk { width: 16px; height: 16px; margin: 0; cursor: pointer; }
+.ofi-form-pronto {
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  padding: 8px 4px 10px 36px; border-bottom: 0.5px solid var(--border); background: var(--bg);
+}
+.ofi-form-pronto select, .ofi-form-pronto input { height: 30px; font-size: 12px; }
+.ofi-form-pronto select { flex: 1 1 160px; min-width: 0; }
+.ofi-form-pronto input { width: 120px; }
+.ofi-mais { width: 100%; justify-content: center; margin-top: 10px; }
+.ofi-envio { border: 0.5px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.ofi-envio .ofi-linha:last-child { border-bottom: none; }
+.ofi-envio-cab {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; background: var(--bg); border-bottom: 0.5px solid var(--border);
+}
+.ofi-envio-cab b { font-size: 13px; }
+.ofi-envio-cab small { display: block; font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+/* Barra fixa da seleção, no fundo da área de conteúdo */
+.ofi-barra {
+  position: sticky; bottom: 12px; z-index: 20;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 auto 14px; width: fit-content; max-width: 100%;
+  padding: 8px 10px 8px 14px; border-radius: 12px;
+  background: #1c1c1e; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  font-size: 12px; font-weight: 500;
+}
+.ofi-barra.hidden { display: none; }
+.ofi-barra .btn:not(.btn-brand) { background: rgba(255,255,255,.12); color: #fff; border-color: transparent; }
+
+/* Telemóvel: cada pneu em duas linhas curtas */
+@media (max-width: 760px) {
+  .ofi-cab-linha { display: none; }
+  .ofi-linha, .ofi-forn {
+    grid-template-columns: 22px 1fr auto;
+    grid-template-areas: "chk veic dest" "chk pneu acoes";
+    row-gap: 4px; padding: 9px 2px;
+  }
+  .ofi-linha > :nth-child(1) { grid-area: chk; align-self: start; margin-top: 2px; }
+  .ofi-veic { grid-area: veic; }
+  .ofi-pneu { grid-area: pneu; }
+  .ofi-dest { grid-area: dest; justify-self: end; }
+  .ofi-acoes { grid-area: acoes; }
+  .ofi-rasto, .ofi-data { display: none; }
+  .ofi-veic b { display: inline; margin-right: 6px; }
+  .ofi-veic small { display: inline; }
+  .ofi-form-pronto { padding-left: 4px; }
+  .ofi-tabs { display: flex; width: 100%; }
+  .ofi-tab { flex: 1; justify-content: center; padding: 6px 6px; font-size: 11px; gap: 4px; }
+  .ofi-grupos { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .ofi-grupos::-webkit-scrollbar { display: none; }
+  .ofi-grupo, .ofi-grupos-t { flex-shrink: 0; }
+  .ofi-filtros select { flex-basis: calc(50% - 4px); }
+  .ofi-form-pronto input { flex: 1 1 100px; }
+}

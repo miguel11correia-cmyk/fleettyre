@@ -30,44 +30,6 @@ function carregar(document) {
   return ctx;
 }
 
-test('renderStockDesmontados — agrupa pendentes por destino (cartão com contagem), destinos sem nada mostram "Nada pendente"', () => {
-  const dom = criarDomStub();
-  const ctx = carregar(dom.document);
-
-  const pneus = [
-    { id: 1, matricula: 'AA-00-AA', destino: 'Remix', pronto: false, posicao: 'Direção Esq', _tabela: 'pneus' },
-    { id: 2, matricula: 'BB-00-BB', destino: 'Remix', pronto: false, posicao: 'Tração Esq Int', _tabela: 'pneus' },
-    { id: 3, matricula: 'CC-00-CC', destino: 'Stock', pronto: false, posicao: 'Direção Drt', _tabela: 'pneus' },
-  ];
-  ctx.renderStockDesmontados(pneus);
-
-  const html = dom.obter('stock-destinos-container').innerHTML;
-  assert.match(html, /Remix[\s\S]*?>2</, 'cartão Remix mostra 2 pendentes');
-  assert.match(html, /Rechapar[\s\S]*?Nada pendente/, 'Rechapar não tem nenhum pendente');
-  assert.match(html, /Abrir Piso[\s\S]*?Nada pendente/);
-});
-
-test('renderStockDesmontados — duração dos já prontos vem da própria linha (_tabela): KM para veículos, meses para reboques, mesmo misturados na mesma lista', () => {
-  const dom = criarDomStub();
-  const ctx = carregar(dom.document);
-
-  const pneus = [
-    { id: 10, matricula: 'AA-00-AA', destino: 'Rechapar', pronto: true, kms_mont: 10000, kms_desmont: 90000, mes_desmont: '2026-01', _tabela: 'pneus' },
-    { id: 20, matricula: 'R-01', destino: 'Rechapar', pronto: true, mes_mont: '2024-01', mes_desmont: '2025-01', _tabela: 'reboques' },
-  ];
-  ctx.renderStockDesmontados(pneus);
-  const html = dom.obter('stock-prontos-container').innerHTML;
-  assert.match(html, /80 000 km/, 'veículo: 90000-10000=80000, formatado com espaço de milhares');
-  assert.match(html, /12 meses/, 'reboque: duração vem de mesesEntre, não de KMs, na MESMA tabela (vista unificada)');
-});
-
-test('renderStockDesmontados — sem nenhum pneu pronto, mostra a mensagem vazia', () => {
-  const dom = criarDomStub();
-  const ctx = carregar(dom.document);
-  ctx.renderStockDesmontados([{ id: 1, matricula: 'AA-00-AA', destino: 'Stock', pronto: false, _tabela: 'pneus' }]);
-  assert.match(dom.obter('stock-prontos-container').innerHTML, /Nenhum pneu pronto a montar/);
-});
-
 test('renderStockVista — vista "veiculos": KPIs só das faturas/desmontados de veículos', () => {
   const dom = criarDomStub();
   const ctx = carregar(dom.document);
@@ -107,23 +69,4 @@ test('renderStockVista — vistas específicas (não unificada) não mostram o s
   ctx.escolherVistaStock('veiculos');
   const html = dom.obter('stock-faturas-container').innerHTML;
   assert.doesNotMatch(html, /icon-truck|icon-trailer/, 'sem ambiguidade a resolver, o selo seria ruído');
-});
-
-test('linhaPendenteStock — Remix/Rechapar só saem por envio (sem "Pronto"/fornecedor/€); Abrir Piso mantém os dois caminhos', () => {
-  const ctx = carregar(criarDomStub().document);
-  const base = { id: 1, _tabela: 'pneus', matricula: 'AA-11-BB', posicao: 'Tração Esq', marca: 'MICHELIN', medida: '315/80 R22.5' };
-  for (const destino of ['Remix', 'Rechapar']) {
-    const html = ctx.linhaPendenteStock({ ...base, destino }, '', true);
-    assert.match(html, /oficina-chk/, destino + ': tem caixa para o envio');
-    assert.doesNotMatch(html, /marcarProntoDesmontado/, destino + ': sem Pronto direto');
-    assert.doesNotMatch(html, /custo-pronto-/, destino + ': sem valor do serviço');
-    assert.match(html, /A aguardar envio/);
-  }
-  const piso = ctx.linhaPendenteStock({ ...base, destino: 'Abrir Piso' }, '', true);
-  assert.match(piso, /oficina-chk/);
-  assert.match(piso, /marcarProntoDesmontado/);
-  // HTML equilibrado (mesmo nº de <div e </div>) nos dois formatos.
-  for (const h of [ctx.linhaPendenteStock({ ...base, destino: 'Remix' }, '', true), piso]) {
-    assert.equal((h.match(/<div/g) || []).length, (h.match(/<\/div>/g) || []).length);
-  }
 });
