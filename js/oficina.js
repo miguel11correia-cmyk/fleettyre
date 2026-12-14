@@ -1,7 +1,7 @@
 // ── ENVIOS AO RECAUCHUTADOR E FATURAS DE SERVIÇO (Stock) ─────────────
 // Fluxo dos pneus que vão a um fornecedor (Remix à Michelin; Rechapar
 // ou Abrir Piso a um recauchutador):
-//   1. Em "Aguardam oficina", selecionam-se os pneus e cria-se um ENVIO
+//   1. Em Oficina › "Por tratar" (js/oficina-lista.js), selecionam-se os pneus e cria-se um ENVIO
 //      (fornecedor, data, nº da guia) — os pneus passam a "No fornecedor".
 //   2. Quando voltam, cada um é marcado "Recebido" (pronto a montar) ou
 //      "Recusado" (carcaça rejeitada → abate).
@@ -126,22 +126,23 @@ function toggleSelOficina(tabela, id, el) {
   } else {
     oficinaSel.delete(k);
   }
-  atualizarBarraOficina();
+  if (typeof renderListaOficina === 'function') renderListaOficina(); else atualizarBarraOficina();
 }
 
 function atualizarBarraOficina() {
   const barra = document.getElementById('oficina-barra');
   if (!barra) return;
   const n = oficinaSel.size;
-  barra.classList.toggle('hidden', n === 0);
+  // A seleção só serve para criar envios: a barra aparece em "Por tratar".
+  const naTabCerta = typeof ofiTab === 'undefined' || ofiTab === 'tratar';
+  barra.classList.toggle('hidden', n === 0 || !naTabCerta);
   const txt = document.getElementById('oficina-barra-n');
   if (txt) txt.textContent = n + (n === 1 ? ' pneu selecionado' : ' pneus selecionados');
 }
 
 function limparSelOficina() {
   oficinaSel = new Map();
-  document.querySelectorAll('.oficina-chk').forEach(c => { c.checked = false; });
-  atualizarBarraOficina();
+  if (typeof renderListaOficina === 'function') renderListaOficina(); else atualizarBarraOficina();
 }
 
 // Sugestões de fornecedor: lista de fornecedores + os já usados em envios.
@@ -244,24 +245,6 @@ async function retirarDoEnvioOficina(tabela, id) {
   loading(false);
   if (error) { alert('Erro: ' + error.message); return; }
   loadStock();
-}
-
-// Linha de um pneu que está no fornecedor (dentro do cartão do destino).
-function linhaNoFornecedorHtml(r) {
-  const envio = envioPorId(r.envio_id);
-  const dias = envio ? diasDesde(envio.data_envio, hojeISO()) : null;
-  return '<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 10px;margin-bottom:6px;background:var(--bg)">'
-    + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px">'
-    + '<div style="font-size:12px;white-space:nowrap"><strong>' + escapeHtml(r.matricula) + '</strong> <span style="color:var(--text3)">· ' + (escapeHtml(r.posicao) || '—') + '</span></div>'
-    + '<div style="font-size:11px;color:var(--text2);text-align:right">' + (escapeHtml(r.marca) || '—') + ' ' + escapeHtml(r.medida) + (r.mat_pneu ? ' · ' + escapeHtml(r.mat_pneu) : '') + '</div>'
-    + '</div>'
-    + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11px">'
-    + '<span class="badge b-warn">No fornecedor</span>'
-    + '<span style="color:var(--text2);flex:1;min-width:120px">' + (envio ? escapeHtml(envio.fornecedor) + ' · ' + fmtDataCurta(envio.data_envio) + ' (há ' + dias + ' dia' + (dias === 1 ? '' : 's') + ')' + (envio.guia ? ' · guia ' + escapeHtml(envio.guia) : '') : '') + '</span>'
-    + '<button class="btn btn-p" data-onclick="receberPneuOficina" ' + argsAttr(r._tabela, r.id) + ' style="height:24px;padding:0 8px;font-size:10px">Recebido</button>'
-    + '<button class="btn" data-onclick="recusarPneuOficina" ' + argsAttr(r._tabela, r.id) + ' style="height:24px;padding:0 8px;font-size:10px">Recusado</button>'
-    + '<button class="btn btn-sm btn-icon" data-onclick="retirarDoEnvioOficina" ' + argsAttr(r._tabela, r.id) + ' title="Retirar do envio" style="width:24px;height:24px"><svg viewBox="0 0 24 24"><use href="#icon-x"/></svg></button>'
-    + '</div></div>';
 }
 
 // ── LISTA DE ENVIOS ─────────────────────────────────────────────────

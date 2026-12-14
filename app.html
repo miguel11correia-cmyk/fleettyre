@@ -1104,25 +1104,34 @@
            muito mais baixo do que deviam estar. -->
       <div id="stock-faturas-container"></div>
 
-      <!-- PNEUS DESMONTADOS EM ARMAZÉM — por destino. Os de oficina podem
-           ser selecionados para um envio ao fornecedor (js/oficina.js). -->
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:34px;margin:4px 0 10px">
-        <div class="ct" style="margin:0">Aguardam oficina</div>
-        <div id="oficina-barra" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span id="oficina-barra-n" style="font-size:12px;font-weight:500"></span>
-          <button class="btn btn-sm" data-onclick="limparSelOficina">Limpar</button>
-          <button class="btn btn-p btn-sm" data-onclick="abrirEnvioOficina">Enviar ao fornecedor</button>
+      <!-- OFICINA — pneus desmontados em armazém, por etapa (js/oficina-lista.js):
+           Por tratar · No fornecedor · Prontos a montar. -->
+      <div class="card ofi" id="ofi-card">
+        <div class="ofi-topo">
+          <div class="ct" style="margin:0">Oficina</div>
+          <div class="ofi-tabs" role="tablist">
+            <button type="button" role="tab" class="ofi-tab active" id="ofi-tab-tratar" data-onclick="escolherTabOficina" data-args='["tratar"]'>Por tratar <span id="ofi-n-tratar">0</span></button>
+            <button type="button" role="tab" class="ofi-tab" id="ofi-tab-fornecedor" data-onclick="escolherTabOficina" data-args='["fornecedor"]'>No fornecedor <span id="ofi-n-fornecedor">0</span></button>
+            <button type="button" role="tab" class="ofi-tab" id="ofi-tab-prontos" data-onclick="escolherTabOficina" data-args='["prontos"]'>Prontos a montar <span id="ofi-n-prontos">0</span></button>
+          </div>
         </div>
+        <div class="ofi-filtros">
+          <input type="search" id="ofi-f-q" placeholder="Pesquisar matrícula, nº do pneu, marca…" data-oninput="filtrarOficinaCampo" data-args='["q", "$value"]'>
+          <select id="ofi-f-destino" data-onchange="filtrarOficinaCampo" data-args='["destino", "$value"]'><option value="">Todos os destinos</option></select>
+          <select id="ofi-f-marca" data-onchange="filtrarOficinaCampo" data-args='["marca", "$value"]'><option value="">Todas as marcas</option></select>
+          <select id="ofi-f-medida" data-onchange="filtrarOficinaCampo" data-args='["medida", "$value"]'><option value="">Todas as medidas</option></select>
+          <button type="button" class="btn btn-sm hidden" id="ofi-f-limpar" data-onclick="limparFiltrosOficina">Limpar filtros</button>
+        </div>
+        <div class="ofi-grupos hidden" id="ofi-grupos"></div>
+        <div id="oficina-feedback" class="feedback hidden" style="margin:0 0 10px"></div>
+        <div class="ofi-lista" id="ofi-lista"><p class="empty-msg">A carregar...</p></div>
       </div>
-      <div id="oficina-feedback" class="feedback hidden" style="margin:0 0 10px"></div>
-      <div class="g2" id="stock-destinos-container"></div>
 
-      <!-- PRONTOS A MONTAR -->
-      <div class="card" style="margin-bottom:14px">
-        <div class="ct">✓ Prontos a montar</div>
-        <div id="stock-prontos-container">
-          <p class="empty-msg">Nenhum pneu pronto a montar.</p>
-        </div>
+      <!-- Barra fixa com a seleção para envio -->
+      <div id="oficina-barra" class="ofi-barra hidden">
+        <span id="oficina-barra-n"></span>
+        <button class="btn btn-sm" data-onclick="limparSelOficina">Limpar</button>
+        <button class="btn btn-brand btn-sm" data-onclick="abrirEnvioOficina">Enviar ao fornecedor</button>
       </div>
 
       <!-- ENVIOS AO FORNECEDOR E FATURAS DE SERVIÇO (js/oficina.js) -->
@@ -1637,6 +1646,7 @@
 <script src="js/utilizadores.js"></script>
 <script src="js/stock.js"></script>
 <script src="js/oficina.js"></script>
+<script src="js/oficina-lista.js"></script>
 <script src="js/pdf-anexo.js"></script>
 <!-- Módulos reboques -->
 <script src="js/reboques/frota_r.js"></script>
